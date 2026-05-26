@@ -11,12 +11,9 @@ extern "C" {
 #include <pebble.h>
 }
 
-#define DEBUG 0
-
-// Persistent storage key
-#define VERSION 81
-#define SETTINGS_KEY 1
-#define WEATHER_KEY 2
+#include "debug.h"
+#include "global.h"
+#include "settings.h"
 
 // Draws are referenced to these if the layout changes.
 #if defined(PBL_RECT)
@@ -172,138 +169,6 @@ static char s_bufferBottomRight[9];
 static char s_bufferBottom[17];
 static char s_bufferWeatherTop[64];
 static char s_bufferWeatherBottom[64];
-
-// ------------------
-// SETTINGS FUNCTIONS
-// ------------------
-
-// Define our settings struct
-typedef struct ClaySettings {
-  unsigned int version;
-  bool showZero;
-  bool enHealth;
-  bool enWeather;
-  unsigned char tapDuration;
-
-  unsigned char btDCVibe;
-  unsigned char btConVibe;
-  unsigned char hourVibe;
-  unsigned char vibeStrength;
-
-  unsigned char mainTimeStyle;
-  unsigned char dateStyle;
-
-  unsigned char infoLeftStyle;
-  unsigned char infoRightStyle;
-  unsigned char infoLeftData;
-  unsigned char infoRightData;
-  unsigned char infoLeftDataTap;
-  unsigned char infoRightDataTap;
-
-  unsigned char bottomStyle;
-  unsigned char bottomLeftData;
-  unsigned char bottomRightData;
-  unsigned char bottomLeftDataTap;
-  unsigned char bottomRightDataTap;
-
-  unsigned char brandingStyle;
-  unsigned char brandingLogo;
-  unsigned char brandingTop;
-  unsigned char brandingBottom;
-  unsigned char brandingLabel;
-  bool toggleBold;
-
-  unsigned char fourData;
-  unsigned char fourDataTap;
-  unsigned char fourCaps;
-  unsigned char toggleLabelStyle;
-  unsigned char batteryStyle;
-
-  unsigned char weatherBoxTop;
-  unsigned char weatherBoxBottom;
-  unsigned char weatherBoxTopTap;
-  unsigned char weatherBoxBottomTap;
-  unsigned char weatherProvider;
-  unsigned char weatherTempUnit;
-  unsigned char weatherUpdateRate;
-  unsigned char weatherDayNight;
-
-  char locationString[32];
-  char wuKeyString[32];
-  char owmKeyString[32];
-
-  GColor bgColor;
-  GColor bgTextColor;
-  GColor bgBrandColor;
-  GColor displayColor;
-  GColor displayTextColor;
-  GColor displayBorderColor;
-
-} ClaySettings;
-static ClaySettings conf;
-
-// Default settings function
-static void default_settings() {
-  conf.version = VERSION;
-
-  conf.bgColor = GColorBlack;
-  conf.displayColor = GColorWhite;
-  conf.displayTextColor = GColorBlack;
-  conf.displayBorderColor = GColorBlack;
-  conf.bgTextColor = GColorWhite;
-  conf.bgBrandColor = GColorWhite;
-
-  conf.btDCVibe = 0;
-  conf.btConVibe = 0;
-  conf.hourVibe = 0;
-  conf.vibeStrength = 3;
-  conf.enHealth = 1;
-  conf.enWeather = 1;
-  conf.tapDuration = 3;
-  conf.showZero = 1;
-  conf.mainTimeStyle = 2;
-  conf.dateStyle = 2;
-  conf.brandingStyle = 1;
-  conf.brandingLogo = 1;
-  conf.brandingTop = 1;
-  conf.brandingBottom = 2;
-  conf.toggleBold = 1;
-  conf.brandingLabel = 1;
-  conf.fourCaps = 1;
-  conf.fourData = 1;
-  conf.fourDataTap = 9;
-  conf.infoLeftStyle = 1;
-  conf.infoRightStyle = 1;
-  conf.infoLeftData = 7;
-  conf.infoRightData = 8;
-  conf.infoLeftDataTap = 0;
-  conf.infoRightDataTap = 0;
-  conf.bottomStyle = 2;
-  conf.bottomLeftData = 4;
-  conf.bottomRightData = 3;
-  conf.bottomLeftDataTap = 0;
-  conf.bottomRightDataTap = 0;
-  conf.weatherProvider = 1;
-  conf.weatherTempUnit = 1;
-  conf.weatherUpdateRate = 30;
-  conf.weatherBoxTop = 0;
-  conf.weatherBoxBottom = 0;
-  conf.weatherBoxTopTap = 13;
-  conf.weatherBoxBottomTap = 25;
-  conf.weatherDayNight = 15;
-  strcpy(conf.locationString, "");
-  strcpy(conf.wuKeyString, "");
-  strcpy(conf.owmKeyString, "");
-  conf.batteryStyle = 0;
-
-#if defined(PBL_PLATFORM_APLITE)
-  conf.enHealth = 0;
-  conf.infoLeftData = 14;
-  conf.infoRightData = 14;
-#endif
-
-  if (DEBUG) APP_LOG(APP_LOG_LEVEL_DEBUG, "Default settings loaded.");
-}
 
 // Define our Weather data struct
 typedef struct WeatherData {
@@ -1542,7 +1407,7 @@ static void save_settings() {
 // Load Config settings
 static void load_settings() {
   // Load the default settings
-  default_settings();
+  conf.resetToDefaults();
   // Read settings from persistent storage, if they exist
   int ret = persist_read_data(SETTINGS_KEY, &conf, sizeof(conf));
   if (DEBUG)
@@ -1552,7 +1417,7 @@ static void load_settings() {
   if (conf.version != VERSION) {
     APP_LOG(APP_LOG_LEVEL_INFO,
             "Config: Config from old version, clearing (sorry!)");
-    default_settings();
+    conf.resetToDefaults();
   }
 }
 
