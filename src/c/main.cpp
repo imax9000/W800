@@ -7,7 +7,9 @@
 //
 // I would highly advice not to use any of this as a base for your own project.
 
+extern "C" {
 #include <pebble.h>
+}
 
 #define DEBUG 0
 
@@ -378,16 +380,18 @@ static void vibrate(int8_t style) {
         vibes_pwm(conf.vibeStrength, 500, 1);
         break;
       case 7:;
-        time_t temp = time(NULL);
-        struct tm *tick_time = localtime(&temp);
-        char hour[4];
-        strftime(hour, sizeof(hour), "%I", tick_time);
-        VibePattern hourPat = {
-            .durations = romanVibes[atoi(hour)],
-            .num_segments = ARRAY_LENGTH(romanVibes[atoi(hour)]),
-        };
-        vibes_enqueue_custom_pattern(hourPat);
-        break;
+        {
+          time_t temp = time(NULL);
+          struct tm *tick_time = localtime(&temp);
+          char hour[4];
+          strftime(hour, sizeof(hour), "%I", tick_time);
+          VibePattern hourPat = {
+              .durations = romanVibes[atoi(hour)],
+              .num_segments = ARRAY_LENGTH(romanVibes[atoi(hour)]),
+          };
+          vibes_enqueue_custom_pattern(hourPat);
+          break;
+        }
       default:
         break;
     }
@@ -608,31 +612,33 @@ static char *getSlotData(char *inBuf, bool tap) {
       // Conditions String
       case 14:
       case 15:;
-        int wLength = (confValue == 14 ? strlen(weather.condDesc)
-                                       : strlen(weather.condForecast));
-        if (wLength <= (styleValue == 1 ? 16 : 12)) {
-          if (left)
-            snprintf(
-                outBuf, sizeof(buf), "%.*s", (int)(wLength / 2),
-                (confValue == 14 ? weather.condDesc : weather.condForecast));
-          else
-            snprintf(
-                outBuf, sizeof(buf), "%s",
-                (confValue == 14 ? weather.condDesc : weather.condForecast) +
-                    wLength - (wLength - (wLength / 2)));
+        {
+          int wLength = (confValue == 14 ? strlen(weather.condDesc)
+                                         : strlen(weather.condForecast));
+          if (wLength <= (styleValue == 1 ? 16 : 12)) {
+            if (left)
+              snprintf(
+                  outBuf, sizeof(buf), "%.*s", (int)(wLength / 2),
+                  (confValue == 14 ? weather.condDesc : weather.condForecast));
+            else
+              snprintf(
+                  outBuf, sizeof(buf), "%s",
+                  (confValue == 14 ? weather.condDesc : weather.condForecast) +
+                      wLength - (wLength - (wLength / 2)));
+          }
+          if (wLength > (styleValue == 1 ? 16 : 12)) {
+            if (left)
+              snprintf(
+                  outBuf, sizeof(buf), "%.*s", styleValue == 1 ? 8 : 6,
+                  (confValue == 14 ? weather.condDesc : weather.condForecast));
+            else
+              snprintf(
+                  outBuf, sizeof(buf), "%.*s", styleValue == 1 ? 8 : 6,
+                  ((confValue == 14 ? weather.condDesc : weather.condForecast) +
+                   (styleValue == 1 ? 8 : 6)));
+          }
+          break;
         }
-        if (wLength > (styleValue == 1 ? 16 : 12)) {
-          if (left)
-            snprintf(
-                outBuf, sizeof(buf), "%.*s", styleValue == 1 ? 8 : 6,
-                (confValue == 14 ? weather.condDesc : weather.condForecast));
-          else
-            snprintf(
-                outBuf, sizeof(buf), "%.*s", styleValue == 1 ? 8 : 6,
-                ((confValue == 14 ? weather.condDesc : weather.condForecast) +
-                 (styleValue == 1 ? 8 : 6)));
-        }
-        break;
       default:
         strcpy(buf, " ");
         break;
@@ -845,11 +851,14 @@ static void background_update_proc(Layer *layer, GContext *ctx) {
 
   // Draw the display box
   graphics_context_set_fill_color(ctx, conf.displayColor);
-  graphics_fill_rect(ctx, GRect(SCREENLEFT - 3, SCREENTOP - 3, 142, 116), 0, 0);
+  graphics_fill_rect(ctx, GRect(SCREENLEFT - 3, SCREENTOP - 3, 142, 116), 0,
+                     GCornerNone);
   graphics_context_set_fill_color(ctx, conf.displayBorderColor);
-  graphics_fill_rect(ctx, GRect(SCREENLEFT - 2, SCREENTOP - 2, 140, 114), 0, 0);
+  graphics_fill_rect(ctx, GRect(SCREENLEFT - 2, SCREENTOP - 2, 140, 114), 0,
+                     GCornerNone);
   graphics_context_set_fill_color(ctx, conf.displayColor);
-  graphics_fill_rect(ctx, GRect(SCREENLEFT, SCREENTOP, 136, 110), 0, 0);
+  graphics_fill_rect(ctx, GRect(SCREENLEFT, SCREENTOP, 136, 110), 0,
+                     GCornerNone);
 
   // Draw the corners
   graphics_context_set_fill_color(ctx, conf.bgColor);
@@ -886,9 +895,12 @@ static void background_update_proc(Layer *layer, GContext *ctx) {
   } else if (conf.brandingStyle == 2) {
     // ..or draw the UI Lines for W86
     graphics_context_set_fill_color(ctx, conf.displayBorderColor);
-    graphics_fill_rect(ctx, GRect(SCREENLEFT, SCREENTOP + 25, 75, 2), 0, 0);
-    graphics_fill_rect(ctx, GRect(SCREENLEFT + 75, SCREENTOP + 25, 1, 1), 0, 0);
-    graphics_fill_rect(ctx, GRect(SCREENLEFT + 76, SCREENTOP, 1, 25), 0, 0);
+    graphics_fill_rect(ctx, GRect(SCREENLEFT, SCREENTOP + 25, 75, 2), 0,
+                       GCornerNone);
+    graphics_fill_rect(ctx, GRect(SCREENLEFT + 75, SCREENTOP + 25, 1, 1), 0,
+                       GCornerNone);
+    graphics_fill_rect(ctx, GRect(SCREENLEFT + 76, SCREENTOP, 1, 25), 0,
+                       GCornerNone);
   }
 
   if (conf.brandingStyle != 0 && conf.brandingStyle != 3) {
@@ -897,11 +909,11 @@ static void background_update_proc(Layer *layer, GContext *ctx) {
     graphics_fill_rect(
         ctx,
         GRect(SCREENLEFT + 79, SCREENTOP + 26, PBL_IF_RECT_ELSE(57, 68), 1), 0,
-        0);
+        GCornerNone);
     graphics_fill_rect(
         ctx,
         GRect(SCREENLEFT + 80, SCREENTOP + 25, PBL_IF_RECT_ELSE(56, 68), 1), 0,
-        0);
+        GCornerNone);
   }
 
   if (conf.brandingStyle != 0 && conf.brandingStyle != 2 &&
@@ -914,7 +926,7 @@ static void background_update_proc(Layer *layer, GContext *ctx) {
             PBL_IF_RECT_ELSE(SCREENLEFT, SCREENLEFT - 8), SCREENTOP + 90,
             PBL_IF_RECT_ELSE(144 - SCREENLEFT * 2, 180 - (SCREENLEFT - 9) * 2),
             2),
-        0, 0);
+        0, GCornerNone);
   }
 
   // If weather box is empty, draw the branding.
@@ -1007,14 +1019,14 @@ static void toggle_update_proc(Layer *layer, GContext *ctx) {
                 gbitmap_get_bounds(s_bitmap_toggle_charge).size.h));
       graphics_fill_rect(
           ctx, GRect(30, 1, (batteryLevel == 10 ? 13 : batteryLevel + 2), 2), 0,
-          0);
+          GCornerNone);
       if (batteryCharge != 1) {
         graphics_fill_rect(
             ctx, GRect(31, 0, (batteryLevel == 10 ? 13 : batteryLevel + 2), 1),
-            0, 0);
+            0, GCornerNone);
         graphics_fill_rect(
             ctx, GRect(29, 3, (batteryLevel == 10 ? 13 : batteryLevel + 2), 1),
-            0, 0);
+            0, GCornerNone);
       }
     }
   } else if (conf.batteryStyle == 2) {
@@ -1042,10 +1054,10 @@ static void toggle_update_proc(Layer *layer, GContext *ctx) {
                 gbitmap_get_bounds(s_bitmap_toggle_charge).size.h));
       graphics_fill_rect(
           ctx, GRect(30, 1, (batteryLevel == 10 ? 13 : batteryLevel + 2), 1), 0,
-          0);
+          GCornerNone);
       graphics_fill_rect(
           ctx, GRect(29, 2, (batteryLevel == 10 ? 13 : batteryLevel + 2), 1), 0,
-          0);
+          GCornerNone);
     }
   }
 
