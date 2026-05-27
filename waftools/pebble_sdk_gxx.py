@@ -23,6 +23,7 @@ def configure(conf):
     "-fPIE",
     "-fno-unwind-tables",
     "-fno-exceptions",
+    "-fno-rtti",
     optimize_flag,]
   c_warnings=[
     "-Wall",
