@@ -37,9 +37,6 @@ extern bool quietTimeState;
 extern unsigned char batteryLevel;
 extern unsigned char batteryCharge;
 
-// Windows
-extern Window *s_main_window;
-
 // Fonts
 extern GFont s_font_hour;
 extern GFont s_font_second;
@@ -144,12 +141,6 @@ void save_weather();
 void load_weather();
 void clear_weather();
 void get_weather();
-
-void inbox_received_handler(DictionaryIterator *iter, void *context);
-void inbox_dropped_callback(AppMessageResult reason, void *context);
-void outbox_failed_callback(DictionaryIterator *iterator,
-                            AppMessageResult reason, void *context);
-void outbox_sent_callback(DictionaryIterator *iterator, void *context);
 
 void init();
 void vibes_pwm(int8_t strength, uint16_t duration, bool twice);

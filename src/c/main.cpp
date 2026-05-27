@@ -11,6 +11,7 @@ extern "C" {
 #include <pebble.h>
 }
 
+#include "appmessage.h"
 #include "debug.h"
 #include "global.h"
 #include "mainwindow.h"
@@ -24,18 +25,6 @@ void init() {
 
   conf.load();
   load_weather();
-
-#if DEBUG
-  APP_LOG(APP_LOG_LEVEL_DEBUG,
-          "Opening App Message - heap used %d, heap free %d",
-          (int)heap_bytes_used(), (int)heap_bytes_free());
-#endif
-  // Open AppMessage connection
-  app_message_register_inbox_received(inbox_received_handler);
-  app_message_register_inbox_dropped(inbox_dropped_callback);
-  app_message_register_outbox_failed(outbox_failed_callback);
-  app_message_register_outbox_sent(outbox_sent_callback);
-  app_message_open(768, 64);
 }
 
 int main(void) {
@@ -46,9 +35,15 @@ int main(void) {
           "Main Window Creation - heap used %d, heap free %d",
           (int)heap_bytes_used(), (int)heap_bytes_free());
 #endif
-
   MainWindow window(conf);
-  s_main_window = window.window();
+
+#if DEBUG
+  APP_LOG(APP_LOG_LEVEL_DEBUG,
+          "Opening App Message - heap used %d, heap free %d",
+          (int)heap_bytes_used(), (int)heap_bytes_free());
+#endif
+  AppMessage msg(window);
+
   window.Show();
 
 #if DEBUG
