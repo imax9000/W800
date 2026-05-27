@@ -16,6 +16,7 @@ extern "C" {
 #include "global.h"
 #include "mainwindow.h"
 #include "settings.h"
+#include "weather.h"
 
 void init() {
 #if DEBUG

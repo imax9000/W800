@@ -7,6 +7,7 @@
 #include "global.h"
 #include "mainwindow.h"
 #include "settings.h"
+#include "weather.h"
 
 AppMessage::AppMessage(MainWindow &window) : window_(window) {
   app_message_set_context(this);

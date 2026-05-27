@@ -100,27 +100,6 @@ extern char s_bufferBottom[17];
 extern char s_bufferWeatherTop[64];
 extern char s_bufferWeatherBottom[64];
 
-// Define our Weather data struct
-typedef struct WeatherData {
-  unsigned char provider;
-  unsigned long timeStamp;
-  char tempCur[5];
-  char tempMin[5];
-  char tempMax[5];
-
-  char sunset[6];
-  char sunrise[6];
-
-  char location[64];
-  char condMain[32];
-  char condDesc[32];
-  char condForecast[32];
-
-  int retryTimer;
-  int retryCount;
-} WeatherData;
-extern WeatherData weather;
-
 void handle_battery(BatteryChargeState charge_state);
 void handle_bluetooth(bool connected);
 void handle_tap(AccelAxisType axis, int32_t direction);
@@ -130,17 +109,10 @@ void update_time(struct tm *tick_time, TimeUnits units_changed, bool firstRun);
 void timeInit();
 
 char *getSlotData(char *inBuf, bool tap);
-void setWeatherData(TextLayer *layer, char *inBuf, unsigned char bufSize,
-                    bool tap);
 
 void update_fourSlot(bool tap);
 void background_update_proc(Layer *layer, GContext *ctx);
 void toggle_update_proc(Layer *layer, GContext *ctx);
-
-void save_weather();
-void load_weather();
-void clear_weather();
-void get_weather();
 
 void init();
 void vibes_pwm(int8_t strength, uint16_t duration, bool twice);

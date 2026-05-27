@@ -2,6 +2,7 @@
 
 #include "debug.h"
 #include "global.h"
+#include "weather.h"
 
 ClaySettings conf;
 
