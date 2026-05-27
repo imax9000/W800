@@ -66,3 +66,41 @@ void ClaySettings::resetToDefaults() {
 
   if (DEBUG) APP_LOG(APP_LOG_LEVEL_DEBUG, "Default settings loaded.");
 }
+
+status_t ClaySettings::load() {
+  // Load the default settings
+  conf.resetToDefaults();
+  // Read settings from persistent storage, if they exist
+  int ret = persist_read_data(SETTINGS_KEY, &conf, sizeof(conf));
+#if DEBUG
+  APP_LOG(APP_LOG_LEVEL_DEBUG, "Config: Persistent Settings Loaded (%d)", ret);
+#endif
+  if (ret == E_DOES_NOT_EXIST) {
+    return ret;
+  }
+
+  // reset if the settings are not for the current version
+  if (conf.version != VERSION) {
+    APP_LOG(APP_LOG_LEVEL_INFO,
+            "Config: Config from old version, clearing (sorry!)");
+    conf.resetToDefaults();
+    return E_ERROR;
+  }
+  return S_SUCCESS;
+}
+
+status_t ClaySettings::save() {
+  int ret = persist_write_data(SETTINGS_KEY, &conf, sizeof(conf));
+#if DEBUG
+  APP_LOG(APP_LOG_LEVEL_DEBUG, "Config: Persistent Settings Saved: (%d)", ret);
+#endif
+  if (ret < 0) {
+    return ret;
+  }
+
+  window_stack_pop_all(true);
+  window_stack_push(s_main_window, true);
+
+  get_weather();
+  return S_SUCCESS;
+}

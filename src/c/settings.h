@@ -5,6 +5,8 @@ extern "C" {
 }
 
 struct ClaySettings {
+  status_t load();
+  status_t save();
   void resetToDefaults();
 
   unsigned int version;

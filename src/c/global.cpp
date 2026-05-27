@@ -1299,36 +1299,6 @@ void load_weather() {
     clear_weather();
 }
 
-// Save config settings and issue reloads to displays
-void save_settings() {
-  int ret = persist_write_data(SETTINGS_KEY, &conf, sizeof(conf));
-  if (DEBUG)
-    APP_LOG(APP_LOG_LEVEL_DEBUG, "Config: Persistent Settings Saved: (%d)",
-            ret);
-
-  window_stack_pop_all(true);
-  window_stack_push(s_main_window, true);
-
-  get_weather();
-}
-
-// Load Config settings
-void load_settings() {
-  // Load the default settings
-  conf.resetToDefaults();
-  // Read settings from persistent storage, if they exist
-  int ret = persist_read_data(SETTINGS_KEY, &conf, sizeof(conf));
-  if (DEBUG)
-    APP_LOG(APP_LOG_LEVEL_DEBUG, "Config: Persistent Settings Loaded (%d)",
-            ret);
-  // reset if the settings are not for the current version
-  if (conf.version != VERSION) {
-    APP_LOG(APP_LOG_LEVEL_INFO,
-            "Config: Config from old version, clearing (sorry!)");
-    conf.resetToDefaults();
-  }
-}
-
 // Receive JS Messages from the phone
 void inbox_received_handler(DictionaryIterator *iter, void *context) {
   if (DEBUG) APP_LOG(APP_LOG_LEVEL_DEBUG, "Received js Data, Reading");
@@ -1525,7 +1495,7 @@ void inbox_received_handler(DictionaryIterator *iter, void *context) {
       if (t_bConfig[5]) conf.brandingStyle = atoi(t_bConfig[5]->value->cstring);
       if (t_bConfig[6]) conf.batteryStyle = atoi(t_bConfig[6]->value->cstring);
 
-      save_settings();
+      conf.save();
     }
   }
 }

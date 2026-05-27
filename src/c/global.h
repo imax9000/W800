@@ -147,9 +147,6 @@ void load_weather();
 void clear_weather();
 void get_weather();
 
-void save_settings();
-void default_settings();
-void load_settings();
 void inbox_received_handler(DictionaryIterator *iter, void *context);
 void inbox_dropped_callback(AppMessageResult reason, void *context);
 void outbox_failed_callback(DictionaryIterator *iterator,

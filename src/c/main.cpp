@@ -13,13 +13,14 @@ extern "C" {
 
 #include "debug.h"
 #include "global.h"
+#include "settings.h"
 
 void init() {
   if (DEBUG)
     APP_LOG(APP_LOG_LEVEL_DEBUG, "Init - heap used %d, heap free %d",
             (int)heap_bytes_used(), (int)heap_bytes_free());
 
-  load_settings();
+  conf.load();
   load_weather();
 
   if (DEBUG)
