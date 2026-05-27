@@ -5,7 +5,7 @@
 
 ClaySettings conf;
 
-void ClaySettings::resetToDefaults() {
+void ClaySettings::reset() {
   this->version = VERSION;
 
   this->bgColor = GColorBlack;
@@ -69,7 +69,7 @@ void ClaySettings::resetToDefaults() {
 
 status_t ClaySettings::load() {
   // Load the default settings
-  conf.resetToDefaults();
+  conf.reset();
   // Read settings from persistent storage, if they exist
   int ret = persist_read_data(SETTINGS_KEY, &conf, sizeof(conf));
 #if DEBUG
@@ -83,7 +83,7 @@ status_t ClaySettings::load() {
   if (conf.version != VERSION) {
     APP_LOG(APP_LOG_LEVEL_INFO,
             "Config: Config from old version, clearing (sorry!)");
-    conf.resetToDefaults();
+    conf.reset();
     return E_ERROR;
   }
   return S_SUCCESS;

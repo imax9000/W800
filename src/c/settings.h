@@ -5,9 +5,12 @@ extern "C" {
 }
 
 struct ClaySettings {
+ private:
+  void reset();
+
+ public:
   status_t load();
   status_t save();
-  void resetToDefaults();
 
   unsigned int version;
   bool showZero;
