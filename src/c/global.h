@@ -139,8 +139,6 @@ void setWeatherData(TextLayer *layer, char *inBuf, unsigned char bufSize,
 void update_fourSlot(bool tap);
 void background_update_proc(Layer *layer, GContext *ctx);
 void toggle_update_proc(Layer *layer, GContext *ctx);
-void main_window_load(Window *window);
-void main_window_unload(Window *window);
 
 void save_weather();
 void load_weather();

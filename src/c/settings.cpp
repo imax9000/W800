@@ -98,9 +98,6 @@ status_t ClaySettings::save() {
     return ret;
   }
 
-  window_stack_pop_all(true);
-  window_stack_push(s_main_window, true);
-
   get_weather();
   return S_SUCCESS;
 }
