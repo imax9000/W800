@@ -37,57 +37,6 @@ extern bool quietTimeState;
 extern unsigned char batteryLevel;
 extern unsigned char batteryCharge;
 
-// Fonts
-extern GFont s_font_hour;
-extern GFont s_font_second;
-extern GFont s_font_hour_big;
-extern GFont s_font_4char;
-extern GFont s_font_infobig;
-extern GFont s_font_infosmall;
-extern GFont s_font_bat;
-
-// Text Layers
-extern TextLayer *s_layer_hour;
-extern TextLayer *s_layer_second;
-extern TextLayer *s_layer_4char;
-extern TextLayer *s_layer_infobar_right;
-extern TextLayer *s_layer_infobar_left;
-extern TextLayer *s_layer_bottombar;
-
-extern TextLayer *s_layer_weatherTop;
-extern TextLayer *s_layer_weatherBottom;
-extern TextLayer *s_layer_branding_top;
-extern TextLayer *s_layer_branding_bottom;
-
-// Canvas Bitmap Layer
-extern Layer *s_layer_background;
-extern Layer *s_layer_toggle;
-
-// Bitmap Layers
-extern BitmapLayer *s_layer_pm;
-
-// Bitmaps
-extern GBitmap *s_bitmap_sheet_branding;
-extern GBitmap *s_bitmap_sheet_toggles;
-
-extern GBitmap *s_bitmap_background;
-extern GBitmap *s_bitmap_brand_logo;
-extern GBitmap *s_bitmap_brand_top;
-extern GBitmap *s_bitmap_brand_bottom;
-extern GBitmap *s_bitmap_brand_labels;
-extern GBitmap *s_bitmap_brand_bg;
-extern GBitmap *s_bitmap_toggle_label;
-extern GBitmap *s_bitmap_toggle_enabled;
-extern GBitmap *s_bitmap_toggle_battery;
-extern GBitmap *s_bitmap_toggle_charge;
-extern GBitmap *s_bitmap_toggle_pm;
-
-// Palettes
-extern GColor *cornerPalette;
-extern GColor *brandingPalette;
-extern GColor *brandingPalette2;
-extern GColor *togglePalette;
-
 // Static Buffers (One larger than max size to account for end char)
 extern char s_bufferHour[6];
 extern char s_bufferSecond[3];
@@ -105,17 +54,13 @@ void handle_bluetooth(bool connected);
 void handle_tap(AccelAxisType axis, int32_t direction);
 void handle_health(HealthEventType event, void *context);
 void tick_handler(struct tm *tick_time, TimeUnits units_changed);
-void update_time(struct tm *tick_time, TimeUnits units_changed, bool firstRun);
 void timeInit();
 
 char *getSlotData(char *inBuf, bool tap);
 
-void update_fourSlot(bool tap);
-void background_update_proc(Layer *layer, GContext *ctx);
-void toggle_update_proc(Layer *layer, GContext *ctx);
-
 void init();
 void vibes_pwm(int8_t strength, uint16_t duration, bool twice);
+void vibrate(int8_t style);
 char *upcase(char *str);
 void editTextLayer(TextLayer *layer, GRect location, GColor colour,
                    GColor background, GFont font, GTextAlignment alignment);
