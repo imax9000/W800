@@ -25,10 +25,8 @@ extern HealthValue bpmValue;
 extern HealthValue stepsValue;
 extern char hrArrow;
 
-extern AppTimer *s_vibe_timer;
 extern unsigned char tapDuration;
 extern bool tapTrigger;
-extern bool vibeTrigger;
 
 extern bool bluetoothState;
 extern bool bluetoothStateOld;
@@ -59,8 +57,6 @@ void timeInit();
 char *getSlotData(char *inBuf, bool tap);
 
 void init();
-void vibes_pwm(int8_t strength, uint16_t duration, bool twice);
-void vibrate(int8_t style);
 char *upcase(char *str);
 void editTextLayer(TextLayer *layer, GRect location, GColor colour,
                    GColor background, GFont font, GTextAlignment alignment);
