@@ -24,6 +24,7 @@ def configure(conf):
     "-fno-unwind-tables",
     "-fno-exceptions",
     "-fno-rtti",
+    "-fno-threadsafe-statics",
     optimize_flag,]
   c_warnings=[
     "-Wall",

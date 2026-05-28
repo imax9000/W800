@@ -66,9 +66,9 @@ void handle_bluetooth(bool connected) {
   if (DEBUG) APP_LOG(APP_LOG_LEVEL_DEBUG, "handle_bluetooth: %d", connected);
   bluetoothState = connected;
   if (!connected && conf.btDCVibe != 0 && bluetoothStateOld == true) {
-    vibrate(conf.btDCVibe);
+    Vibes::GetInstance().Do(Vibes::Pattern(conf.btDCVibe));
   } else if (connected && conf.btConVibe != 0 && bluetoothStateOld == false) {
-    vibrate(conf.btConVibe);
+    Vibes::GetInstance().Do(Vibes::Pattern(conf.btConVibe));
   }
   if (bluetoothStateOld != bluetoothState) {
     bluetoothStateOld = bluetoothState;
@@ -80,7 +80,11 @@ void handle_bluetooth(bool connected) {
 void handle_tap(AccelAxisType axis, int32_t direction) {
   if (DEBUG) APP_LOG(APP_LOG_LEVEL_DEBUG, "handle_tap");
 
-  if (!tapTrigger && !vibeTrigger && conf.tapDuration > 0) {
+  if (Vibes::GetInstance().InvokedRecently()) {
+    return;
+  }
+
+  if (!tapTrigger && conf.tapDuration > 0) {
     tick_timer_service_subscribe(SECOND_UNIT, tick_handler);
     tapTrigger = true;
     tapDuration = conf.tapDuration;

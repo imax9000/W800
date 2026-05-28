@@ -731,7 +731,7 @@ void update_time(struct tm *tick_time, TimeUnits units_changed, bool firstRun) {
 
   // Hourly Vibration
   if (units_changed & HOUR_UNIT && !quietTimeState && conf.hourVibe) {
-    vibrate(conf.hourVibe);
+    Vibes::GetInstance().Do(Vibes::Pattern(conf.hourVibe));
   }
 
   // Handle the tap countdown
