@@ -86,10 +86,8 @@ void MainWindow::HandleUnload(Window *w) {
 }
 
 void MainWindow::OnLoad() {
-#if DEBUG
-  APP_LOG(APP_LOG_LEVEL_DEBUG, "Main Window Load - heap used %d, heap free %d",
-          (int)heap_bytes_used(), (int)heap_bytes_free());
-#endif
+  DEBUG_LOG("Main Window Load - heap used %d, heap free %d",
+            (int)heap_bytes_used(), (int)heap_bytes_free());
 
   window_set_background_color(window_, conf.bgColor);
 
@@ -98,10 +96,8 @@ void MainWindow::OnLoad() {
   GRect bounds = layer_get_bounds(window_layer);
 
   // Create GFonts
-#if DEBUG
-  APP_LOG(APP_LOG_LEVEL_DEBUG, "Create Fonts - heap used %d, heap free %d",
-          (int)heap_bytes_used(), (int)heap_bytes_free());
-#endif
+  DEBUG_LOG("Create Fonts - heap used %d, heap free %d", (int)heap_bytes_used(),
+            (int)heap_bytes_free());
   s_font_hour =
       fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_HOUR_35));
   s_font_hour_big =
@@ -117,11 +113,9 @@ void MainWindow::OnLoad() {
   s_font_bat =
       fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_BAT_16));
 
-#if DEBUG
-  APP_LOG(APP_LOG_LEVEL_DEBUG,
-          "Load Bitmap Sheets - heap used %d, heap free %d",
-          (int)heap_bytes_used(), (int)heap_bytes_free());
-#endif
+  DEBUG_LOG("Load Bitmap Sheets - heap used %d, heap free %d",
+            (int)heap_bytes_used(), (int)heap_bytes_free());
+
   // Load Bitmaps
   s_bitmap_background = gbitmap_create_with_resource(RESOURCE_ID_IMAGE_BG_TINY);
   s_bitmap_sheet_branding =
@@ -131,10 +125,9 @@ void MainWindow::OnLoad() {
   s_bitmap_brand_labels =
       gbitmap_create_with_resource(RESOURCE_ID_IMAGE_BUTTON_LABELS);
 
-#if DEBUG
-  APP_LOG(APP_LOG_LEVEL_DEBUG, "Creating bitmaps - heap used %d, heap free %d",
-          (int)heap_bytes_used(), (int)heap_bytes_free());
-#endif
+  DEBUG_LOG("Creating bitmaps - heap used %d, heap free %d",
+            (int)heap_bytes_used(), (int)heap_bytes_free());
+
 #if defined(PBL_RECT)
   s_bitmap_brand_bg =
       gbitmap_create_as_sub_bitmap(s_bitmap_background, GRect(20, 0, 74, 24));
@@ -169,11 +162,8 @@ void MainWindow::OnLoad() {
   s_bitmap_toggle_pm =
       gbitmap_create_as_sub_bitmap(s_bitmap_sheet_toggles, GRect(46, 12, 6, 7));
 
-#if DEBUG
-  APP_LOG(APP_LOG_LEVEL_DEBUG,
-          "Setting Bitmap Palettes - heap used %d, heap free %d",
-          (int)heap_bytes_used(), (int)heap_bytes_free());
-#endif
+  DEBUG_LOG("Setting Bitmap Palettes - heap used %d, heap free %d",
+            (int)heap_bytes_used(), (int)heap_bytes_free());
 
   cornerPalette = gbitmap_get_palette(s_bitmap_background);
   cornerPalette[0] = conf.displayBorderColor;
@@ -197,10 +187,9 @@ void MainWindow::OnLoad() {
   togglePalette[1] = conf.displayColor;
   gbitmap_set_palette(s_bitmap_sheet_toggles, togglePalette, false);
 
-#if DEBUG
-  APP_LOG(APP_LOG_LEVEL_DEBUG, "Creating layers - heap used %d, heap free %d",
-          (int)heap_bytes_used(), (int)heap_bytes_free());
-#endif
+  DEBUG_LOG("Creating layers - heap used %d, heap free %d",
+            (int)heap_bytes_used(), (int)heap_bytes_free());
+
   // Create background Layer
   s_layer_background = layer_create(bounds);
   layer_set_update_proc(s_layer_background, background_update_proc);
@@ -218,10 +207,8 @@ void MainWindow::OnLoad() {
   bitmap_layer_set_bitmap(s_layer_pm, s_bitmap_toggle_pm);
   layer_set_hidden(bitmap_layer_get_layer(s_layer_pm), true);
 
-#if DEBUG
-  APP_LOG(APP_LOG_LEVEL_DEBUG, "Creating Text Layers - heap used %d",
-          (int)heap_bytes_used());
-#endif
+  DEBUG_LOG("Creating Text Layers - heap used %d", (int)heap_bytes_used());
+
   // Text Layers
   s_layer_hour = text_layer_create(GRect(0, 0, 0, 0));
   s_layer_second = text_layer_create(GRect(0, 0, 0, 0));
@@ -234,10 +221,7 @@ void MainWindow::OnLoad() {
   s_layer_weatherTop = text_layer_create(GRect(0, 0, 0, 0));
   s_layer_weatherBottom = text_layer_create(GRect(0, 0, 0, 0));
 
-#if DEBUG
-  APP_LOG(APP_LOG_LEVEL_DEBUG, "Configuring Layers - heap used %d",
-          (int)heap_bytes_used());
-#endif
+  DEBUG_LOG("Configuring Layers - heap used %d", (int)heap_bytes_used());
 
   // Configure Main Time Layers
   if (conf.mainTimeStyle == 1) {
@@ -316,10 +300,7 @@ void MainWindow::OnLoad() {
   text_layer_set_overflow_mode(s_layer_weatherBottom,
                                GTextOverflowModeWordWrap);
 
-#if DEBUG
-  APP_LOG(APP_LOG_LEVEL_DEBUG, "Hiding Layers - heap used %d",
-          (int)heap_bytes_used());
-#endif
+  DEBUG_LOG("Hiding Layers - heap used %d", (int)heap_bytes_used());
 
   // Sets the layer hidden or visible based on config
   layer_set_hidden(text_layer_get_layer(s_layer_hour),
@@ -340,10 +321,7 @@ void MainWindow::OnLoad() {
   layer_mark_dirty(s_layer_background);
   layer_mark_dirty(s_layer_toggle);
 
-#if DEBUG
-  APP_LOG(APP_LOG_LEVEL_DEBUG, "Adding layers to window - heap used %d",
-          (int)heap_bytes_used());
-#endif
+  DEBUG_LOG("Adding layers to window - heap used %d", (int)heap_bytes_used());
 
   // Add text layers
   layer_add_child(window_layer, text_layer_get_layer(s_layer_hour));
@@ -360,10 +338,7 @@ void MainWindow::OnLoad() {
   layer_add_child(window_layer, text_layer_get_layer(s_layer_weatherTop));
   layer_add_child(window_layer, text_layer_get_layer(s_layer_weatherBottom));
 
-#if DEBUG
-  APP_LOG(APP_LOG_LEVEL_DEBUG, "Handlers - heap used %d",
-          (int)heap_bytes_used());
-#endif
+  DEBUG_LOG("Handlers - heap used %d", (int)heap_bytes_used());
 
   // Bluetooth
   connection_service_subscribe(
@@ -387,10 +362,7 @@ void MainWindow::OnLoad() {
   // TAp handler
   TapMonitor::GetInstance().Subscribe(this);
 
-#if DEBUG
-  APP_LOG(APP_LOG_LEVEL_DEBUG, "Main Window Loaded - heap used %d",
-          (int)heap_bytes_used());
-#endif
+  DEBUG_LOG("Main Window Loaded - heap used %d", (int)heap_bytes_used());
   timeInit();
 }
 
@@ -456,7 +428,7 @@ void MainWindow::OnUnload() {
 
 // Keeps track of the FourCharSlot data and tap updates.
 void update_fourSlot(bool tap) {
-  if (DEBUG) APP_LOG(APP_LOG_LEVEL_DEBUG, "update_fourSlot");
+  DEBUG_LOG("update_fourSlot");
 
   // We allow regular updates only when tap is not activated.
   if ((tap && tapTrigger) || (!tap && !tapTrigger)) {
@@ -496,7 +468,7 @@ void update_fourSlot(bool tap) {
 
 // Builds the background layer
 void background_update_proc(Layer *layer, GContext *ctx) {
-  if (DEBUG) APP_LOG(APP_LOG_LEVEL_DEBUG, "background_update_proc");
+  DEBUG_LOG("background_update_proc");
 
   // Draw the BG bitmap
   // graphics_context_set_compositing_mode(ctx, GCompOpAssign);
@@ -654,7 +626,7 @@ void background_update_proc(Layer *layer, GContext *ctx) {
 
 // Builds the toggle layer
 void toggle_update_proc(Layer *layer, GContext *ctx) {
-  if (DEBUG) APP_LOG(APP_LOG_LEVEL_DEBUG, "toggle_update_proc");
+  DEBUG_LOG("toggle_update_proc");
 
   // Draw the labels
   graphics_draw_bitmap_in_rect(
@@ -733,9 +705,8 @@ void toggle_update_proc(Layer *layer, GContext *ctx) {
 
 // Time update function
 void update_time(struct tm *tick_time, TimeUnits units_changed, bool firstRun) {
-  if (DEBUG)
-    APP_LOG(APP_LOG_LEVEL_DEBUG, "Time Tick - heap used %d, heap free %d",
-            (int)heap_bytes_used(), (int)heap_bytes_free());
+  DEBUG_LOG("Time Tick - heap used %d, heap free %d", (int)heap_bytes_used(),
+            (int)heap_bytes_free());
 
   // Hourly Vibration
   if (units_changed & HOUR_UNIT && !quietTimeState && conf.hourVibe) {
@@ -759,9 +730,7 @@ void update_time(struct tm *tick_time, TimeUnits units_changed, bool firstRun) {
     if ((time(NULL) - weather.timeStamp) >
         (conf.weatherUpdateRate < 15 ? conf.weatherUpdateRate * 3600
                                      : conf.weatherUpdateRate * 60)) {
-      if (DEBUG)
-        APP_LOG(APP_LOG_LEVEL_DEBUG,
-                "Weather Weather Update:  %lu > %d, try %d, timer %d",
+      DEBUG_LOG("Weather Weather Update:  %lu > %d, try %d, timer %d",
                 (time(NULL) - weather.timeStamp),
                 (conf.weatherUpdateRate < 15 ? conf.weatherUpdateRate * 3600
                                              : conf.weatherUpdateRate * 60),
