@@ -32,11 +32,10 @@ class Vibes {
   };
   Timestamp last_vibration_ = {0, 0};
 
+  static Vibes instance_;
+
  public:
-  static Vibes& GetInstance() {
-    static Vibes instance;
-    return instance;
-  }
+  static Vibes& GetInstance() { return instance_; }
   Vibes(Vibes const&) = delete;
   void operator=(Vibes const&) = delete;
 

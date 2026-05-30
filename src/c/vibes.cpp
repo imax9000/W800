@@ -7,6 +7,8 @@ extern "C" {
 #include "global.h"
 #include "settings.h"
 
+Vibes Vibes::instance_;
+
 static const uint32_t romanVibes[][7] = {
     {0, 0, 0, 0, 0, 0, 0},
     {120, 0, 0, 0, 0, 0, 0},
