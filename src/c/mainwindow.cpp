@@ -2,6 +2,7 @@
 
 #include "debug.h"
 #include "global.h"
+#include "tapmonitor.h"
 #include "vibes.h"
 #include "weather.h"
 
@@ -55,6 +56,8 @@ GColor *cornerPalette;
 GColor *brandingPalette;
 GColor *brandingPalette2;
 GColor *togglePalette;
+
+bool tapTrigger = false;
 
 MainWindow::MainWindow(ClaySettings &settings) : settings_(settings) {
   window_ = window_create();
@@ -382,13 +385,18 @@ void MainWindow::OnLoad() {
 #endif
 
   // TAp handler
-  accel_tap_service_subscribe(handle_tap);
+  TapMonitor::GetInstance().Subscribe(this);
 
 #if DEBUG
   APP_LOG(APP_LOG_LEVEL_DEBUG, "Main Window Loaded - heap used %d",
           (int)heap_bytes_used());
 #endif
   timeInit();
+}
+
+void MainWindow::TapStateChanged(bool state) {
+  tapTrigger = state;
+  update_fourSlot(state);
 }
 
 void MainWindow::OnUnload() {
@@ -732,24 +740,6 @@ void update_time(struct tm *tick_time, TimeUnits units_changed, bool firstRun) {
   // Hourly Vibration
   if (units_changed & HOUR_UNIT && !quietTimeState && conf.hourVibe) {
     Vibes::GetInstance().Do(Vibes::Pattern(conf.hourVibe));
-  }
-
-  // Handle the tap countdown
-  if (tapTrigger && units_changed & SECOND_UNIT) {
-    if (tapDuration > 0) {
-      tapDuration = tapDuration - 1;
-    }
-    if (tapDuration <= 0) {
-      // Unsubscribe back to the minute tick service if seconds aren't needed
-      // anymore
-      if (conf.mainTimeStyle != 3) {
-        tick_timer_service_subscribe(MINUTE_UNIT, tick_handler);
-      }
-      tapDuration = 0;
-      tapTrigger = false;
-      // layer_mark_dirty(s_layer_background);
-      update_fourSlot(false);
-    }
   }
 
   // Time, Seconds

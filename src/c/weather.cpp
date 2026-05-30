@@ -2,6 +2,7 @@
 
 #include "debug.h"
 #include "global.h"
+#include "mainwindow.h"
 #include "settings.h"
 
 WeatherData weather;

@@ -25,9 +25,6 @@ extern HealthValue bpmValue;
 extern HealthValue stepsValue;
 extern char hrArrow;
 
-extern unsigned char tapDuration;
-extern bool tapTrigger;
-
 extern bool bluetoothState;
 extern bool bluetoothStateOld;
 extern bool quietTimeState;
@@ -49,7 +46,6 @@ extern char s_bufferWeatherBottom[64];
 
 void handle_battery(BatteryChargeState charge_state);
 void handle_bluetooth(bool connected);
-void handle_tap(AccelAxisType axis, int32_t direction);
 void handle_health(HealthEventType event, void *context);
 void tick_handler(struct tm *tick_time, TimeUnits units_changed);
 void timeInit();

@@ -5,13 +5,16 @@ extern "C" {
 }
 
 #include "settings.h"
+#include "tapmonitor.h"
 
-class MainWindow {
+class MainWindow : public TapMonitor::Subscriber {
  public:
   MainWindow(ClaySettings &settings);
   virtual ~MainWindow();
   void Show();
   Window *window() { return window_; }
+
+  virtual void TapStateChanged(bool);
 
  private:
   void OnLoad();
@@ -23,6 +26,8 @@ class MainWindow {
   Window *window_;
   ClaySettings &settings_;
 };
+
+extern bool tapTrigger;
 
 void update_fourSlot(bool tap);
 void background_update_proc(Layer *layer, GContext *ctx);

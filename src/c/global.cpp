@@ -13,9 +13,6 @@ HealthValue bpmValue = 0;
 HealthValue stepsValue = 0;
 char hrArrow = ' ';
 
-unsigned char tapDuration = 0;
-bool tapTrigger = 0;
-
 bool bluetoothState = false;
 bool bluetoothStateOld = true;
 bool quietTimeState = false;
@@ -73,23 +70,6 @@ void handle_bluetooth(bool connected) {
   if (bluetoothStateOld != bluetoothState) {
     bluetoothStateOld = bluetoothState;
     layer_mark_dirty(s_layer_toggle);
-  }
-}
-
-// Triggers on a tap
-void handle_tap(AccelAxisType axis, int32_t direction) {
-  if (DEBUG) APP_LOG(APP_LOG_LEVEL_DEBUG, "handle_tap");
-
-  if (Vibes::GetInstance().InvokedRecently()) {
-    return;
-  }
-
-  if (!tapTrigger && conf.tapDuration > 0) {
-    tick_timer_service_subscribe(SECOND_UNIT, tick_handler);
-    tapTrigger = true;
-    tapDuration = conf.tapDuration;
-    // layer_mark_dirty(s_layer_background);
-    update_fourSlot(true);
   }
 }
 
