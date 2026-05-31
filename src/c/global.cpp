@@ -1,6 +1,7 @@
 #include "global.h"
 
 #include "debug.h"
+#include "infoslot.h"
 #include "mainwindow.h"
 #include "settings.h"
 #include "vibes.h"
@@ -102,40 +103,45 @@ char *getSlotData(char *inBuf, bool tap) {
   strcpy(outBuf, inBuf);
 
   if ((tap && tapTrigger) || (!tap && !tapTrigger)) {
-    unsigned char confValue = 255;
+    RegularDataSource confValue = RegularDataSource::Blank;
     unsigned char styleValue = 255;
     bool left = NULL;
     static char buf[16] = {};
     strcpy(buf, "");
 
     if (inBuf == s_bufferInfoLeft) {
-      confValue = tap ? (conf.infoLeftDataTap > 0 ? conf.infoLeftDataTap
-                                                  : conf.infoLeftData)
+      confValue = tap ? (conf.infoLeftDataTap != RegularDataSource::Disabled
+                             ? conf.infoLeftDataTap
+                             : conf.infoLeftData)
                       : conf.infoLeftData;
       styleValue = conf.infoLeftStyle;
       left = true;
     } else if (inBuf == s_bufferInfoRight) {
-      confValue = tap ? (conf.infoRightDataTap > 0 ? conf.infoRightDataTap
-                                                   : conf.infoRightData)
+      confValue = tap ? (conf.infoRightDataTap != RegularDataSource::Disabled
+                             ? conf.infoRightDataTap
+                             : conf.infoRightData)
                       : conf.infoRightData;
       styleValue = conf.infoRightStyle;
       left = false;
     } else if (inBuf == s_bufferBottomLeft) {
-      confValue = tap ? (conf.bottomLeftDataTap > 0 ? conf.bottomLeftDataTap
-                                                    : conf.bottomLeftData)
+      confValue = tap ? (conf.bottomLeftDataTap != RegularDataSource::Disabled
+                             ? conf.bottomLeftDataTap
+                             : conf.bottomLeftData)
                       : conf.bottomLeftData;
       styleValue = conf.bottomStyle;
       left = true;
     } else if (inBuf == s_bufferBottomRight) {
-      confValue = tap ? (conf.bottomRightDataTap > 0 ? conf.bottomRightDataTap
-                                                     : conf.bottomRightData)
+      confValue = tap ? (conf.bottomRightDataTap != RegularDataSource::Disabled
+                             ? conf.bottomRightDataTap
+                             : conf.bottomRightData)
                       : conf.bottomRightData;
       styleValue = conf.bottomStyle;
       left = false;
     } else if (inBuf == s_bufferFourData) {
-      confValue =
-          tap ? (conf.fourDataTap > 0 ? conf.fourDataTap : conf.fourData)
-              : conf.fourData;
+      confValue = tap ? (conf.fourDataTap != RegularDataSource::Disabled
+                             ? conf.fourDataTap
+                             : conf.fourData)
+                      : conf.fourData;
       styleValue = 1;
       left = true;
     }
@@ -145,53 +151,55 @@ char *getSlotData(char *inBuf, bool tap) {
 
     switch (confValue) {
       // Disabled / Hidden
-      case 0:
+      case RegularDataSource::Disabled:
         strcpy(buf, " ");
         break;
       // Day Word
-      case 1:
+      case RegularDataSource::DayOfWeek:
         strftime(buf, sizeof(buf), "%a", tick_time);
         break;
       // Month Word
-      case 2:
+      case RegularDataSource::MonthName:
         strftime(buf, sizeof(buf), "%b", tick_time);
         break;
       // Date Numbers
-      case 3:
+      case RegularDataSource::Date:
         if (inBuf != s_bufferFourData)
           snprintf(buf, sizeof(buf), "%-5s", getDateString(false, 0));
         else
           snprintf(buf, sizeof(buf), "%-4s", getDateString(true, 0));
         break;
       // Year Numbers
-      case 4:
+      case RegularDataSource::Year:
         strftime(buf, sizeof(buf), "%Y", tick_time);
         break;
       // Day Number
-      case 16:
+      case RegularDataSource::DayOfMonth:
         snprintf(buf, sizeof(buf), "%2s", getDateString(false, 2));
         break;
       // Week Number
-      case 17:
+      case RegularDataSource::WeekNumber:
         strftime(buf, sizeof(buf), "%U", tick_time);
         break;
       // Month Number
-      case 18:
+      case RegularDataSource::MonthNumber:
         snprintf(buf, sizeof(buf), "%2s", getDateString(false, 1));
         break;
       // Battery Level
-      case 5:
-      case 6:
+      case RegularDataSource::BatteryLevel:
+      case RegularDataSource::BatteryLevelNoPercentSign:
         if (batteryCharge == 1)
           snprintf(buf, sizeof(buf), "Chrg");
         else if (batteryCharge == 2)
           snprintf(buf, sizeof(buf), "Plug");
         else
-          snprintf(buf, sizeof(buf), confValue == 5 ? "%3d%%" : "%3d",
-                   (int)batteryLevel * 10);
+          snprintf(
+              buf, sizeof(buf),
+              confValue == RegularDataSource::BatteryLevel ? "%3d%%" : "%3d",
+              (int)batteryLevel * 10);
         break;
       // Steps
-      case 7:
+      case RegularDataSource::Steps:
         if (inBuf == s_bufferFourData) {
           if (stepsValue < 10000) {
             snprintf(buf, sizeof(buf), "%4d", (int)stepsValue);
@@ -204,7 +212,7 @@ char *getSlotData(char *inBuf, bool tap) {
         }
         break;
       // HeartRate
-      case 8:
+      case RegularDataSource::Heartrate:
         if (inBuf == s_bufferFourData)
           snprintf(buf, sizeof(buf), "%3d", (int)bpmValue);
         else {
@@ -215,7 +223,7 @@ char *getSlotData(char *inBuf, bool tap) {
         }
         break;
       // Temperature current
-      case 9:
+      case RegularDataSource::WeatherCurrentTemperature:
         snprintf(buf, sizeof(buf), "%3s%c", weather.tempCur,
                  (conf.weatherTempUnit == 1
                       ? (inBuf == s_bufferFourData ? '#' : 'C')
@@ -223,44 +231,46 @@ char *getSlotData(char *inBuf, bool tap) {
                              ? (inBuf == s_bufferFourData ? '@' : 'F')
                              : 'K')));
         break;
-      case 10:
-        break;
-      case 11:
-        break;
       // Sunrise / Sunset
-      case 12:
-      case 13:
+      case RegularDataSource::SunriseTime:
+      case RegularDataSource::SunsetTime:
         snprintf(buf, sizeof(buf), left ? "%5.5s " : " %5.5s",
-                 confValue == 12 ? weather.sunrise : weather.sunset);
+                 confValue == RegularDataSource::SunriseTime ? weather.sunrise
+                                                             : weather.sunset);
         break;
 
       // Conditions String
-      case 14:
-      case 15:;
+      case RegularDataSource::CurrentConditions:
+      case RegularDataSource::ForecastConditions:;
         {
-          int wLength = (confValue == 14 ? strlen(weather.condDesc)
-                                         : strlen(weather.condForecast));
+          int wLength = (confValue == RegularDataSource::CurrentConditions
+                             ? strlen(weather.condDesc)
+                             : strlen(weather.condForecast));
           if (wLength <= (styleValue == 1 ? 16 : 12)) {
             if (left)
-              snprintf(
-                  outBuf, sizeof(buf), "%.*s", (int)(wLength / 2),
-                  (confValue == 14 ? weather.condDesc : weather.condForecast));
+              snprintf(outBuf, sizeof(buf), "%.*s", (int)(wLength / 2),
+                       (confValue == RegularDataSource::CurrentConditions
+                            ? weather.condDesc
+                            : weather.condForecast));
             else
-              snprintf(
-                  outBuf, sizeof(buf), "%s",
-                  (confValue == 14 ? weather.condDesc : weather.condForecast) +
-                      wLength - (wLength - (wLength / 2)));
+              snprintf(outBuf, sizeof(buf), "%s",
+                       (confValue == RegularDataSource::CurrentConditions
+                            ? weather.condDesc
+                            : weather.condForecast) +
+                           wLength - (wLength - (wLength / 2)));
           }
           if (wLength > (styleValue == 1 ? 16 : 12)) {
             if (left)
-              snprintf(
-                  outBuf, sizeof(buf), "%.*s", styleValue == 1 ? 8 : 6,
-                  (confValue == 14 ? weather.condDesc : weather.condForecast));
+              snprintf(outBuf, sizeof(buf), "%.*s", styleValue == 1 ? 8 : 6,
+                       (confValue == RegularDataSource::CurrentConditions
+                            ? weather.condDesc
+                            : weather.condForecast));
             else
-              snprintf(
-                  outBuf, sizeof(buf), "%.*s", styleValue == 1 ? 8 : 6,
-                  ((confValue == 14 ? weather.condDesc : weather.condForecast) +
-                   (styleValue == 1 ? 8 : 6)));
+              snprintf(outBuf, sizeof(buf), "%.*s", styleValue == 1 ? 8 : 6,
+                       ((confValue == RegularDataSource::CurrentConditions
+                             ? weather.condDesc
+                             : weather.condForecast) +
+                        (styleValue == 1 ? 8 : 6)));
           }
           break;
         }
@@ -270,7 +280,8 @@ char *getSlotData(char *inBuf, bool tap) {
     }
 
     // Finally center the buffers properly.
-    if (confValue != 14 && confValue != 15) {
+    if (confValue != RegularDataSource::CurrentConditions &&
+        confValue != RegularDataSource::ForecastConditions) {
       if (inBuf == s_bufferFourData) {
         snprintf(outBuf, sizeof(buf), "%4s", buf);
       } else {

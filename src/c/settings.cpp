@@ -2,6 +2,7 @@
 
 #include "debug.h"
 #include "global.h"
+#include "infoslot.h"
 #include "weather.h"
 
 ClaySettings conf;
@@ -33,26 +34,26 @@ void ClaySettings::reset() {
   this->toggleBold = 1;
   this->brandingLabel = 1;
   this->fourCaps = 1;
-  this->fourData = 1;
-  this->fourDataTap = 9;
+  this->fourData = RegularDataSource::DayOfWeek;
+  this->fourDataTap = RegularDataSource::WeatherCurrentTemperature;
   this->infoLeftStyle = 1;
   this->infoRightStyle = 1;
-  this->infoLeftData = 7;
-  this->infoRightData = 8;
-  this->infoLeftDataTap = 0;
-  this->infoRightDataTap = 0;
+  this->infoLeftData = RegularDataSource::Steps;
+  this->infoRightData = RegularDataSource::Heartrate;
+  this->infoLeftDataTap = RegularDataSource::Disabled;
+  this->infoRightDataTap = RegularDataSource::Disabled;
   this->bottomStyle = 2;
-  this->bottomLeftData = 4;
-  this->bottomRightData = 3;
-  this->bottomLeftDataTap = 0;
-  this->bottomRightDataTap = 0;
+  this->bottomLeftData = RegularDataSource::Year;
+  this->bottomRightData = RegularDataSource::Date;
+  this->bottomLeftDataTap = RegularDataSource::Disabled;
+  this->bottomRightDataTap = RegularDataSource::Disabled;
   this->weatherProvider = 1;
   this->weatherTempUnit = 1;
   this->weatherUpdateRate = 30;
-  this->weatherBoxTop = 0;
-  this->weatherBoxBottom = 0;
-  this->weatherBoxTopTap = 13;
-  this->weatherBoxBottomTap = 25;
+  this->weatherBoxTop = WeatherDataSource::Disabled;
+  this->weatherBoxBottom = WeatherDataSource::Disabled;
+  this->weatherBoxTopTap = WeatherDataSource::LocationAndCurrentWeather;
+  this->weatherBoxBottomTap = WeatherDataSource::TempsAndSunriseSunsetTimes;
   this->weatherDayNight = 15;
   strcpy(this->locationString, "");
   strcpy(this->wuKeyString, "");
@@ -61,8 +62,8 @@ void ClaySettings::reset() {
 
 #if defined(PBL_PLATFORM_APLITE)
   this->enHealth = 0;
-  this->infoLeftData = 14;
-  this->infoRightData = 14;
+  this->infoLeftData = RegularDataSource::CurrentConditions;
+  this->infoRightData = RegularDataSource::CurrentConditions;
 #endif
 
   if (DEBUG) APP_LOG(APP_LOG_LEVEL_DEBUG, "Default settings loaded.");

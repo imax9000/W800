@@ -5,6 +5,7 @@
 
 #include "debug.h"
 #include "global.h"
+#include "infoslot.h"
 #include "mainwindow.h"
 #include "settings.h"
 #include "weather.h"
@@ -151,13 +152,18 @@ void AppMessage::OnInboxReceived(DictionaryIterator *iter) {
       if (t_wConfig[4])
         conf.weatherDayNight = atoi(t_wConfig[4]->value->cstring);
 
-      if (t_wConfig[6]) conf.weatherBoxTop = atoi(t_wConfig[6]->value->cstring);
+      if (t_wConfig[6])
+        conf.weatherBoxTop =
+            WeatherDataSource{atoi(t_wConfig[6]->value->cstring)};
       if (t_wConfig[7])
-        conf.weatherBoxBottom = atoi(t_wConfig[7]->value->cstring);
+        conf.weatherBoxBottom =
+            WeatherDataSource{atoi(t_wConfig[7]->value->cstring)};
       if (t_wConfig[8])
-        conf.weatherBoxTopTap = atoi(t_wConfig[8]->value->cstring);
+        conf.weatherBoxTopTap =
+            WeatherDataSource{atoi(t_wConfig[8]->value->cstring)};
       if (t_wConfig[9])
-        conf.weatherBoxBottomTap = atoi(t_wConfig[9]->value->cstring);
+        conf.weatherBoxBottomTap =
+            WeatherDataSource{atoi(t_wConfig[9]->value->cstring)};
 
       // Configuration
 
@@ -191,10 +197,12 @@ void AppMessage::OnInboxReceived(DictionaryIterator *iter) {
 
       t_miscConfig[6] = dict_find(iter, MESSAGE_KEY_FourConf + 1);
       if (t_miscConfig[6])
-        conf.fourData = atoi(t_miscConfig[6]->value->cstring);
+        conf.fourData =
+            RegularDataSource{atoi(t_miscConfig[6]->value->cstring)};
       t_miscConfig[7] = dict_find(iter, MESSAGE_KEY_FourConf + 2);
       if (t_miscConfig[7])
-        conf.fourDataTap = atoi(t_miscConfig[7]->value->cstring);
+        conf.fourDataTap =
+            RegularDataSource{atoi(t_miscConfig[7]->value->cstring)};
       t_miscConfig[8] = dict_find(iter, MESSAGE_KEY_FourConf);
       if (t_miscConfig[8]) conf.fourCaps = t_miscConfig[8]->value->int32 == 1;
 
@@ -206,15 +214,19 @@ void AppMessage::OnInboxReceived(DictionaryIterator *iter) {
       if (t_ibConfig[0])
         conf.infoLeftStyle = atoi(t_ibConfig[0]->value->cstring);
       if (t_ibConfig[1])
-        conf.infoLeftData = atoi(t_ibConfig[1]->value->cstring);
+        conf.infoLeftData =
+            RegularDataSource{atoi(t_ibConfig[1]->value->cstring)};
       if (t_ibConfig[2])
-        conf.infoLeftDataTap = atoi(t_ibConfig[2]->value->cstring);
+        conf.infoLeftDataTap =
+            RegularDataSource{atoi(t_ibConfig[2]->value->cstring)};
       if (t_ibConfig[3])
         conf.infoRightStyle = atoi(t_ibConfig[3]->value->cstring);
       if (t_ibConfig[4])
-        conf.infoRightData = atoi(t_ibConfig[4]->value->cstring);
+        conf.infoRightData =
+            RegularDataSource{atoi(t_ibConfig[4]->value->cstring)};
       if (t_ibConfig[5])
-        conf.infoRightDataTap = atoi(t_ibConfig[5]->value->cstring);
+        conf.infoRightDataTap =
+            RegularDataSource{atoi(t_ibConfig[5]->value->cstring)};
 
       // Bottom Bar settings
       Tuple *t_bbConfig[5];
@@ -224,13 +236,17 @@ void AppMessage::OnInboxReceived(DictionaryIterator *iter) {
 
       if (t_bbConfig[0]) conf.bottomStyle = atoi(t_bbConfig[0]->value->cstring);
       if (t_bbConfig[1])
-        conf.bottomLeftData = atoi(t_bbConfig[1]->value->cstring);
+        conf.bottomLeftData =
+            RegularDataSource{atoi(t_bbConfig[1]->value->cstring)};
       if (t_bbConfig[2])
-        conf.bottomLeftDataTap = atoi(t_bbConfig[2]->value->cstring);
+        conf.bottomLeftDataTap =
+            RegularDataSource{atoi(t_bbConfig[2]->value->cstring)};
       if (t_bbConfig[3])
-        conf.bottomRightData = atoi(t_bbConfig[3]->value->cstring);
+        conf.bottomRightData =
+            RegularDataSource{atoi(t_bbConfig[3]->value->cstring)};
       if (t_bbConfig[4])
-        conf.bottomRightDataTap = atoi(t_bbConfig[4]->value->cstring);
+        conf.bottomRightDataTap =
+            RegularDataSource{atoi(t_bbConfig[4]->value->cstring)};
 
       // Branding settings
       Tuple *t_bConfig[7];

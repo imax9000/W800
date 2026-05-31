@@ -2,6 +2,7 @@
 
 #include "debug.h"
 #include "global.h"
+#include "infoslot.h"
 #include "mainwindow.h"
 #include "settings.h"
 
@@ -32,7 +33,7 @@ void setWeatherData(TextLayer *layer, char *inBuf, unsigned char bufSize,
                     bool tap) {
   if (DEBUG) APP_LOG(APP_LOG_LEVEL_DEBUG, "setWeatherData");
   if ((tap && tapTrigger) || (!tap && !tapTrigger)) {
-    unsigned char confValue = 255;
+    WeatherDataSource confValue = WeatherDataSource::Blank;
     char unit[3];
     strcpy(
         unit,
@@ -53,65 +54,76 @@ void setWeatherData(TextLayer *layer, char *inBuf, unsigned char bufSize,
     */
 
     switch (confValue) {
-      case 0:
+      case WeatherDataSource::Disabled:
         strcpy(inBuf, " ");
         break;
-      case 1:
+      case WeatherDataSource::Location:
         snprintf(inBuf, bufSize, "%s", weather.location);
         break;
-      case 2:
+      case WeatherDataSource::Temperatures:
         snprintf(inBuf, bufSize, "Lo %s%s   [ %s%s ]    Hi %s%s",
                  weather.tempMin, unit, weather.tempCur, unit, weather.tempMax,
                  unit);
         break;
-      case 3:
-      case 4:
+      case WeatherDataSource::CurrentWeather:
+      case WeatherDataSource::ForecastWeather:
         snprintf(inBuf, bufSize, "%s",
-                 confValue == 3 ? weather.condDesc : weather.condForecast);
+                 confValue == WeatherDataSource::CurrentWeather
+                     ? weather.condDesc
+                     : weather.condForecast);
         break;
-      case 5:
+      case WeatherDataSource::SunriseSunsetTimes:
         snprintf(inBuf, bufSize, "%s                   %s", weather.sunrise,
                  weather.sunset);
         break;
-      case 21:
+      case WeatherDataSource::TempsAndLocation:
         snprintf(inBuf, bufSize, "Lo %s%s   [ %s%s ]    Hi %s%s\n%s",
                  weather.tempMin, unit, weather.tempCur, unit, weather.tempMax,
                  unit, weather.location);
         break;
-      case 23:
-      case 24:
+      case WeatherDataSource::TempsAndCurrentWeather:
+      case WeatherDataSource::TempsAndForecastWeather:
         snprintf(inBuf, bufSize, "Lo %s%s   [ %s%s ]    Hi %s%s\n%s",
                  weather.tempMin, unit, weather.tempCur, unit, weather.tempMax,
                  unit,
-                 confValue == 23 ? weather.condDesc : weather.condForecast);
+                 confValue == WeatherDataSource::TempsAndCurrentWeather
+                     ? weather.condDesc
+                     : weather.condForecast);
         break;
-      case 25:
+      case WeatherDataSource::TempsAndSunriseSunsetTimes:
         snprintf(inBuf, bufSize,
                  "Lo %s%s   [ %s%s ]    Hi %s%s\n%s                  %s",
                  weather.tempMin, unit, weather.tempCur, unit, weather.tempMax,
                  unit, weather.sunrise, weather.sunset);
         break;
-      case 12:
+      case WeatherDataSource::LocationAndTemps:
         snprintf(inBuf, bufSize, "%s\nLo %s%s   [ %s%s ]    Hi %s%s",
                  weather.location, weather.tempMin, unit, weather.tempCur, unit,
                  weather.tempMax, unit);
         break;
-      case 13:
-      case 14:
+      case WeatherDataSource::LocationAndCurrentWeather:
+      case WeatherDataSource::LocationAndForecastWeather:
         snprintf(inBuf, bufSize, "%s\n%s", weather.location,
-                 confValue == 13 ? weather.condDesc : weather.condForecast);
+                 confValue == WeatherDataSource::LocationAndCurrentWeather
+                     ? weather.condDesc
+                     : weather.condForecast);
         break;
-      case 15:
+      case WeatherDataSource::LocationAndSunriseSunsetTimes:
         snprintf(inBuf, bufSize, "%s\n%s                   %s",
                  weather.location, weather.sunrise, weather.sunset);
         break;
-      case 34:
-      case 43:
+      case WeatherDataSource::CurrentWeatherAndForecastWeather:
+      case WeatherDataSource::ForecastWeatherAndCurrentWeather:
         // if (strcmp(weather.condDesc, weather.condForecast) == 0)
         // snprintf(inBuf, bufSize, "%s", weather.condDesc);
-        snprintf(inBuf, bufSize, "%s\n%s",
-                 confValue == 34 ? weather.condDesc : weather.condForecast,
-                 confValue == 34 ? weather.condForecast : weather.condDesc);
+        snprintf(
+            inBuf, bufSize, "%s\n%s",
+            confValue == WeatherDataSource::CurrentWeatherAndForecastWeather
+                ? weather.condDesc
+                : weather.condForecast,
+            confValue == WeatherDataSource::CurrentWeatherAndForecastWeather
+                ? weather.condForecast
+                : weather.condDesc);
         break;
       default:
         strcpy(inBuf, " ");
@@ -121,14 +133,15 @@ void setWeatherData(TextLayer *layer, char *inBuf, unsigned char bufSize,
     text_layer_set_text(layer, inBuf);
 
     GRect frame = layer_get_frame(text_layer_get_layer(layer));
-    if ((strlen(inBuf) < 22 && confValue == 1) || strlen(inBuf) < 32) {
+    if ((strlen(inBuf) < 22 && confValue == WeatherDataSource::Location) ||
+        strlen(inBuf) < 32) {
       switch (confValue) {
-        case 1:
-        case 2:
-        case 3:
-        case 4:
-        case 5:
-        case 15:
+        case WeatherDataSource::Location:
+        case WeatherDataSource::Temperatures:
+        case WeatherDataSource::CurrentWeather:
+        case WeatherDataSource::ForecastWeather:
+        case WeatherDataSource::SunriseSunsetTimes:
+        case WeatherDataSource::LocationAndSunriseSunsetTimes:
           layer_set_frame(
               text_layer_get_layer(layer),
               GRect(frame.origin.x, frame.origin.y + (frame.size.h - 14) / 2,

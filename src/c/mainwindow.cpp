@@ -2,6 +2,7 @@
 
 #include "debug.h"
 #include "global.h"
+#include "infoslot.h"
 #include "tapmonitor.h"
 #include "vibes.h"
 #include "weather.h"
@@ -248,7 +249,8 @@ void MainWindow::OnLoad() {
   }
 
   // Four Char Layer
-  if (conf.fourData != 0 || conf.fourDataTap != 0)
+  if (conf.fourData != RegularDataSource::Disabled ||
+      conf.fourDataTap != RegularDataSource::Disabled)
     editTextLayer(s_layer_4char, GRect(SCREENLEFT + 9, SCREENTOP + 4, 64, 20),
                   conf.displayTextColor, GColorClear, s_font_4char,
                   GTextAlignmentRight);
@@ -307,9 +309,11 @@ void MainWindow::OnLoad() {
                    conf.mainTimeStyle == 0 ? true : false);
   layer_set_hidden(text_layer_get_layer(s_layer_second),
                    conf.mainTimeStyle != 3 ? true : false);
-  layer_set_hidden(
-      text_layer_get_layer(s_layer_4char),
-      (conf.fourData == 0 && conf.fourDataTap == 0) ? true : false);
+  layer_set_hidden(text_layer_get_layer(s_layer_4char),
+                   (conf.fourData == RegularDataSource::Disabled &&
+                    conf.fourDataTap == RegularDataSource::Disabled)
+                       ? true
+                       : false);
   layer_set_hidden(text_layer_get_layer(s_layer_infobar_left),
                    conf.infoLeftStyle == 0 ? true : false);
   layer_set_hidden(text_layer_get_layer(s_layer_infobar_right),
@@ -557,8 +561,8 @@ void background_update_proc(Layer *layer, GContext *ctx) {
   }
 
   // If weather box is empty, draw the branding.
-  if ((!tapTrigger && conf.weatherBoxTop == 0) ||
-      (tapTrigger && conf.weatherBoxTopTap == 0)) {
+  if ((!tapTrigger && conf.weatherBoxTop == WeatherDataSource::Disabled) ||
+      (tapTrigger && conf.weatherBoxTopTap == WeatherDataSource::Disabled)) {
 #if defined(PBL_RECT)
     if (conf.brandingTop != 0)
       graphics_draw_bitmap_in_rect(
@@ -591,8 +595,8 @@ void background_update_proc(Layer *layer, GContext *ctx) {
 
 // Bottom Branding
 #if defined(PBL_RECT)
-  if ((!tapTrigger && conf.weatherBoxBottom == 0) ||
-      (tapTrigger && conf.weatherBoxBottomTap == 0)) {
+  if ((!tapTrigger && conf.weatherBoxBottom == WeatherDataSource::Disabled) ||
+      (tapTrigger && conf.weatherBoxBottomTap == WeatherDataSource::Disabled)) {
     if (conf.brandingBottom != 0)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_bottom,

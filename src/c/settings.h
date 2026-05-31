@@ -4,6 +4,8 @@ extern "C" {
 #include <pebble.h>
 }
 
+#include "infoslot.h"
+
 struct ClaySettings {
  private:
   void reset();
@@ -28,16 +30,16 @@ struct ClaySettings {
 
   unsigned char infoLeftStyle;
   unsigned char infoRightStyle;
-  unsigned char infoLeftData;
-  unsigned char infoRightData;
-  unsigned char infoLeftDataTap;
-  unsigned char infoRightDataTap;
+  RegularDataSource infoLeftData;
+  RegularDataSource infoRightData;
+  RegularDataSource infoLeftDataTap;
+  RegularDataSource infoRightDataTap;
 
   unsigned char bottomStyle;
-  unsigned char bottomLeftData;
-  unsigned char bottomRightData;
-  unsigned char bottomLeftDataTap;
-  unsigned char bottomRightDataTap;
+  RegularDataSource bottomLeftData;
+  RegularDataSource bottomRightData;
+  RegularDataSource bottomLeftDataTap;
+  RegularDataSource bottomRightDataTap;
 
   unsigned char brandingStyle;
   unsigned char brandingLogo;
@@ -46,16 +48,16 @@ struct ClaySettings {
   unsigned char brandingLabel;
   bool toggleBold;
 
-  unsigned char fourData;
-  unsigned char fourDataTap;
+  RegularDataSource fourData;
+  RegularDataSource fourDataTap;
   unsigned char fourCaps;
   unsigned char toggleLabelStyle;
   unsigned char batteryStyle;
 
-  unsigned char weatherBoxTop;
-  unsigned char weatherBoxBottom;
-  unsigned char weatherBoxTopTap;
-  unsigned char weatherBoxBottomTap;
+  WeatherDataSource weatherBoxTop;
+  WeatherDataSource weatherBoxBottom;
+  WeatherDataSource weatherBoxTopTap;
+  WeatherDataSource weatherBoxBottomTap;
   unsigned char weatherProvider;
   unsigned char weatherTempUnit;
   unsigned char weatherUpdateRate;
