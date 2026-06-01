@@ -63,10 +63,9 @@ bool tapTrigger = false;
 MainWindow::MainWindow(ClaySettings &settings) : settings_(settings) {
   window_ = window_create();
   window_set_user_data(window_, reinterpret_cast<void *>(this));
-  WindowHandlers handlers = {
-      .load = MainWindow::HandleLoad,
-      .unload = MainWindow::HandleUnload,
-  };
+  WindowHandlers handlers = {};
+  handlers.load = MainWindow::HandleLoad;
+  handlers.unload = MainWindow::HandleUnload;
   window_set_window_handlers(window_, handlers);
 }
 
@@ -345,8 +344,9 @@ void MainWindow::OnLoad() {
   DEBUG_LOG("Handlers - heap used %d", (int)heap_bytes_used());
 
   // Bluetooth
-  connection_service_subscribe(
-      (ConnectionHandlers){.pebble_app_connection_handler = handle_bluetooth});
+  ConnectionHandlers handlers = {};
+  handlers.pebble_app_connection_handler = handle_bluetooth;
+  connection_service_subscribe(handlers);
   handle_bluetooth(bluetooth_connection_service_peek());
 
   // Battery

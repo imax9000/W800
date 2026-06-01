@@ -283,19 +283,37 @@ char *getSlotData(char *inBuf, bool tap) {
     if (confValue != RegularDataSource::CurrentConditions &&
         confValue != RegularDataSource::ForecastConditions) {
       if (inBuf == s_bufferFourData) {
-        snprintf(outBuf, sizeof(buf), "%4s", buf);
+        snprintf(outBuf, sizeof(outBuf), "%4s", buf);
       } else {
-        if (left)
-          snprintf(
-              outBuf, sizeof(buf), "%*s%*s",
-              (int)((styleValue == 1 ? 4 : 3) + ((strlen(buf) + (2 / 2)) / 2)),
-              buf,
-              (int)((styleValue == 1 ? 4 : 3) - ((strlen(buf) + (2 / 2)) / 2)),
-              "");
-        else
-          snprintf(outBuf, sizeof(buf), "%*s%*s",
-                   (int)((styleValue == 1 ? 4 : 3) + (strlen(buf) / 2)), buf,
-                   (int)((styleValue == 1 ? 4 : 3) - (strlen(buf) / 2)), "");
+        auto width = (size_t)((styleValue == 1) ? 8 : 6);
+        auto len = strnlen(buf, sizeof(buf));
+
+        if (len >= width) {
+          strncpy(outBuf, buf, width);
+          outBuf[width] = '\0';
+        } else {
+          auto empty = width - len;
+          auto addSpacesInner = empty / 2;
+          auto addSpacesOuter =
+              empty / 2 + empty % 2;  // bias away from screen edges
+
+          auto l = addSpacesInner, r = addSpacesOuter;
+          if (left) {
+            l = addSpacesOuter;
+            r = addSpacesInner;
+          }
+          memset(outBuf, ' ', l);
+          memcpy(outBuf + l, buf, len);
+          memset(outBuf + l + len, ' ', r);
+          outBuf[width] = '\0';
+        }
+
+        // auto halfWidth = (styleValue == 1) ? 4 : 3;
+        // auto halfLen = strnlen(buf, sizeof(buf)) / 2;
+        // if (left) halfLen = (strnlen(buf, sizeof(buf)) + 1) / 2;
+        // snprintf(outBuf, sizeof(outBuf), "%*s%*s", (int)(halfWidth +
+        // halfLen),
+        //          buf, (int)(halfWidth - halfLen), "");
       }
     }
   }
