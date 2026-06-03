@@ -39,9 +39,7 @@ char s_bufferWeatherBottom[64];
 
 // Keeps track of battery state
 void handle_battery(BatteryChargeState charge_state) {
-  if (DEBUG)
-    APP_LOG(APP_LOG_LEVEL_DEBUG,
-            "handle_battery: plugged: %d, charge: %d, state: %d",
+  DEBUG_LOG("handle_battery: plugged: %d, charge: %d, state: %d",
             charge_state.is_plugged, charge_state.is_charging,
             charge_state.charge_percent);
   unsigned char oldCharge = batteryCharge;
@@ -61,7 +59,7 @@ void handle_battery(BatteryChargeState charge_state) {
 
 // Keeps track of BT state
 void handle_bluetooth(bool connected) {
-  if (DEBUG) APP_LOG(APP_LOG_LEVEL_DEBUG, "handle_bluetooth: %d", connected);
+  DEBUG_LOG("handle_bluetooth: %d", connected);
   bluetoothState = connected;
   if (!connected && conf.btDCVibe != 0 && bluetoothStateOld == true) {
     Vibes::GetInstance().Do(Vibes::Pattern(conf.btDCVibe));
@@ -77,7 +75,7 @@ void handle_bluetooth(bool connected) {
 // Handle Health Events
 #if defined(PBL_HEALTH)
 void handle_health(HealthEventType event, void *context) {
-  if (DEBUG) APP_LOG(APP_LOG_LEVEL_DEBUG, "update_health : %d", event);
+  DEBUG_LOG("update_health : %d", event);
 
   if (event == HealthEventSignificantUpdate ||
       event == HealthEventHeartRateUpdate) {
@@ -98,7 +96,7 @@ void handle_health(HealthEventType event, void *context) {
 
 // Gets the correct buffer data for the info slots
 char *getSlotData(char *inBuf, bool tap) {
-  // if (DEBUG) APP_LOG(APP_LOG_LEVEL_DEBUG, "getSlotData");
+  // DEBUG_LOG("getSlotData");
   static char outBuf[16] = {};
   strcpy(outBuf, inBuf);
 
@@ -327,7 +325,7 @@ void tick_handler(struct tm *tick_time, TimeUnits units_changed) {
 
 // Mostly so we can call this after receiving configs
 void timeInit() {
-  if (DEBUG) APP_LOG(APP_LOG_LEVEL_DEBUG, "timeInit");
+  DEBUG_LOG("timeInit");
 
   // Register with TickTimerService
   if (conf.mainTimeStyle == 3)

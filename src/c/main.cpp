@@ -21,10 +21,8 @@ extern "C" {
 #include "weather.h"
 
 void init() {
-#if DEBUG
-  APP_LOG(APP_LOG_LEVEL_DEBUG, "Init - heap used %d, heap free %d",
-          (int)heap_bytes_used(), (int)heap_bytes_free());
-#endif
+  DEBUG_LOG("Init - heap used %d, heap free %d", (int)heap_bytes_used(),
+            (int)heap_bytes_free());
 
   conf.load();
   load_weather();

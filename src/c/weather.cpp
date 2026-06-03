@@ -183,7 +183,7 @@ void setWeatherData(TextLayer *layer, char *inBuf, unsigned char bufSize,
     // GSize content = text_layer_get_content_size(layer);
     // layer_set_frame(text_layer_get_layer(layer), GRect(frame.origin.x,
     // frame.origin.y + (frame.size.h - content.h) / 2,frame.size.w,
-    // content.h)); if (DEBUG) APP_LOG(APP_LOG_LEVEL_DEBUG, "Size: Frame %d/%d,
+    // content.h)); DEBUG_LOG("Size: Frame %d/%d,
     // Layer %d/%d. GRect: %d,%d,%d,%d",frame.size.w, frame.size.h, content.w,
     // content.h,frame.origin.x, frame.origin.y + (frame.size.h - content.h - 5)
     // / 2,frame.size.w, content.h);
