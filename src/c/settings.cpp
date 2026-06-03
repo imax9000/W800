@@ -1,5 +1,7 @@
 #include "settings.h"
 
+#include <string.h>
+
 #include <cstdint>
 
 #include "debug.h"
@@ -129,9 +131,9 @@ void ClaySettings::reset() {
   weatherBoxTopTap = WeatherDataSource::LocationAndCurrentWeather;
   weatherBoxBottomTap = WeatherDataSource::TempsAndSunriseSunsetTimes;
   weatherDayNight = 15;
-  strcpy(locationString, "");
-  strcpy(wuKeyString, "");
-  strcpy(owmKeyString, "");
+  memset(locationString, 0, sizeof(locationString));
+  memset(wuKeyString, 0, sizeof(wuKeyString));
+  memset(owmKeyString, 0, sizeof(owmKeyString));
   batteryStyle = 0;
 
 #if !defined(PBL_HEALTH)
