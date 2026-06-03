@@ -134,7 +134,7 @@ void ClaySettings::reset() {
   strcpy(owmKeyString, "");
   batteryStyle = 0;
 
-#if defined(PBL_PLATFORM_APLITE)
+#if !defined(PBL_HEALTH)
   enHealth = false;
   infoLeftData = RegularDataSource::CurrentConditions;
   infoRightData = RegularDataSource::CurrentConditions;
