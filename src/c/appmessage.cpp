@@ -7,10 +7,10 @@
 #include "dict.h"
 #include "global.h"
 #include "mainwindow.h"
-#include "settings.h"
-#include "weather.h"
 
-AppMessage::AppMessage(MainWindow &window) : window_(window) {
+AppMessage::AppMessage(MainWindow &window, ClaySettings &conf,
+                       WeatherData &weather)
+    : window_(window), settings_(conf), weather_(weather) {
   app_message_set_context(this);
   app_message_register_inbox_received(AppMessage::HandleInboxReceived);
   app_message_register_inbox_dropped(AppMessage::HandleInboxDropped);
@@ -67,14 +67,14 @@ void AppMessage::OnInboxReceived(DictionaryIterator *iter) {
     }
     if (!s_jsReady) return;
 
-    if (conf.enWeather) get_weather();
+    if (settings_.enWeather) get_weather();
 
     return;
   }
 
   // Handle the rest of the message types.
-  if (weather.ProcessMessage(&dict)) {
-  } else if (conf.ProcessMessage(&dict)) {
+  if (weather_.ProcessMessage(&dict)) {
+  } else if (settings_.ProcessMessage(&dict)) {
     window_stack_pop_all(true);
     window_.Show();
   }

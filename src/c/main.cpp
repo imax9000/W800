@@ -33,26 +33,18 @@ void init() {
 int main(void) {
   init();
 
-#if DEBUG
-  APP_LOG(APP_LOG_LEVEL_DEBUG,
-          "Main Window Creation - heap used %d, heap free %d",
-          (int)heap_bytes_used(), (int)heap_bytes_free());
-#endif
+  DEBUG_LOG("Main Window Creation - heap used %d, heap free %d",
+            (int)heap_bytes_used(), (int)heap_bytes_free());
   MainWindow window(conf);
 
-#if DEBUG
-  APP_LOG(APP_LOG_LEVEL_DEBUG,
-          "Opening App Message - heap used %d, heap free %d",
-          (int)heap_bytes_used(), (int)heap_bytes_free());
-#endif
-  AppMessage msg(window);
+  DEBUG_LOG("Opening App Message - heap used %d, heap free %d",
+            (int)heap_bytes_used(), (int)heap_bytes_free());
+  AppMessage msg(window, conf, weather);
 
   window.Show();
 
-#if DEBUG
-  APP_LOG(APP_LOG_LEVEL_DEBUG, "Init Done - heap used %d, heap free %d",
-          (int)heap_bytes_used(), (int)heap_bytes_free());
-#endif
+  DEBUG_LOG("Init Done - heap used %d, heap free %d", (int)heap_bytes_used(),
+            (int)heap_bytes_free());
 
   app_event_loop();
 }
