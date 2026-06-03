@@ -8,6 +8,23 @@
 
 WeatherData weather;
 
+uint32_t WeatherData::MessageKey::CurrentTemperature =
+    MESSAGE_KEY_jsWeatherData + 1;
+uint32_t WeatherData::MessageKey::MinTemperature =
+    MESSAGE_KEY_jsWeatherData + 2;
+uint32_t WeatherData::MessageKey::MaxTemperature =
+    MESSAGE_KEY_jsWeatherData + 3;
+uint32_t WeatherData::MessageKey::SunriseTime = MESSAGE_KEY_jsWeatherData + 7;
+uint32_t WeatherData::MessageKey::SunsetTime = MESSAGE_KEY_jsWeatherData + 8;
+uint32_t WeatherData::MessageKey::Location = MESSAGE_KEY_jsWeatherData + 12;
+uint32_t WeatherData::MessageKey::Provider = MESSAGE_KEY_jsWeatherData + 13;
+uint32_t WeatherData::MessageKey::ForecastConditions =
+    MESSAGE_KEY_jsWeatherData + 14;
+uint32_t WeatherData::MessageKey::MainConditions =
+    MESSAGE_KEY_jsWeatherData + 15;  // value is unused
+uint32_t WeatherData::MessageKey::CurrentConditions =
+    MESSAGE_KEY_jsWeatherData + 16;
+
 // Clear weather persistent weather data.
 void clear_weather() {
   weather.provider = 0;
@@ -25,13 +42,13 @@ void clear_weather() {
   weather.retryTimer = 0;
   weather.retryCount = 0;
 
-  if (DEBUG) APP_LOG(APP_LOG_LEVEL_DEBUG, "Weather: Weather Cleared.");
+  DEBUG_LOG("Weather: Weather Cleared.");
 }
 
 // Sets a Weather box Data
 void setWeatherData(TextLayer *layer, char *inBuf, unsigned char bufSize,
                     bool tap) {
-  if (DEBUG) APP_LOG(APP_LOG_LEVEL_DEBUG, "setWeatherData");
+  DEBUG_LOG("setWeatherData");
   if ((tap && tapTrigger) || (!tap && !tapTrigger)) {
     WeatherDataSource confValue = WeatherDataSource::Blank;
     char unit[3];
@@ -197,11 +214,8 @@ void get_weather() {
 // Save the weather to persistent storage
 void save_weather() {
   int ret = persist_write_data(WEATHER_KEY, &weather, sizeof(weather));
-  if (DEBUG)
-    APP_LOG(APP_LOG_LEVEL_DEBUG, "Config: Persistent Weather Saved: (%d)", ret);
-  if (DEBUG)
-    APP_LOG(APP_LOG_LEVEL_DEBUG, "Weather: Saved info with timestamp [%lu]",
-            weather.timeStamp);
+  DEBUG_LOG("Config: Persistent Weather Saved: (%d)", ret);
+  DEBUG_LOG("Weather: Saved info with timestamp [%lu]", weather.timeStamp);
 }
 
 // Load weather from persistent storage and check it's not too old.
@@ -209,9 +223,7 @@ void load_weather() {
   strcpy(weather.location, "Loading Saved Weather");
   if (conf.enWeather) {
     int ret = persist_read_data(WEATHER_KEY, &weather, sizeof(weather));
-    if (DEBUG)
-      APP_LOG(APP_LOG_LEVEL_DEBUG, "Config: Persistent Weather Loaded: (%d)",
-              ret);
+    DEBUG_LOG("Config: Persistent Weather Loaded: (%d)", ret);
     APP_LOG(
         APP_LOG_LEVEL_INFO,
         "Weather: loaded (%d), ts: [%lu], timeNow: [%lu], age: [%lu] seconds",
@@ -230,4 +242,87 @@ void load_weather() {
     }
   } else
     clear_weather();
+}
+
+void actualCopyStringValue(char *dst, const KVPair &kv, uint16_t dstLen) {
+  auto v = kv.StringValue();
+  if (!v) return;
+  strncpy(dst, v.value(), std::min(dstLen, kv.Length()));
+  dst[dstLen - 1] = '\0';
+}
+
+template <typename T, std::size_t N>
+constexpr std::size_t arraySize(T (&)[N]) noexcept {
+  return N;
+}
+
+template <typename S>
+inline void copyStringValue(S &dst, const KVPair &kv) {
+  actualCopyStringValue(dst, kv, arraySize(dst));
+}
+
+bool WeatherData::ProcessMessage(Dict *dict) {
+  DEBUG_LOG("WeatherData::ProcessMessage");
+  auto kv = dict->Find(MessageKey::Provider);
+  if (!kv) return false;
+  auto v = kv.value().ToUint();
+  if (!v)
+    return false;  // tuple is present, but we can't parse the value into a
+                   // number
+
+  auto status = v.value();
+  if (status == 0) {
+    // Error message.
+    auto kv = dict->Find(MessageKey::Location);
+    if (kv && kv->Type() == KVPair::String) {
+      // Extra `if (kv)` is needed to elide the branch
+      // throwing bad access exception.
+      if (kv) copyStringValue(location, kv.value());
+
+      retryTimer += retryCount;
+      retryCount++;
+      APP_LOG(APP_LOG_LEVEL_ERROR, "Weather Error: %s, Count: %d, Timer: %d",
+              weather.location, weather.retryCount, weather.retryTimer);
+      update_fourSlot(false);
+    }
+    return true;
+  }
+
+  APP_LOG(APP_LOG_LEVEL_INFO, "Received Weather data.");
+  retryCount = 0;
+  retryTimer = 0;
+
+  for (const auto &kv : *dict) {
+    if (kv.Key() == MessageKey::Provider) {
+      if (auto v = kv.ToUint()) {
+        provider = v.value();
+      }
+    } else if (kv.Key() == MessageKey::CurrentTemperature) {
+      copyStringValue(tempCur, kv);
+    } else if (kv.Key() == MessageKey::MinTemperature) {
+      copyStringValue(tempMin, kv);
+    } else if (kv.Key() == MessageKey::MaxTemperature) {
+      copyStringValue(tempMax, kv);
+    } else if (kv.Key() == MessageKey::SunriseTime) {
+      copyStringValue(sunrise, kv);
+    } else if (kv.Key() == MessageKey::SunsetTime) {
+      copyStringValue(sunset, kv);
+    } else if (kv.Key() == MessageKey::MainConditions) {
+      copyStringValue(condMain, kv);
+    } else if (kv.Key() == MessageKey::CurrentConditions) {
+      copyStringValue(condDesc, kv);
+    } else if (kv.Key() == MessageKey::ForecastConditions) {
+      copyStringValue(condForecast, kv);
+    } else if (kv.Key() == MessageKey::Location) {
+      copyStringValue(location, kv);
+    }
+  }
+
+  timeStamp = time(NULL);
+  APP_LOG(APP_LOG_LEVEL_INFO, "Location: %s, Forecast %s, Provider: %d",
+          location, condForecast, provider);
+  save_weather();
+  update_fourSlot(false);
+
+  return true;
 }

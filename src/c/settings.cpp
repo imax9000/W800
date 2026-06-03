@@ -1,72 +1,146 @@
 #include "settings.h"
 
+#include <cstdint>
+
 #include "debug.h"
 #include "global.h"
 #include "infoslot.h"
 #include "weather.h"
 
+uint32_t ClaySettings::MessageKey::Color::Background = MESSAGE_KEY_Color;
+uint32_t ClaySettings::MessageKey::Color::BackgroundText =
+    MESSAGE_KEY_Color + 1;
+uint32_t ClaySettings::MessageKey::Color::Display = MESSAGE_KEY_Color + 2;
+uint32_t ClaySettings::MessageKey::Color::DisplayText = MESSAGE_KEY_Color + 3;
+uint32_t ClaySettings::MessageKey::Color::DisplayBorder = MESSAGE_KEY_Color + 4;
+
+uint32_t ClaySettings::MessageKey::Weather::Enabled = MESSAGE_KEY_enWeather;
+uint32_t ClaySettings::MessageKey::Weather::Provider = MESSAGE_KEY_wConf;
+uint32_t ClaySettings::MessageKey::Weather::TempUnit = MESSAGE_KEY_wConf + 1;
+uint32_t ClaySettings::MessageKey::Weather::UpdateRate = MESSAGE_KEY_wConf + 3;
+uint32_t ClaySettings::MessageKey::Weather::DayNight = MESSAGE_KEY_wConf + 4;
+ClaySettings::MessageKey::SlotConfig
+    ClaySettings::MessageKey::Weather::TopSlot = {
+        .DataSource = MESSAGE_KEY_wConf + 6,
+        .TapDataSource = MESSAGE_KEY_wConf + 8,
+};
+ClaySettings::MessageKey::SlotConfig
+    ClaySettings::MessageKey::Weather::BottomSlot = {
+        .DataSource = MESSAGE_KEY_wConf + 7,
+        .TapDataSource = MESSAGE_KEY_wConf + 9,
+};
+
+uint32_t ClaySettings::MessageKey::Vibe::OnBTDisconnect = MESSAGE_KEY_VibeConf;
+uint32_t ClaySettings::MessageKey::Vibe::OnBTConnect = MESSAGE_KEY_VibeConf + 1;
+uint32_t ClaySettings::MessageKey::Vibe::OnHourChange =
+    MESSAGE_KEY_VibeConf + 2;
+uint32_t ClaySettings::MessageKey::Vibe::Strength = MESSAGE_KEY_VibeConf + 3;
+
+uint32_t ClaySettings::MessageKey::Health::Enabled = MESSAGE_KEY_enHealth;
+
+uint32_t ClaySettings::MessageKey::TapDuration = MESSAGE_KEY_TapDuration;
+uint32_t ClaySettings::MessageKey::ShowZero = MESSAGE_KEY_showZero;
+uint32_t ClaySettings::MessageKey::MainTimeStyle = MESSAGE_KEY_mainTimeStyle;
+uint32_t ClaySettings::MessageKey::DateStyle = MESSAGE_KEY_dateStyle;
+ClaySettings::MessageKey::SlotConfig ClaySettings::MessageKey::FourCharSlot = {
+    .DataSource = MESSAGE_KEY_FourConf + 1,
+    .TapDataSource = MESSAGE_KEY_FourConf + 2,
+};
+uint32_t ClaySettings::MessageKey::CapitalizeFourCharSlot =
+    MESSAGE_KEY_FourConf;
+
+ClaySettings::MessageKey::SlotConfig ClaySettings::MessageKey::InfoLeftSlot = {
+    .DataSource = MESSAGE_KEY_InfoBarConf + 1,
+    .TapDataSource = MESSAGE_KEY_InfoBarConf + 2,
+};
+ClaySettings::MessageKey::SlotConfig ClaySettings::MessageKey::InfoRightSlot = {
+    .DataSource = MESSAGE_KEY_InfoBarConf + 4,
+    .TapDataSource = MESSAGE_KEY_InfoBarConf + 5,
+};
+ClaySettings::MessageKey::SlotConfig ClaySettings::MessageKey::BottomLeftSlot =
+    {
+        .DataSource = MESSAGE_KEY_BottomBarConf + 1,
+        .TapDataSource = MESSAGE_KEY_BottomBarConf + 2,
+};
+ClaySettings::MessageKey::SlotConfig ClaySettings::MessageKey::BottomRightSlot =
+    {
+        .DataSource = MESSAGE_KEY_BottomBarConf + 3,
+        .TapDataSource = MESSAGE_KEY_BottomBarConf + 4,
+};
+uint32_t ClaySettings::MessageKey::InfoLeftStyle = MESSAGE_KEY_InfoBarConf;
+uint32_t ClaySettings::MessageKey::InfoRightStyle = MESSAGE_KEY_InfoBarConf + 3;
+uint32_t ClaySettings::MessageKey::BottomSlotsStyle = MESSAGE_KEY_BottomBarConf;
+
+uint32_t ClaySettings::MessageKey::BrandingLogo = MESSAGE_KEY_bConf;
+uint32_t ClaySettings::MessageKey::BrandingTop = MESSAGE_KEY_bConf + 1;
+uint32_t ClaySettings::MessageKey::BrandingBottom = MESSAGE_KEY_bConf + 2;
+uint32_t ClaySettings::MessageKey::ToggleBold = MESSAGE_KEY_bConf + 3;
+uint32_t ClaySettings::MessageKey::BrandingLabel = MESSAGE_KEY_bConf + 4;
+uint32_t ClaySettings::MessageKey::BrandingStyle = MESSAGE_KEY_bConf + 5;
+uint32_t ClaySettings::MessageKey::BatteryStyle = MESSAGE_KEY_bConf + 6;
+
 ClaySettings conf;
 
 void ClaySettings::reset() {
-  this->version = VERSION;
+  version = VERSION;
 
-  this->bgColor = GColorBlack;
-  this->displayColor = GColorWhite;
-  this->displayTextColor = GColorBlack;
-  this->displayBorderColor = GColorBlack;
-  this->bgTextColor = GColorWhite;
-  this->bgBrandColor = GColorWhite;
+  bgColor = GColorBlack;
+  displayColor = GColorWhite;
+  displayTextColor = GColorBlack;
+  displayBorderColor = GColorBlack;
+  bgTextColor = GColorWhite;
+  bgBrandColor = GColorWhite;
 
-  this->btDCVibe = 0;
-  this->btConVibe = 0;
-  this->hourVibe = 0;
-  this->vibeStrength = 3;
-  this->enHealth = 1;
-  this->enWeather = 1;
-  this->tapDuration = 3;
-  this->showZero = 1;
-  this->mainTimeStyle = 2;
-  this->dateStyle = 2;
-  this->brandingStyle = 1;
-  this->brandingLogo = 1;
-  this->brandingTop = 1;
-  this->brandingBottom = 2;
-  this->toggleBold = 1;
-  this->brandingLabel = 1;
-  this->fourCaps = 1;
-  this->fourData = RegularDataSource::DayOfWeek;
-  this->fourDataTap = RegularDataSource::WeatherCurrentTemperature;
-  this->infoLeftStyle = 1;
-  this->infoRightStyle = 1;
-  this->infoLeftData = RegularDataSource::Steps;
-  this->infoRightData = RegularDataSource::Heartrate;
-  this->infoLeftDataTap = RegularDataSource::Disabled;
-  this->infoRightDataTap = RegularDataSource::Disabled;
-  this->bottomStyle = 2;
-  this->bottomLeftData = RegularDataSource::Year;
-  this->bottomRightData = RegularDataSource::Date;
-  this->bottomLeftDataTap = RegularDataSource::Disabled;
-  this->bottomRightDataTap = RegularDataSource::Disabled;
-  this->weatherProvider = 1;
-  this->weatherTempUnit = 1;
-  this->weatherUpdateRate = 30;
-  this->weatherBoxTop = WeatherDataSource::Disabled;
-  this->weatherBoxBottom = WeatherDataSource::Disabled;
-  this->weatherBoxTopTap = WeatherDataSource::LocationAndCurrentWeather;
-  this->weatherBoxBottomTap = WeatherDataSource::TempsAndSunriseSunsetTimes;
-  this->weatherDayNight = 15;
-  strcpy(this->locationString, "");
-  strcpy(this->wuKeyString, "");
-  strcpy(this->owmKeyString, "");
-  this->batteryStyle = 0;
+  btDCVibe = 0;
+  btConVibe = 0;
+  hourVibe = 0;
+  vibeStrength = 3;
+  enHealth = true;
+  enWeather = true;
+  tapDuration = 3;
+  showZero = true;
+  mainTimeStyle = 2;
+  dateStyle = 2;
+  brandingStyle = 1;
+  brandingLogo = 1;
+  brandingTop = 1;
+  brandingBottom = 2;
+  toggleBold = 1;
+  brandingLabel = 1;
+  fourCaps = 1;
+  fourData = RegularDataSource::DayOfWeek;
+  fourDataTap = RegularDataSource::WeatherCurrentTemperature;
+  infoLeftStyle = 1;
+  infoRightStyle = 1;
+  infoLeftData = RegularDataSource::Steps;
+  infoRightData = RegularDataSource::Heartrate;
+  infoLeftDataTap = RegularDataSource::Disabled;
+  infoRightDataTap = RegularDataSource::Disabled;
+  bottomStyle = 2;
+  bottomLeftData = RegularDataSource::Year;
+  bottomRightData = RegularDataSource::Date;
+  bottomLeftDataTap = RegularDataSource::Disabled;
+  bottomRightDataTap = RegularDataSource::Disabled;
+  weatherProvider = 1;
+  weatherTempUnit = 1;
+  weatherUpdateRate = 30;
+  weatherBoxTop = WeatherDataSource::Disabled;
+  weatherBoxBottom = WeatherDataSource::Disabled;
+  weatherBoxTopTap = WeatherDataSource::LocationAndCurrentWeather;
+  weatherBoxBottomTap = WeatherDataSource::TempsAndSunriseSunsetTimes;
+  weatherDayNight = 15;
+  strcpy(locationString, "");
+  strcpy(wuKeyString, "");
+  strcpy(owmKeyString, "");
+  batteryStyle = 0;
 
 #if defined(PBL_PLATFORM_APLITE)
-  this->enHealth = 0;
-  this->infoLeftData = RegularDataSource::CurrentConditions;
-  this->infoRightData = RegularDataSource::CurrentConditions;
+  enHealth = false;
+  infoLeftData = RegularDataSource::CurrentConditions;
+  infoRightData = RegularDataSource::CurrentConditions;
 #endif
 
-  if (DEBUG) APP_LOG(APP_LOG_LEVEL_DEBUG, "Default settings loaded.");
+  DEBUG_LOG("Default settings loaded.");
 }
 
 status_t ClaySettings::load() {
@@ -74,9 +148,7 @@ status_t ClaySettings::load() {
   conf.reset();
   // Read settings from persistent storage, if they exist
   int ret = persist_read_data(SETTINGS_KEY, &conf, sizeof(conf));
-#if DEBUG
-  APP_LOG(APP_LOG_LEVEL_DEBUG, "Config: Persistent Settings Loaded (%d)", ret);
-#endif
+  DEBUG_LOG("Config: Persistent Settings Loaded (%d)", ret);
   if (ret == E_DOES_NOT_EXIST) {
     return ret;
   }
@@ -93,13 +165,200 @@ status_t ClaySettings::load() {
 
 status_t ClaySettings::save() {
   int ret = persist_write_data(SETTINGS_KEY, &conf, sizeof(conf));
-#if DEBUG
-  APP_LOG(APP_LOG_LEVEL_DEBUG, "Config: Persistent Settings Saved: (%d)", ret);
-#endif
+  DEBUG_LOG("Config: Persistent Settings Saved: (%d)", ret);
   if (ret < 0) {
     return ret;
   }
 
   get_weather();
   return S_SUCCESS;
+}
+
+bool ClaySettings::ProcessMessage(Dict* dict) {
+  APP_LOG(APP_LOG_LEVEL_INFO, "Received Config data.");
+
+  for (const auto& kv : *dict) {
+    if (kv.Key() == MessageKey::Color::Background) {
+      if (auto v = kv.IntValue()) {
+        bgColor = GColorFromHEX(v.value());
+      }
+    } else if (kv.Key() == MessageKey::Color::BackgroundText) {
+      if (auto v = kv.IntValue()) {
+        bgTextColor = GColorFromHEX(v.value());
+        bgBrandColor = bgTextColor;
+      }
+    } else if (kv.Key() == MessageKey::Color::Display) {
+      if (auto v = kv.IntValue()) {
+        displayColor = GColorFromHEX(v.value());
+      }
+    } else if (kv.Key() == MessageKey::Color::DisplayText) {
+      if (auto v = kv.IntValue()) {
+        displayTextColor = GColorFromHEX(v.value());
+      }
+    } else if (kv.Key() == MessageKey::Color::DisplayBorder) {
+      if (auto v = kv.IntValue()) {
+        displayBorderColor = GColorFromHEX(v.value());
+      }
+    } else if (kv.Key() == MessageKey::Weather::Provider) {
+      if (auto v = kv.ToUint()) {
+        weatherProvider = v.value();
+      }
+    } else if (kv.Key() == MessageKey::Weather::TempUnit) {
+      if (auto v = kv.ToUint()) {
+        weatherTempUnit = v.value();
+      }
+    } else if (kv.Key() == MessageKey::Weather::UpdateRate) {
+      if (auto v = kv.ToUint()) {
+        weatherUpdateRate = v.value();
+      }
+    } else if (kv.Key() == MessageKey::Weather::DayNight) {
+      if (auto v = kv.ToUint()) {
+        weatherDayNight = v.value();
+      }
+    } else if (kv.Key() == MessageKey::Weather::TopSlot.DataSource) {
+      if (auto v = kv.ToUint()) {
+        weatherBoxTop = WeatherDataSource{v.value()};
+      }
+    } else if (kv.Key() == MessageKey::Weather::BottomSlot.DataSource) {
+      if (auto v = kv.ToUint()) {
+        weatherBoxBottom = WeatherDataSource{v.value()};
+      }
+    } else if (kv.Key() == MessageKey::Weather::TopSlot.TapDataSource) {
+      if (auto v = kv.ToUint()) {
+        weatherBoxTopTap = WeatherDataSource{v.value()};
+      }
+    } else if (kv.Key() == MessageKey::Weather::BottomSlot.TapDataSource) {
+      if (auto v = kv.ToUint()) {
+        weatherBoxBottomTap = WeatherDataSource{v.value()};
+      }
+    } else if (kv.Key() == MessageKey::Vibe::OnBTDisconnect) {
+      if (auto v = kv.ToUint()) {
+        btDCVibe = v.value();
+      }
+    } else if (kv.Key() == MessageKey::Vibe::OnBTConnect) {
+      if (auto v = kv.ToUint()) {
+        btConVibe = v.value();
+      }
+    } else if (kv.Key() == MessageKey::Vibe::OnHourChange) {
+      if (auto v = kv.ToUint()) {
+        hourVibe = v.value();
+      }
+    } else if (kv.Key() == MessageKey::Vibe::Strength) {
+      if (auto v = kv.IntValue()) {
+        vibeStrength = v.value();
+      }
+    } else if (kv.Key() == MessageKey::Health::Enabled) {
+      if (auto v = kv.IntValue()) {
+        enHealth = v.value() == 1;
+      }
+    } else if (kv.Key() == MessageKey::Weather::Enabled) {
+      if (auto v = kv.IntValue()) {
+        enWeather = v.value() == 1;
+      }
+    } else if (kv.Key() == MessageKey::TapDuration) {
+      if (auto v = kv.IntValue()) {
+        tapDuration = v.value();
+      }
+    } else if (kv.Key() == MessageKey::ShowZero) {
+      if (auto v = kv.IntValue()) {
+        showZero = v.value() == 1;
+      }
+    } else if (kv.Key() == MessageKey::MainTimeStyle) {
+      if (auto v = kv.ToUint()) {
+        mainTimeStyle = v.value();
+      }
+    } else if (kv.Key() == MessageKey::DateStyle) {
+      if (auto v = kv.ToUint()) {
+        dateStyle = v.value();
+      }
+    } else if (kv.Key() == MessageKey::FourCharSlot.DataSource) {
+      if (auto v = kv.ToUint()) {
+        fourData = RegularDataSource{v.value()};
+      }
+    } else if (kv.Key() == MessageKey::FourCharSlot.TapDataSource) {
+      if (auto v = kv.ToUint()) {
+        fourDataTap = RegularDataSource{v.value()};
+      }
+    } else if (kv.Key() == MessageKey::CapitalizeFourCharSlot) {
+      if (auto v = kv.IntValue()) {
+        fourCaps = v.value() == 1;
+      }
+    } else if (kv.Key() == MessageKey::InfoLeftStyle) {
+      if (auto v = kv.ToUint()) {
+        infoLeftStyle = v.value();
+      }
+    } else if (kv.Key() == MessageKey::InfoLeftSlot.DataSource) {
+      if (auto v = kv.ToUint()) {
+        infoLeftData = RegularDataSource{v.value()};
+      }
+    } else if (kv.Key() == MessageKey::InfoLeftSlot.TapDataSource) {
+      if (auto v = kv.ToUint()) {
+        infoLeftDataTap = RegularDataSource{v.value()};
+      }
+    } else if (kv.Key() == MessageKey::InfoRightStyle) {
+      if (auto v = kv.ToUint()) {
+        infoRightStyle = v.value();
+      }
+    } else if (kv.Key() == MessageKey::InfoRightSlot.DataSource) {
+      if (auto v = kv.ToUint()) {
+        infoRightData = RegularDataSource{v.value()};
+      }
+    } else if (kv.Key() == MessageKey::InfoRightSlot.TapDataSource) {
+      if (auto v = kv.ToUint()) {
+        infoRightDataTap = RegularDataSource{v.value()};
+      }
+    } else if (kv.Key() == MessageKey::BottomSlotsStyle) {
+      if (auto v = kv.ToUint()) {
+        bottomStyle = v.value();
+      }
+    } else if (kv.Key() == MessageKey::BottomLeftSlot.DataSource) {
+      if (auto v = kv.ToUint()) {
+        bottomLeftData = RegularDataSource{v.value()};
+      }
+    } else if (kv.Key() == MessageKey::BottomLeftSlot.TapDataSource) {
+      if (auto v = kv.ToUint()) {
+        bottomLeftDataTap = RegularDataSource{v.value()};
+      }
+    } else if (kv.Key() == MessageKey::BottomRightSlot.DataSource) {
+      if (auto v = kv.ToUint()) {
+        bottomRightData = RegularDataSource{v.value()};
+      }
+    } else if (kv.Key() == MessageKey::BottomRightSlot.TapDataSource) {
+      if (auto v = kv.ToUint()) {
+        bottomRightDataTap = RegularDataSource{v.value()};
+      }
+    } else if (kv.Key() == MessageKey::BrandingLogo) {
+      if (auto v = kv.ToUint()) {
+        brandingLogo = v.value();
+      }
+    } else if (kv.Key() == MessageKey::BrandingTop) {
+      if (auto v = kv.ToUint()) {
+        brandingTop = v.value();
+      }
+    } else if (kv.Key() == MessageKey::BrandingBottom) {
+      if (auto v = kv.ToUint()) {
+        brandingBottom = v.value();
+      }
+    } else if (kv.Key() == MessageKey::ToggleBold) {
+      if (auto v = kv.IntValue()) {
+        toggleBold = v.value() == 1;
+      }
+    } else if (kv.Key() == MessageKey::BrandingLabel) {
+      if (auto v = kv.IntValue()) {
+        brandingLabel = v.value() == 1;
+      }
+    } else if (kv.Key() == MessageKey::BrandingStyle) {
+      if (auto v = kv.ToUint()) {
+        brandingStyle = v.value();
+      }
+    } else if (kv.Key() == MessageKey::BatteryStyle) {
+      if (auto v = kv.ToUint()) {
+        batteryStyle = v.value();
+      }
+    }
+  }
+
+  save();
+
+  return true;
 }

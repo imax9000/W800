@@ -1,9 +1,11 @@
 #pragma once
 
+#include <cstdint>
 extern "C" {
 #include <pebble.h>
 }
 
+#include "dict.h"
 #include "infoslot.h"
 
 struct ClaySettings {
@@ -13,6 +15,59 @@ struct ClaySettings {
  public:
   status_t load();
   status_t save();
+  bool ProcessMessage(Dict *dict);
+
+  struct MessageKey {
+    struct Color {
+      static uint32_t Background;
+      static uint32_t BackgroundText;
+      static uint32_t Display;
+      static uint32_t DisplayText;
+      static uint32_t DisplayBorder;
+    };
+    struct SlotConfig {
+      uint32_t DataSource;
+      uint32_t TapDataSource;
+    };
+    struct Weather {
+      static uint32_t Enabled;
+      static uint32_t Provider;
+      static uint32_t TempUnit;
+      static uint32_t UpdateRate;
+      static uint32_t DayNight;
+      static SlotConfig TopSlot;
+      static SlotConfig BottomSlot;
+    };
+    struct Vibe {
+      static uint32_t Strength;
+      static uint32_t OnBTDisconnect;
+      static uint32_t OnBTConnect;
+      static uint32_t OnHourChange;
+    };
+    struct Health {
+      static uint32_t Enabled;
+    };
+    static uint32_t TapDuration;
+    static uint32_t ShowZero;
+    static uint32_t MainTimeStyle;
+    static uint32_t DateStyle;
+    static SlotConfig FourCharSlot;
+    static uint32_t CapitalizeFourCharSlot;
+    static SlotConfig InfoLeftSlot;
+    static SlotConfig InfoRightSlot;
+    static uint32_t InfoLeftStyle;
+    static uint32_t InfoRightStyle;
+    static SlotConfig BottomLeftSlot;
+    static SlotConfig BottomRightSlot;
+    static uint32_t BottomSlotsStyle;
+    static uint32_t BrandingLogo;
+    static uint32_t BrandingTop;
+    static uint32_t BrandingBottom;
+    static uint32_t ToggleBold;
+    static uint32_t BrandingLabel;
+    static uint32_t BrandingStyle;
+    static uint32_t BatteryStyle;
+  };
 
   unsigned int version;
   bool showZero;
