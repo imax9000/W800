@@ -8,8 +8,7 @@
 #include "global.h"
 #include "mainwindow.h"
 
-AppMessage::AppMessage(MainWindow &window, ClaySettings &conf,
-                       WeatherData &weather)
+AppMessage::AppMessage(MainWindow &window, ClaySettings &conf, Weather &weather)
     : window_(window), settings_(conf), weather_(weather) {
   app_message_set_context(this);
   app_message_register_inbox_received(AppMessage::HandleInboxReceived);
@@ -67,7 +66,7 @@ void AppMessage::OnInboxReceived(DictionaryIterator *iter) {
     }
     if (!s_jsReady) return;
 
-    if (settings_.enWeather) get_weather();
+    if (settings_.enWeather) weather_.RequestUpdate();
 
     return;
   }

@@ -6,11 +6,6 @@ extern "C" {
 
 #include "dict.h"
 
-void save_weather();
-void load_weather();
-void clear_weather();
-void get_weather();
-
 void setWeatherData(TextLayer *layer, char *inBuf, unsigned char bufSize,
                     bool tap);
 
@@ -47,5 +42,19 @@ struct WeatherData {
   };
 
   bool ProcessMessage(Dict *dict);
+  status_t load();
+  status_t save();
+  void reset();
+  void RequestUpdate();
 };
 extern WeatherData weather;
+
+class Weather {
+ public:
+  const WeatherData &data() const { return weather; }
+  status_t load() { return weather.load(); }
+  status_t save() { return weather.save(); }
+  void reset() { return weather.reset(); }
+  void RequestUpdate() { weather.RequestUpdate(); }
+  bool ProcessMessage(Dict *dict) { return weather.ProcessMessage(dict); }
+};

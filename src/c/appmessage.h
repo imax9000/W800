@@ -10,13 +10,13 @@ extern "C" {
 
 class AppMessage {
  public:
-  AppMessage(MainWindow &window, ClaySettings &conf, WeatherData &weather);
+  AppMessage(MainWindow &window, ClaySettings &conf, Weather &weather);
   ~AppMessage();
 
  private:
   MainWindow &window_;
   ClaySettings &settings_;
-  WeatherData &weather_;
+  Weather &weather_;
 
  private:
   static void HandleInboxReceived(DictionaryIterator *iterator, void *context);

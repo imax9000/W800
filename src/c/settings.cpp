@@ -172,7 +172,7 @@ status_t ClaySettings::save() {
     return ret;
   }
 
-  get_weather();
+  weather.RequestUpdate();
   return S_SUCCESS;
 }
 

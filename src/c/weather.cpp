@@ -26,21 +26,21 @@ uint32_t WeatherData::MessageKey::CurrentConditions =
     MESSAGE_KEY_jsWeatherData + 16;
 
 // Clear weather persistent weather data.
-void clear_weather() {
-  weather.provider = 0;
-  weather.timeStamp = 0;
-  strcpy(weather.tempCur, "");
-  strcpy(weather.tempMin, "");
-  strcpy(weather.tempMax, "");
-  strcpy(weather.sunset, "");
-  strcpy(weather.sunrise, "");
-  strcpy(weather.location, conf.enWeather ? "No data." : "Disabled.");
-  strcpy(weather.condMain, "");
-  strcpy(weather.condDesc, "");
-  strcpy(weather.condForecast, "");
+void WeatherData::reset() {
+  provider = 0;
+  timeStamp = 0;
+  strcpy(tempCur, "");
+  strcpy(tempMin, "");
+  strcpy(tempMax, "");
+  strcpy(sunset, "");
+  strcpy(sunrise, "");
+  strcpy(location, conf.enWeather ? "No data." : "Disabled.");
+  strcpy(condMain, "");
+  strcpy(condDesc, "");
+  strcpy(condForecast, "");
 
-  weather.retryTimer = 0;
-  weather.retryCount = 0;
+  retryTimer = 0;
+  retryCount = 0;
 
   DEBUG_LOG("Weather: Weather Cleared.");
 }
@@ -191,57 +191,61 @@ void setWeatherData(TextLayer *layer, char *inBuf, unsigned char bufSize,
 }
 
 // Ask JS for a weather update
-void get_weather() {
+void WeatherData::RequestUpdate() {
   if (conf.enWeather) {
     if (s_jsReady) {
-      strcpy(weather.location, "Sending Request...");
+      strcpy(location, "Sending Request...");
       DictionaryIterator *iter;
       app_message_outbox_begin(&iter);
       dict_write_uint8(iter, 0, 0);
       int res = app_message_outbox_send();
       if (res == 0)
-        strcpy(weather.location, "Request Sent.");
+        strcpy(location, "Request Sent.");
       else if (res == 8)
-        strcpy(weather.location, "Disconnected.");
+        strcpy(location, "Disconnected.");
       else
-        strcpy(weather.location, "Error.");
+        strcpy(location, "Error.");
     } else
       APP_LOG(APP_LOG_LEVEL_ERROR, "GetWeather: js connection not ready.");
   } else
-    clear_weather();
+    reset();
 }
 
 // Save the weather to persistent storage
-void save_weather() {
-  int ret = persist_write_data(WEATHER_KEY, &weather, sizeof(weather));
+status_t WeatherData::save() {
+  status_t ret = persist_write_data(WEATHER_KEY, this, sizeof(WeatherData));
   DEBUG_LOG("Config: Persistent Weather Saved: (%d)", ret);
-  DEBUG_LOG("Weather: Saved info with timestamp [%lu]", weather.timeStamp);
+  DEBUG_LOG("Weather: Saved info with timestamp [%lu]", timeStamp);
+  return ret;
 }
 
 // Load weather from persistent storage and check it's not too old.
-void load_weather() {
-  strcpy(weather.location, "Loading Saved Weather");
+status_t WeatherData::load() {
+  strncpy(location, "Loading Saved Weather", sizeof(location));
   if (conf.enWeather) {
-    int ret = persist_read_data(WEATHER_KEY, &weather, sizeof(weather));
+    int ret = persist_read_data(WEATHER_KEY, this, sizeof(WeatherData));
     DEBUG_LOG("Config: Persistent Weather Loaded: (%d)", ret);
     APP_LOG(
         APP_LOG_LEVEL_INFO,
         "Weather: loaded (%d), ts: [%lu], timeNow: [%lu], age: [%lu] seconds",
-        ret, weather.timeStamp, time(NULL), time(NULL) - weather.timeStamp);
+        ret, timeStamp, time(NULL), time(NULL) - timeStamp);
 
-    if (((time(NULL) - weather.timeStamp) >
+    if (((time(NULL) - timeStamp) >
          (conf.weatherUpdateRate < 30 ? (conf.weatherUpdateRate * 3600) * 4
                                       : (conf.weatherUpdateRate * 60) * 4)) ||
-        weather.provider != conf.weatherProvider) {
+        provider != conf.weatherProvider) {
       APP_LOG(APP_LOG_LEVEL_INFO, "Weather: data too old, clearing. ");
       // APP_LOG(APP_LOG_LEVEL_INFO, "Weather: (wp: [%d], cwp: [%d], ts: [%lu],
       // timeNow: [%lu], age: [%lu] seconds)", weather.provider,
       // conf.weatherProvider, weather.timeStamp, time(NULL),
       // time(NULL)-weather.timeStamp);
-      clear_weather();
+      reset();
     }
-  } else
-    clear_weather();
+    return S_SUCCESS;
+  } else {
+    reset();
+    return S_NO_ACTION_REQUIRED;
+  }
 }
 
 void actualCopyStringValue(char *dst, const KVPair &kv, uint16_t dstLen) {
@@ -282,7 +286,7 @@ bool WeatherData::ProcessMessage(Dict *dict) {
       retryTimer += retryCount;
       retryCount++;
       APP_LOG(APP_LOG_LEVEL_ERROR, "Weather Error: %s, Count: %d, Timer: %d",
-              weather.location, weather.retryCount, weather.retryTimer);
+              location, retryCount, retryTimer);
       update_fourSlot(false);
     }
     return true;
@@ -321,7 +325,7 @@ bool WeatherData::ProcessMessage(Dict *dict) {
   timeStamp = time(NULL);
   APP_LOG(APP_LOG_LEVEL_INFO, "Location: %s, Forecast %s, Provider: %d",
           location, condForecast, provider);
-  save_weather();
+  save();
   update_fourSlot(false);
 
   return true;

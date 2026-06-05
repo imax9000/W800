@@ -25,11 +25,13 @@ void init() {
             (int)heap_bytes_free());
 
   conf.load();
-  load_weather();
 }
 
 int main(void) {
   init();
+
+  Weather weather;
+  weather.load();
 
   DEBUG_LOG("Main Window Creation - heap used %d, heap free %d",
             (int)heap_bytes_used(), (int)heap_bytes_free());

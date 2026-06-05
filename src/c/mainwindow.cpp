@@ -739,7 +739,7 @@ void update_time(struct tm *tick_time, TimeUnits units_changed, bool firstRun) {
                 (conf.weatherUpdateRate < 15 ? conf.weatherUpdateRate * 3600
                                              : conf.weatherUpdateRate * 60),
                 weather.retryCount, weather.retryTimer);
-      if (weather.retryTimer == 0) get_weather();
+      if (weather.retryTimer == 0) weather.RequestUpdate();
     }
 
     strftime(s_bufferHour, sizeof(s_bufferHour),
