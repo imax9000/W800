@@ -25,6 +25,22 @@ uint32_t WeatherData::MessageKey::MainConditions =
 uint32_t WeatherData::MessageKey::CurrentConditions =
     MESSAGE_KEY_jsWeatherData + 16;
 
+Weather::Weather() { InitMessageKeys(); }
+
+void Weather::InitMessageKeys() {
+  if (WeatherData::MessageKey::Provider != 0) return;
+  WeatherData::MessageKey::CurrentTemperature = MESSAGE_KEY_jsWeatherData + 1;
+  WeatherData::MessageKey::MinTemperature = MESSAGE_KEY_jsWeatherData + 2;
+  WeatherData::MessageKey::MaxTemperature = MESSAGE_KEY_jsWeatherData + 3;
+  WeatherData::MessageKey::SunriseTime = MESSAGE_KEY_jsWeatherData + 7;
+  WeatherData::MessageKey::SunsetTime = MESSAGE_KEY_jsWeatherData + 8;
+  WeatherData::MessageKey::Location = MESSAGE_KEY_jsWeatherData + 12;
+  WeatherData::MessageKey::Provider = MESSAGE_KEY_jsWeatherData + 13;
+  WeatherData::MessageKey::ForecastConditions = MESSAGE_KEY_jsWeatherData + 14;
+  WeatherData::MessageKey::MainConditions = MESSAGE_KEY_jsWeatherData + 15;
+  WeatherData::MessageKey::CurrentConditions = MESSAGE_KEY_jsWeatherData + 16;
+}
+
 // Clear weather persistent weather data.
 void WeatherData::reset() {
   provider = 0;

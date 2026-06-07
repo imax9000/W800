@@ -51,10 +51,14 @@ extern WeatherData weather;
 
 class Weather {
  public:
+  Weather();
   const WeatherData &data() const { return weather; }
   status_t load() { return weather.load(); }
   status_t save() { return weather.save(); }
   void reset() { return weather.reset(); }
   void RequestUpdate() { weather.RequestUpdate(); }
   bool ProcessMessage(Dict *dict) { return weather.ProcessMessage(dict); }
+
+ private:
+  static void InitMessageKeys();
 };
