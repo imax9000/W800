@@ -1,0 +1,31 @@
+#include "buffered_text_layer.h"
+
+BufferedTextLayer::BufferedTextLayer(size_t bufSize) : buf_size_(bufSize) {
+  layer_ = text_layer_create(GRectZero);
+  buffer_ = new char[bufSize];
+  buffer_[0] = '\0';
+  text_layer_set_text(layer_, buffer_);
+}
+
+BufferedTextLayer::~BufferedTextLayer() {
+  text_layer_destroy(layer_);
+  delete[] buffer_;
+}
+
+void BufferedTextLayer::UpdateText(BufferView& buf) {
+  bool changed = false;
+  const size_t len1 = strnlen(buffer_, buf_size_);
+  const size_t len2 = strnlen(buf.data(), buf.capacity());
+  if (len1 != len2) {
+    changed = true;
+  } else {
+    changed = strncmp(buffer_, buf.data(), len1);
+  }
+
+  if (!changed) return;
+
+  strncpy(buffer_, buf.data(), buf_size_ - 1);
+  buffer_[buf_size_ - 1] = '\0';
+
+  layer_mark_dirty(text_layer_get_layer(layer_));
+}
