@@ -6,7 +6,6 @@
 
 #include "debug.h"
 #include "global.h"
-#include "infoslot.h"
 #include "weather.h"
 
 uint32_t ClaySettings::MessageKey::Color::Background = MESSAGE_KEY_Color;

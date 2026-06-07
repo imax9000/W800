@@ -1,7 +1,6 @@
 #include "global.h"
 
 #include "debug.h"
-#include "infoslot.h"
 #include "mainwindow.h"
 #include "settings.h"
 #include "vibes.h"

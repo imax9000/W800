@@ -2,7 +2,6 @@
 
 #include "debug.h"
 #include "global.h"
-#include "infoslot.h"
 #include "tapmonitor.h"
 #include "vibes.h"
 #include "weather.h"

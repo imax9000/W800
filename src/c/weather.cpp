@@ -2,7 +2,6 @@
 
 #include "debug.h"
 #include "global.h"
-#include "infoslot.h"
 #include "mainwindow.h"
 #include "settings.h"
 
