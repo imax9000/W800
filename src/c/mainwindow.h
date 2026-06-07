@@ -11,6 +11,9 @@ class MainWindow : public TapMonitor::Subscriber {
  public:
   MainWindow(Settings &settings);
   virtual ~MainWindow();
+  MainWindow(MainWindow const &) = delete;
+  void operator=(MainWindow const &) = delete;
+
   void Show();
   Window *window() { return window_; }
 
