@@ -757,7 +757,7 @@ void toggle_update_proc(Layer *layer, GContext *ctx) {
               gbitmap_get_bounds(s_bitmap_toggle_enabled).size.h));
 
   // QT
-  if (quietTimeState)
+  if (quiet_time_is_active())
     graphics_draw_bitmap_in_rect(
         ctx, s_bitmap_toggle_enabled,
         GRect(28, 14, gbitmap_get_bounds(s_bitmap_toggle_enabled).size.w,
@@ -770,7 +770,7 @@ void update_time(struct tm *tick_time, TimeUnits units_changed, bool firstRun) {
             (int)heap_bytes_free());
 
   // Hourly Vibration
-  if (units_changed & HOUR_UNIT && !quietTimeState && conf.hourVibe) {
+  if (units_changed & HOUR_UNIT && !quiet_time_is_active() && conf.hourVibe) {
     Vibes::GetInstance().Do(Vibes::Pattern(conf.hourVibe));
   }
 
@@ -782,9 +782,6 @@ void update_time(struct tm *tick_time, TimeUnits units_changed, bool firstRun) {
 
   // Time, Minutes/Hours (Also weather update)
   if (units_changed & MINUTE_UNIT || firstRun) {
-    // Poll for Quiet Time
-    quietTimeState = quiet_time_is_active();
-
     // Check for weather update, assuming we need to and haven't retried in a
     // while
     if (weather.retryTimer > 0) weather.retryTimer--;

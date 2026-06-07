@@ -15,7 +15,6 @@ char hrArrow = ' ';
 
 bool bluetoothState = false;
 bool bluetoothStateOld = true;
-bool quietTimeState = false;
 
 unsigned char batteryLevel = 0;
 unsigned char batteryCharge = 0;

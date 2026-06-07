@@ -27,7 +27,6 @@ extern char hrArrow;
 
 extern bool bluetoothState;
 extern bool bluetoothStateOld;
-extern bool quietTimeState;
 
 extern unsigned char batteryLevel;
 extern unsigned char batteryCharge;
