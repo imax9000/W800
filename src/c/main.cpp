@@ -7,8 +7,6 @@
 //
 // I would highly advice not to use any of this as a base for your own project.
 
-#include <new>
-
 extern "C" {
 #include <pebble.h>
 }
@@ -49,6 +47,3 @@ int main(void) {
   app_event_loop();
 }
 
-void* operator new(std::size_t count) { return malloc(count); }
-void operator delete(void* ptr) { free(ptr); }
-void operator delete(void* ptr, size_t) { free(ptr); }
