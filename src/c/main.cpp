@@ -7,6 +7,8 @@
 //
 // I would highly advice not to use any of this as a base for your own project.
 
+#include <memory>
+
 extern "C" {
 #include <pebble.h>
 }
@@ -18,6 +20,8 @@ extern "C" {
 #include "settings.h"
 #include "weather.h"
 
+using namespace std;
+
 void init() {
   DEBUG_LOG("Init - heap used %d, heap free %d", (int)heap_bytes_used(),
             (int)heap_bytes_free());
@@ -26,26 +30,28 @@ void init() {
 int main(void) {
   init();
 
-  Settings conf;
-  conf.load();
+  auto conf = make_unique<Settings>();
+  conf->load();
 
-  Weather weather;
-  weather.load();
+  auto weather = make_unique<Weather>();
+  weather->load();
 
-  DataProvider provider(conf, weather);
+  auto provider = make_unique<DataProvider>(*conf.get(), *weather.get());
   DEBUG_LOG("Main Window Creation - heap used %d, heap free %d",
             (int)heap_bytes_used(), (int)heap_bytes_free());
-  MainWindow window(conf, provider);
-  globalWindow = &window;
+  auto window = make_unique<MainWindow>(*conf.get(), *provider.get());
+  globalWindow = window.get();
 
   DEBUG_LOG("Opening App Message - heap used %d, heap free %d",
             (int)heap_bytes_used(), (int)heap_bytes_free());
-  AppMessage msg(window, conf, weather);
+  auto msg =
+      make_unique<AppMessage>(*window.get(), *conf.get(), *weather.get());
 
-  window.Show();
+  window->Show();
 
   DEBUG_LOG("Init Done - heap used %d, heap free %d", (int)heap_bytes_used(),
             (int)heap_bytes_free());
 
   app_event_loop();
+  globalWindow = NULL;
 }
