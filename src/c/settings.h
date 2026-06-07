@@ -240,6 +240,7 @@ extern ClaySettings conf;
 
 class Settings {
  public:
+  Settings();
   const ClaySettings &data() const { return conf; }
   status_t load() { return conf.load(); }
   status_t save() { return conf.save(); }
@@ -262,6 +263,7 @@ class Settings {
   void Unsubscribe(Subscriber *);
 
  private:
+  static void InitMessageKeys();
   void NotifySubscribers();
 
   Vector<Subscriber *> subscribers_;

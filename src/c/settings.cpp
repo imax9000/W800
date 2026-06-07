@@ -80,6 +80,78 @@ uint32_t ClaySettings::MessageKey::BrandingLabel = MESSAGE_KEY_bConf + 4;
 uint32_t ClaySettings::MessageKey::BrandingStyle = MESSAGE_KEY_bConf + 5;
 uint32_t ClaySettings::MessageKey::BatteryStyle = MESSAGE_KEY_bConf + 6;
 
+Settings::Settings() { InitMessageKeys(); }
+
+void Settings::InitMessageKeys() {
+  if (ClaySettings::MessageKey::Color::Background != 0) return;
+  ClaySettings::MessageKey::Color::Background = MESSAGE_KEY_Color;
+  ClaySettings::MessageKey::Color::BackgroundText = MESSAGE_KEY_Color + 1;
+  ClaySettings::MessageKey::Color::Display = MESSAGE_KEY_Color + 2;
+  ClaySettings::MessageKey::Color::DisplayText = MESSAGE_KEY_Color + 3;
+  ClaySettings::MessageKey::Color::DisplayBorder = MESSAGE_KEY_Color + 4;
+
+  ClaySettings::MessageKey::Weather::Enabled = MESSAGE_KEY_enWeather;
+  ClaySettings::MessageKey::Weather::Provider = MESSAGE_KEY_wConf;
+  ClaySettings::MessageKey::Weather::TempUnit = MESSAGE_KEY_wConf + 1;
+  ClaySettings::MessageKey::Weather::UpdateRate = MESSAGE_KEY_wConf + 3;
+  ClaySettings::MessageKey::Weather::DayNight = MESSAGE_KEY_wConf + 4;
+
+  ClaySettings::MessageKey::Weather::TopSlot = {
+      .DataSource = MESSAGE_KEY_wConf + 6,
+      .TapDataSource = MESSAGE_KEY_wConf + 8,
+  };
+
+  ClaySettings::MessageKey::Weather::BottomSlot = {
+      .DataSource = MESSAGE_KEY_wConf + 7,
+      .TapDataSource = MESSAGE_KEY_wConf + 9,
+  };
+
+  ClaySettings::MessageKey::Vibe::OnBTDisconnect = MESSAGE_KEY_VibeConf;
+  ClaySettings::MessageKey::Vibe::OnBTConnect = MESSAGE_KEY_VibeConf + 1;
+  ClaySettings::MessageKey::Vibe::OnHourChange = MESSAGE_KEY_VibeConf + 2;
+  ClaySettings::MessageKey::Vibe::Strength = MESSAGE_KEY_VibeConf + 3;
+
+  ClaySettings::MessageKey::Health::Enabled = MESSAGE_KEY_enHealth;
+
+  ClaySettings::MessageKey::TapDuration = MESSAGE_KEY_TapDuration;
+  ClaySettings::MessageKey::ShowZero = MESSAGE_KEY_showZero;
+  ClaySettings::MessageKey::MainTimeStyle = MESSAGE_KEY_mainTimeStyle;
+  ClaySettings::MessageKey::DateStyle = MESSAGE_KEY_dateStyle;
+  ClaySettings::MessageKey::FourCharSlot = {
+      .DataSource = MESSAGE_KEY_FourConf + 1,
+      .TapDataSource = MESSAGE_KEY_FourConf + 2,
+  };
+  ClaySettings::MessageKey::CapitalizeFourCharSlot = MESSAGE_KEY_FourConf;
+
+  ClaySettings::MessageKey::InfoLeftSlot = {
+      .DataSource = MESSAGE_KEY_InfoBarConf + 1,
+      .TapDataSource = MESSAGE_KEY_InfoBarConf + 2,
+  };
+  ClaySettings::MessageKey::InfoRightSlot = {
+      .DataSource = MESSAGE_KEY_InfoBarConf + 4,
+      .TapDataSource = MESSAGE_KEY_InfoBarConf + 5,
+  };
+  ClaySettings::MessageKey::BottomLeftSlot = {
+      .DataSource = MESSAGE_KEY_BottomBarConf + 1,
+      .TapDataSource = MESSAGE_KEY_BottomBarConf + 2,
+  };
+  ClaySettings::MessageKey::BottomRightSlot = {
+      .DataSource = MESSAGE_KEY_BottomBarConf + 3,
+      .TapDataSource = MESSAGE_KEY_BottomBarConf + 4,
+  };
+  ClaySettings::MessageKey::InfoLeftStyle = MESSAGE_KEY_InfoBarConf;
+  ClaySettings::MessageKey::InfoRightStyle = MESSAGE_KEY_InfoBarConf + 3;
+  ClaySettings::MessageKey::BottomSlotsStyle = MESSAGE_KEY_BottomBarConf;
+
+  ClaySettings::MessageKey::BrandingLogo = MESSAGE_KEY_bConf;
+  ClaySettings::MessageKey::BrandingTop = MESSAGE_KEY_bConf + 1;
+  ClaySettings::MessageKey::BrandingBottom = MESSAGE_KEY_bConf + 2;
+  ClaySettings::MessageKey::ToggleBold = MESSAGE_KEY_bConf + 3;
+  ClaySettings::MessageKey::BrandingLabel = MESSAGE_KEY_bConf + 4;
+  ClaySettings::MessageKey::BrandingStyle = MESSAGE_KEY_bConf + 5;
+  ClaySettings::MessageKey::BatteryStyle = MESSAGE_KEY_bConf + 6;
+}
+
 ClaySettings conf;
 
 void ClaySettings::reset() {
