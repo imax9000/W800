@@ -82,13 +82,17 @@ void handle_health(HealthEventType event, void *context) {
     hrArrow = bpmValue > bpmOld ? ')' : (bpmValue < bpmOld ? '(' : ' ');
     if (bpmOld != bpmValue) {
       bpmOld = bpmValue;
-      update_fourSlot(false);
+      if (globalWindow != NULL) {
+        globalWindow->update_fourSlot(false);
+      }
     }
   }
   if (event == HealthEventSignificantUpdate ||
       event == HealthEventMovementUpdate) {
     stepsValue = health_service_sum_today(HealthMetricStepCount);
-    update_fourSlot(false);
+    if (globalWindow != NULL) {
+      globalWindow->update_fourSlot(false);
+    }
   }
 }
 #endif
@@ -335,7 +339,9 @@ void timeInit() {
   time_t temp = time(NULL);
   struct tm *tick_time = localtime(&temp);
   update_time(tick_time, SECOND_UNIT, true);
-  update_fourSlot(false);
+  if (globalWindow != NULL) {
+    globalWindow->update_fourSlot(false);
+  }
 }
 
 // Helper that makes a string ALL CAPS

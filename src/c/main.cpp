@@ -35,6 +35,7 @@ int main(void) {
   DEBUG_LOG("Main Window Creation - heap used %d, heap free %d",
             (int)heap_bytes_used(), (int)heap_bytes_free());
   MainWindow window(conf);
+  globalWindow = &window;
 
   DEBUG_LOG("Opening App Message - heap used %d, heap free %d",
             (int)heap_bytes_used(), (int)heap_bytes_free());

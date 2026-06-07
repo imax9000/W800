@@ -16,6 +16,8 @@ class MainWindow : public TapMonitor::Subscriber {
 
   virtual void TapStateChanged(bool);
 
+  void update_fourSlot(bool tap);
+
  private:
   void OnLoad();
   void OnUnload();
@@ -27,9 +29,9 @@ class MainWindow : public TapMonitor::Subscriber {
   Settings &settings_;
 };
 
+extern MainWindow *globalWindow;
 extern bool tapTrigger;
 
-void update_fourSlot(bool tap);
 void background_update_proc(Layer *layer, GContext *ctx);
 void toggle_update_proc(Layer *layer, GContext *ctx);
 void update_time(struct tm *tick_time, TimeUnits units_changed, bool firstRun);

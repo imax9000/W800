@@ -302,7 +302,9 @@ bool WeatherData::ProcessMessage(Dict *dict) {
       retryCount++;
       APP_LOG(APP_LOG_LEVEL_ERROR, "Weather Error: %s, Count: %d, Timer: %d",
               location, retryCount, retryTimer);
-      update_fourSlot(false);
+      if (globalWindow != NULL) {
+        globalWindow->update_fourSlot(false);
+      }
     }
     return true;
   }
@@ -341,7 +343,9 @@ bool WeatherData::ProcessMessage(Dict *dict) {
   APP_LOG(APP_LOG_LEVEL_INFO, "Location: %s, Forecast %s, Provider: %d",
           location, condForecast, provider);
   save();
-  update_fourSlot(false);
+  if (globalWindow != NULL) {
+    globalWindow->update_fourSlot(false);
+  }
 
   return true;
 }

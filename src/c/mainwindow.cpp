@@ -7,6 +7,8 @@
 #include "vibes.h"
 #include "weather.h"
 
+MainWindow *globalWindow = NULL;
+
 // Fonts
 GFont s_font_hour;
 GFont s_font_second;
@@ -431,7 +433,7 @@ void MainWindow::OnUnload() {
 }
 
 // Keeps track of the FourCharSlot data and tap updates.
-void update_fourSlot(bool tap) {
+void MainWindow::update_fourSlot(bool tap) {
   DEBUG_LOG("update_fourSlot");
 
   // We allow regular updates only when tap is not activated.
@@ -751,6 +753,8 @@ void update_time(struct tm *tick_time, TimeUnits units_changed, bool firstRun) {
         (clock_is_24h_style() ? true
                               : (tick_time->tm_hour >= 12 ? false : true)));
     text_layer_set_text(s_layer_hour, s_bufferHour);
-    update_fourSlot(false);
+    if (globalWindow != NULL) {
+      globalWindow->update_fourSlot(false);
+    }
   }
 }
