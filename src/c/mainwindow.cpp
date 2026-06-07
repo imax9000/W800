@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 
+#include "dataprovider.h"
 #include "debug.h"
 #include "global.h"
 #include "settings.h"
@@ -21,13 +22,6 @@ GFont s_font_bat;
 // Text Layers
 TextLayer *s_layer_hour;
 TextLayer *s_layer_second;
-TextLayer *s_layer_4char;
-TextLayer *s_layer_infobar_right;
-TextLayer *s_layer_infobar_left;
-TextLayer *s_layer_bottombar;
-
-TextLayer *s_layer_weatherTop;
-TextLayer *s_layer_weatherBottom;
 TextLayer *s_layer_branding_top;
 TextLayer *s_layer_branding_bottom;
 
@@ -62,13 +56,47 @@ GColor *togglePalette;
 
 bool tapTrigger = false;
 
-MainWindow::MainWindow(Settings &settings) : settings_(settings) {
+MainWindow::MainWindow(Settings &settings, DataProvider &provider)
+    : settings_(settings),
+      top_branding_(InfoSlot::TopBranding, provider, settings,
+                    TapMonitor::GetInstance()),
+      bottom_branding_(InfoSlot::BottomBranding, provider, settings,
+                       TapMonitor::GetInstance()),
+      four_char_slot_(InfoSlot::FourChar, provider, settings,
+                      TapMonitor::GetInstance()),
+      top_left_slot_(InfoSlot::TopLeft, provider, settings,
+                     TapMonitor::GetInstance()),
+      top_right_slot_(InfoSlot::TopRight, provider, settings,
+                      TapMonitor::GetInstance()),
+      bottom_left_slot_(InfoSlot::BottomLeft, provider, settings,
+                        TapMonitor::GetInstance()),
+      bottom_right_slot_(InfoSlot::BottomRight, provider, settings,
+                         TapMonitor::GetInstance()),
+      bottom_joined_slot_(InfoSlot::BottomJoined, provider, settings,
+                          TapMonitor::GetInstance()),
+      s_layer_4char(5),
+      s_layer_infobar_right(9),
+      s_layer_infobar_left(9),
+      s_layer_bottombar(17),
+      s_layer_bottombar_left(9),
+      s_layer_bottombar_right(9),
+      s_layer_weatherTop(64),
+      s_layer_weatherBottom(64) {
   window_ = window_create();
   window_set_user_data(window_, reinterpret_cast<void *>(this));
   WindowHandlers handlers = {};
   handlers.load = MainWindow::HandleLoad;
   handlers.unload = MainWindow::HandleUnload;
   window_set_window_handlers(window_, handlers);
+
+  top_branding_.SetLayer(&s_layer_weatherTop);
+  bottom_branding_.SetLayer(&s_layer_weatherBottom);
+  four_char_slot_.SetLayer(&s_layer_4char);
+  top_left_slot_.SetLayer(&s_layer_infobar_left);
+  top_right_slot_.SetLayer(&s_layer_infobar_right);
+  bottom_left_slot_.SetLayer(&s_layer_bottombar_left);
+  bottom_right_slot_.SetLayer(&s_layer_bottombar_right);
+  bottom_joined_slot_.SetLayer(&s_layer_bottombar);
 }
 
 MainWindow::~MainWindow() {
@@ -214,14 +242,8 @@ void MainWindow::OnLoad() {
   // Text Layers
   s_layer_hour = text_layer_create(GRect(0, 0, 0, 0));
   s_layer_second = text_layer_create(GRect(0, 0, 0, 0));
-  s_layer_4char = text_layer_create(GRect(0, 0, 0, 0));
-  s_layer_infobar_right = text_layer_create(GRect(0, 0, 0, 0));
-  s_layer_infobar_left = text_layer_create(GRect(0, 0, 0, 0));
-  s_layer_bottombar = text_layer_create(GRect(0, 0, 0, 0));
   s_layer_branding_top = text_layer_create(GRect(0, 0, 0, 0));
   s_layer_branding_bottom = text_layer_create(GRect(0, 0, 0, 0));
-  s_layer_weatherTop = text_layer_create(GRect(0, 0, 0, 0));
-  s_layer_weatherBottom = text_layer_create(GRect(0, 0, 0, 0));
 
   DEBUG_LOG("Configuring Layers - heap used %d", (int)heap_bytes_used());
 
@@ -257,37 +279,62 @@ void MainWindow::OnLoad() {
                   GTextAlignmentRight);
 
   // Top Infobar
-  if (conf.infoLeftStyle == 1)
-    editTextLayer(s_layer_infobar_left,
-                  GRect(SCREENLEFT - 4, SCREENTOP + 26, 72, 20),
-                  conf.displayTextColor, GColorClear, s_font_infosmall,
-                  GTextAlignmentRight);
-  else if (conf.infoLeftStyle == 2)
-    editTextLayer(s_layer_infobar_left,
-                  GRect(SCREENLEFT - 4, SCREENTOP + 25, 72, 20),
-                  conf.displayTextColor, GColorClear, s_font_infobig,
-                  GTextAlignmentRight);
-  if (conf.infoRightStyle == 1)
-    editTextLayer(s_layer_infobar_right,
-                  GRect(SCREENLEFT + 69, SCREENTOP + 26, 72, 20),
-                  conf.displayTextColor, GColorClear, s_font_infosmall,
-                  GTextAlignmentLeft);
-  else if (conf.infoRightStyle == 2)
-    editTextLayer(
-        s_layer_infobar_right, GRect(SCREENLEFT + 69, SCREENTOP + 25, 72, 20),
-        conf.displayTextColor, GColorClear, s_font_infobig, GTextAlignmentLeft);
+  {
+    const uint16_t hcrop = 1;
+    auto bar = GRect(SCREENLEFT + hcrop, SCREENTOP + 25,
+                     69 + 72 - 4 - 1 - hcrop * 2, 20);
+    auto halfWidth = bar.size.w / 2;
+
+    auto left = bar;
+    left.size.w = halfWidth;
+
+    auto right = left;
+    right.origin.x = bar.origin.x + bar.size.w - right.size.w;
+
+    if (conf.infoLeftStyle == 1) left.origin.y++;
+    if (conf.infoRightStyle == 1) right.origin.y++;
+
+    if (conf.infoLeftStyle != 0) {
+      GFont font =
+          (conf.infoLeftStyle == 1) ? s_font_infosmall : s_font_infobig;
+
+      editTextLayer(s_layer_infobar_left, left, conf.displayTextColor,
+                    GColorClear, font, GTextAlignmentCenter);
+    }
+    if (conf.infoRightStyle != 0) {
+      GFont font =
+          (conf.infoRightStyle == 1) ? s_font_infosmall : s_font_infobig;
+
+      editTextLayer(s_layer_infobar_right, right, conf.displayTextColor,
+                    GColorClear, font, GTextAlignmentCenter);
+    }
+  }
 
   // Bottom Infobar
-  if (conf.bottomStyle == 1)
-    editTextLayer(s_layer_bottombar,
-                  GRect(SCREENLEFT - 4, SCREENTOP + 91, 144, 20),
-                  conf.displayTextColor, GColorClear, s_font_infosmall,
-                  GTextAlignmentCenter);
-  else if (conf.bottomStyle == 2)
-    editTextLayer(s_layer_bottombar,
-                  GRect(SCREENLEFT - 4, SCREENTOP + 90, 144, 20),
-                  conf.displayTextColor, GColorClear, s_font_infobig,
-                  GTextAlignmentCenter);
+  {
+    const int kBottomSlotGap = 0;
+    uint16_t screenWidth = bounds.size.w;
+    const uint16_t hcrop = 10;
+    auto bar =
+        GRect(SCREENLEFT - 4 + hcrop, SCREENTOP + 90, 144 - hcrop * 2, 20);
+    if (conf.bottomStyle == 1) bar.origin.y++;
+    uint16_t halfWidth = (bar.size.w - kBottomSlotGap) / 2;
+
+    auto left = bar;
+    left.size.w = halfWidth;
+
+    auto right = left;
+    right.origin.x = bar.origin.x + bar.size.w - right.size.w;
+
+    GFont font = (conf.bottomStyle == 1) ? s_font_infosmall : s_font_infobig;
+
+    editTextLayer(s_layer_bottombar, bar, conf.displayTextColor, GColorClear,
+                  font, GTextAlignmentCenter);
+    editTextLayer(s_layer_bottombar_left, left, conf.displayTextColor,
+                  GColorClear, font, GTextAlignmentCenter);
+    editTextLayer(s_layer_bottombar_right, right, conf.displayTextColor,
+                  GColorClear, font, GTextAlignmentCenter);
+  }
 
   // Weather Box layer
   editTextLayer(
@@ -319,7 +366,10 @@ void MainWindow::OnLoad() {
                    conf.infoLeftStyle == 0 ? true : false);
   layer_set_hidden(text_layer_get_layer(s_layer_infobar_right),
                    conf.infoRightStyle == 0 ? true : false);
-  layer_set_hidden(text_layer_get_layer(s_layer_bottombar),
+  layer_set_hidden(text_layer_get_layer(s_layer_bottombar), true);
+  layer_set_hidden(text_layer_get_layer(s_layer_bottombar_left),
+                   conf.bottomStyle == 0 ? true : false);
+  layer_set_hidden(text_layer_get_layer(s_layer_bottombar_right),
                    conf.bottomStyle == 0 ? true : false);
 
   // Marks bg and toggle layer dirty to force a redraw
@@ -336,6 +386,8 @@ void MainWindow::OnLoad() {
   layer_add_child(window_layer, text_layer_get_layer(s_layer_infobar_left));
   layer_add_child(window_layer, text_layer_get_layer(s_layer_infobar_right));
   layer_add_child(window_layer, text_layer_get_layer(s_layer_bottombar));
+  layer_add_child(window_layer, text_layer_get_layer(s_layer_bottombar_left));
+  layer_add_child(window_layer, text_layer_get_layer(s_layer_bottombar_right));
 
   layer_add_child(window_layer, text_layer_get_layer(s_layer_branding_top));
   layer_add_child(window_layer, text_layer_get_layer(s_layer_branding_bottom));
@@ -375,6 +427,13 @@ void MainWindow::OnLoad() {
 void MainWindow::TapStateChanged(bool state) {
   tapTrigger = state;
   update_fourSlot(state);
+  auto cfg = settings_.SlotConfig(InfoSlot::BottomJoined);
+  bool showJoined = false;
+  if (state && cfg.Tap != DataSource::Disabled) showJoined = true;
+  if (!state && cfg.Normal != DataSource::Disabled) showJoined = true;
+  layer_set_hidden(text_layer_get_layer(s_layer_bottombar), !showJoined);
+  layer_set_hidden(text_layer_get_layer(s_layer_bottombar_left), showJoined);
+  layer_set_hidden(text_layer_get_layer(s_layer_bottombar_right), showJoined);
 }
 
 void MainWindow::OnUnload() {
@@ -388,14 +447,8 @@ void MainWindow::OnUnload() {
   // Destroy TextLayer
   text_layer_destroy(s_layer_hour);
   text_layer_destroy(s_layer_second);
-  text_layer_destroy(s_layer_4char);
-  text_layer_destroy(s_layer_infobar_right);
-  text_layer_destroy(s_layer_infobar_left);
-  text_layer_destroy(s_layer_bottombar);
   text_layer_destroy(s_layer_branding_top);
   text_layer_destroy(s_layer_branding_bottom);
-  text_layer_destroy(s_layer_weatherTop);
-  text_layer_destroy(s_layer_weatherBottom);
 
   // Destroy canvas BG layer
   layer_destroy(s_layer_background);
@@ -442,18 +495,18 @@ void MainWindow::update_fourSlot(bool tap) {
     snprintf(s_bufferFourData, sizeof(s_bufferFourData), "%4s",
              conf.fourCaps ? upcase(getSlotData(s_bufferFourData, tap))
                            : getSlotData(s_bufferFourData, tap));
-    text_layer_set_text(s_layer_4char, s_bufferFourData);
+    // text_layer_set_text(s_layer_4char, s_bufferFourData);
 
     // Info Bar
     snprintf(s_bufferInfoLeft, sizeof(s_bufferInfoLeft),
              conf.infoLeftStyle == 1 ? "%8s" : "%6s",
              upcase(getSlotData(s_bufferInfoLeft, tap)));
-    text_layer_set_text(s_layer_infobar_left, s_bufferInfoLeft);
+    // text_layer_set_text(s_layer_infobar_left, s_bufferInfoLeft);
 
     snprintf(s_bufferInfoRight, sizeof(s_bufferInfoRight),
              conf.infoRightStyle == 1 ? "%-8s" : "%-6s",
              upcase(getSlotData(s_bufferInfoRight, tap)));
-    text_layer_set_text(s_layer_infobar_right, s_bufferInfoRight);
+    // text_layer_set_text(s_layer_infobar_right, s_bufferInfoRight);
 
     // Bottom bar
     snprintf(s_bufferBottomLeft, sizeof(s_bufferBottomLeft), "%s",
@@ -463,12 +516,14 @@ void MainWindow::update_fourSlot(bool tap) {
     snprintf(s_bufferBottom, sizeof(s_bufferBottom),
              conf.bottomStyle == 1 ? "%8s%-8s" : "%6s%-6s",
              upcase(s_bufferBottomLeft), upcase(s_bufferBottomRight));
-    text_layer_set_text(s_layer_bottombar, s_bufferBottom);
+    // text_layer_set_text(s_layer_bottombar, s_bufferBottom);
+    // text_layer_set_text(s_layer_bottombar_left, s_bufferBottomLeft);
+    // text_layer_set_text(s_layer_bottombar_right, s_bufferBottomRight);
 
-    setWeatherData(s_layer_weatherTop, s_bufferWeatherTop,
-                   sizeof(s_bufferWeatherTop), tap);
-    setWeatherData(s_layer_weatherBottom, s_bufferWeatherBottom,
-                   sizeof(s_bufferWeatherBottom), tap);
+    // setWeatherData(s_layer_weatherTop, s_bufferWeatherTop,
+    //                sizeof(s_bufferWeatherTop), tap);
+    // setWeatherData(s_layer_weatherBottom, s_bufferWeatherBottom,
+    //                sizeof(s_bufferWeatherBottom), tap);
   }
 }
 

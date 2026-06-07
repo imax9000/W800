@@ -4,12 +4,15 @@ extern "C" {
 #include <pebble.h>
 }
 
+#include "buffered_text_layer.h"
+#include "dataprovider.h"
+#include "dataslot.h"
 #include "settings.h"
 #include "tapmonitor.h"
 
 class MainWindow : public TapMonitor::Subscriber {
  public:
-  MainWindow(Settings &settings);
+  MainWindow(Settings &settings, DataProvider &provider);
   virtual ~MainWindow();
   MainWindow(MainWindow const &) = delete;
   void operator=(MainWindow const &) = delete;
@@ -30,6 +33,23 @@ class MainWindow : public TapMonitor::Subscriber {
  private:
   Window *window_;
   Settings &settings_;
+  DataSlot top_branding_;
+  DataSlot bottom_branding_;
+  DataSlot four_char_slot_;
+  DataSlot top_left_slot_;
+  DataSlot top_right_slot_;
+  DataSlot bottom_left_slot_;
+  DataSlot bottom_right_slot_;
+  DataSlot bottom_joined_slot_;
+
+  BufferedTextLayer s_layer_4char;
+  BufferedTextLayer s_layer_infobar_right;
+  BufferedTextLayer s_layer_infobar_left;
+  BufferedTextLayer s_layer_bottombar;
+  BufferedTextLayer s_layer_bottombar_left;
+  BufferedTextLayer s_layer_bottombar_right;
+  BufferedTextLayer s_layer_weatherTop;
+  BufferedTextLayer s_layer_weatherBottom;
 };
 
 extern MainWindow *globalWindow;
@@ -51,15 +71,6 @@ extern GFont s_font_bat;
 // Text Layers
 extern TextLayer *s_layer_hour;
 extern TextLayer *s_layer_second;
-extern TextLayer *s_layer_4char;
-extern TextLayer *s_layer_infobar_right;
-extern TextLayer *s_layer_infobar_left;
-extern TextLayer *s_layer_bottombar;
-
-extern TextLayer *s_layer_weatherTop;
-extern TextLayer *s_layer_weatherBottom;
-extern TextLayer *s_layer_branding_top;
-extern TextLayer *s_layer_branding_bottom;
 
 // Canvas Bitmap Layer
 extern Layer *s_layer_background;

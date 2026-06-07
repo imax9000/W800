@@ -32,9 +32,10 @@ int main(void) {
   Weather weather;
   weather.load();
 
+  DataProvider provider(conf, weather);
   DEBUG_LOG("Main Window Creation - heap used %d, heap free %d",
             (int)heap_bytes_used(), (int)heap_bytes_free());
-  MainWindow window(conf);
+  MainWindow window(conf, provider);
   globalWindow = &window;
 
   DEBUG_LOG("Opening App Message - heap used %d, heap free %d",

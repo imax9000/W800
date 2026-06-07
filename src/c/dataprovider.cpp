@@ -71,7 +71,7 @@ void DataProvider::GetData(DataSource source, BufferView& buf, InfoSlot slot) {
         }
         return;
       }
-      snprintf(buf.data(), buf.capacity(), "%d", (int)stepsValue);
+      snprintf(buf.data(), buf.capacity(), "%5d", (int)stepsValue);
       return;
 
     case DataSource::Heartrate:
