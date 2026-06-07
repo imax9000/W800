@@ -13,6 +13,8 @@ class Vector {
       free(data_);
     }
   }
+  Vector(Vector const&) = delete;
+  void operator=(Vector const&) = delete;
 
   class Iterator {
     friend class Vector<T>;
@@ -46,6 +48,11 @@ class Vector {
 
   Iterator begin() { return Iterator(*this, 0); }
   Iterator end() { return Iterator(*this, size_); }
+  size_t size() const { return size_; }
+  T operator[](size_t i) {
+    if (i < size_) return data_[i];
+    return T();
+  }
 
   void del(const T& v) {
     size_t pos = 0;
