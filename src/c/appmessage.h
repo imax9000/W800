@@ -10,12 +10,12 @@ extern "C" {
 
 class AppMessage {
  public:
-  AppMessage(MainWindow &window, ClaySettings &conf, Weather &weather);
+  AppMessage(MainWindow &window, Settings &conf, Weather &weather);
   ~AppMessage();
 
  private:
   MainWindow &window_;
-  ClaySettings &settings_;
+  Settings &settings_;
   Weather &weather_;
 
  private:

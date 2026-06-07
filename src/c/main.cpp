@@ -21,12 +21,13 @@ extern "C" {
 void init() {
   DEBUG_LOG("Init - heap used %d, heap free %d", (int)heap_bytes_used(),
             (int)heap_bytes_free());
-
-  conf.load();
 }
 
 int main(void) {
   init();
+
+  Settings conf;
+  conf.load();
 
   Weather weather;
   weather.load();
@@ -46,4 +47,3 @@ int main(void) {
 
   app_event_loop();
 }
-

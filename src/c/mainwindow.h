@@ -9,7 +9,7 @@ extern "C" {
 
 class MainWindow : public TapMonitor::Subscriber {
  public:
-  MainWindow(ClaySettings &settings);
+  MainWindow(Settings &settings);
   virtual ~MainWindow();
   void Show();
   Window *window() { return window_; }
@@ -24,7 +24,7 @@ class MainWindow : public TapMonitor::Subscriber {
 
  private:
   Window *window_;
-  ClaySettings &settings_;
+  Settings &settings_;
 };
 
 extern bool tapTrigger;

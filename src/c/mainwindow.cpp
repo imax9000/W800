@@ -2,6 +2,7 @@
 
 #include "debug.h"
 #include "global.h"
+#include "settings.h"
 #include "tapmonitor.h"
 #include "vibes.h"
 #include "weather.h"
@@ -59,7 +60,7 @@ GColor *togglePalette;
 
 bool tapTrigger = false;
 
-MainWindow::MainWindow(ClaySettings &settings) : settings_(settings) {
+MainWindow::MainWindow(Settings &settings) : settings_(settings) {
   window_ = window_create();
   window_set_user_data(window_, reinterpret_cast<void *>(this));
   WindowHandlers handlers = {};

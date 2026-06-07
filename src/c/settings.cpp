@@ -498,3 +498,13 @@ bool ClaySettings::ProcessMessage(Dict* dict) {
 
   return true;
 }
+
+void Settings::Subscribe(Subscriber* sub) { subscribers_.push_back(sub); }
+
+void Settings::Unsubscribe(Subscriber* sub) { subscribers_.del(sub); }
+
+void Settings::NotifySubscribers() {
+  for (const auto& sub : subscribers_) {
+    sub->SettingsChanged();
+  }
+}

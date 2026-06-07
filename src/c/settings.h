@@ -6,6 +6,8 @@ extern "C" {
 }
 
 #include "dict.h"
+#include "vector.h"
+
 enum class InfoSlot : uint8_t {
   TopBranding,
   BottomBranding,
@@ -235,3 +237,32 @@ struct ClaySettings {
 };
 
 extern ClaySettings conf;
+
+class Settings {
+ public:
+  const ClaySettings &data() const { return conf; }
+  status_t load() { return conf.load(); }
+  status_t save() { return conf.save(); }
+  bool ProcessMessage(Dict *dict) {
+    auto r = conf.ProcessMessage(dict);
+    NotifySubscribers();
+    return r;
+  }
+  InfoSlotConfig SlotConfig(InfoSlot slot) const {
+    return conf.SlotConfig(slot);
+  }
+  char TemperatureUnit() const { return conf.TemperatureUnit(); }
+
+  class Subscriber {
+   public:
+    virtual void SettingsChanged() = 0;
+  };
+
+  void Subscribe(Subscriber *);
+  void Unsubscribe(Subscriber *);
+
+ private:
+  void NotifySubscribers();
+
+  Vector<Subscriber *> subscribers_;
+};
