@@ -284,7 +284,7 @@ bool WeatherData::ProcessMessage(Dict *dict) {
   DEBUG_LOG("WeatherData::ProcessMessage");
   auto kv = dict->Find(MessageKey::Provider);
   if (!kv) return false;
-  auto v = kv.value().ToUint();
+  auto v = kv->ToUint();
   if (!v)
     return false;  // tuple is present, but we can't parse the value into a
                    // number
