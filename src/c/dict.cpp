@@ -3,14 +3,18 @@
 #include <cstdint>
 #include <limits>
 
+#include "debug.h"
+
 using namespace std;
 
 Dict::Dict(DictionaryIterator* iter) : iter_(iter) {}
 
 optional<KVPair> Dict::Find(const uint32_t key) {
+  DEBUG_LOG("Dict::Find(%d)", key);
   Tuple* t = dict_find(iter_, key);
+  DEBUG_LOG("dict_find(%x, %d) = %x", iter_, key, t);
   if (t == NULL) {
-    return nullptr;
+    return {};
   }
   return {t};
 }
@@ -64,13 +68,38 @@ optional<uint32_t> KVPair::ToUint() const {
       if (n < 0) return {};
       return n;
     }
-    case String:
+    case String: {
+      auto v = StringValue();
+      if (!v) return {};
+      uint32_t r = atoi(v.value());
+      return r;
+    }
     default:
       return {};
   }
 }
 
-optional<int32_t> KVPair::ToInt() const { return {}; }
+optional<int32_t> KVPair::ToInt() const {
+  switch (Type()) {
+    case Int:
+      return IntValue();
+    case Uint: {
+      auto v = UintValue();
+      if (!v) return {};
+      auto n = v.value();
+      if (n > INT32_MAX) return {};
+      return int32_t(n);
+    }
+    case String: {
+      auto v = StringValue();
+      if (!v) return {};
+      int32_t r = atoi(v.value());
+      return r;
+    }
+    default:
+      return {};
+  }
+}
 
 Dict::Iterator Dict::begin() {
   dict_read_first(iter_);
