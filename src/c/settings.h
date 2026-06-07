@@ -6,6 +6,17 @@ extern "C" {
 }
 
 #include "dict.h"
+enum class InfoSlot : uint8_t {
+  TopBranding,
+  BottomBranding,
+
+  TopLeft,
+  TopRight,
+  BottomLeft,
+  BottomRight,
+  BottomJoined,
+  FourChar,  // above TopLeft, left of battery/BT indicators
+};
 
 enum class RegularDataSource : unsigned char {
   Disabled = 0,
@@ -53,6 +64,52 @@ enum class WeatherDataSource : unsigned char {
   Blank = 255,
 };
 
+enum class DataSource : unsigned char {
+  // Short slots
+  Disabled,
+  DayOfWeek,
+  MonthName,
+  Date,
+  Year,
+  BatteryLevel,
+  BatteryLevelNoPercentSign,
+  Steps,
+  Heartrate,
+  WeatherCurrentTemperature,
+  SunriseTime,
+  SunsetTime,
+  DayOfMonth,
+  WeekNumber,
+  MonthNumber,
+
+  // Longer values, for top&bottom branding slots
+  Location,
+  Temperatures,
+  CurrentWeather,
+  ForecastWeather,
+  SunriseSunsetTimes,
+
+  LocationAndTemps,
+  LocationAndCurrentWeather,
+  LocationAndForecastWeather,
+  LocationAndSunriseSunsetTimes,
+
+  TempsAndLocation,
+  TempsAndCurrentWeather,
+  TempsAndForecastWeather,
+  TempsAndSunriseSunsetTimes,
+
+  CurrentWeatherAndForecastWeather,
+  ForecastWeatherAndCurrentWeather,
+
+  Blank = 255,
+};
+
+struct InfoSlotConfig {
+  DataSource Normal;
+  DataSource Tap;
+};
+
 struct ClaySettings {
  private:
   void reset();
@@ -61,6 +118,8 @@ struct ClaySettings {
   status_t load();
   status_t save();
   bool ProcessMessage(Dict *dict);
+  InfoSlotConfig SlotConfig(InfoSlot) const;
+  char TemperatureUnit() const;
 
   struct MessageKey {
     struct Color {

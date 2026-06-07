@@ -175,6 +175,141 @@ status_t ClaySettings::save() {
   return S_SUCCESS;
 }
 
+char ClaySettings::TemperatureUnit() const {
+  switch (weatherTempUnit) {
+    case 1:
+      return 'C';
+    case 2:
+      return 'F';
+  }
+  return 'K';
+}
+
+DataSource regularDataSource(RegularDataSource v) {
+  switch (v) {
+    case RegularDataSource::Disabled:
+      return DataSource::Disabled;
+    case RegularDataSource::DayOfWeek:
+      return DataSource::DayOfWeek;
+    case RegularDataSource::MonthName:
+      return DataSource::MonthName;
+    case RegularDataSource::Date:
+      return DataSource::Date;
+    case RegularDataSource::Year:
+      return DataSource::Year;
+    case RegularDataSource::BatteryLevel:
+      return DataSource::BatteryLevel;
+    case RegularDataSource::BatteryLevelNoPercentSign:
+      return DataSource::BatteryLevelNoPercentSign;
+    case RegularDataSource::Steps:
+      return DataSource::Steps;
+    case RegularDataSource::Heartrate:
+      return DataSource::Heartrate;
+    case RegularDataSource::WeatherCurrentTemperature:
+      return DataSource::WeatherCurrentTemperature;
+    case RegularDataSource::SunriseTime:
+      return DataSource::SunriseTime;
+    case RegularDataSource::SunsetTime:
+      return DataSource::SunsetTime;
+    case RegularDataSource::CurrentConditions:
+      return DataSource::CurrentWeather;
+    case RegularDataSource::ForecastConditions:
+      return DataSource::ForecastWeather;
+    case RegularDataSource::DayOfMonth:
+      return DataSource::DayOfMonth;
+    case RegularDataSource::WeekNumber:
+      return DataSource::WeekNumber;
+    case RegularDataSource::MonthNumber:
+      return DataSource::MonthNumber;
+    case RegularDataSource::Blank:
+      return DataSource::Blank;
+  }
+  // unreachable
+  return DataSource::Disabled;
+}
+
+DataSource weatherDataSource(WeatherDataSource v) {
+  switch (v) {
+    case WeatherDataSource::Disabled:
+      return DataSource::Disabled;
+    case WeatherDataSource::Location:
+      return DataSource::Location;
+    case WeatherDataSource::Temperatures:
+      return DataSource::Temperatures;
+    case WeatherDataSource::CurrentWeather:
+      return DataSource::CurrentWeather;
+    case WeatherDataSource::ForecastWeather:
+      return DataSource::ForecastWeather;
+    case WeatherDataSource::SunriseSunsetTimes:
+      return DataSource::SunriseSunsetTimes;
+    case WeatherDataSource::LocationAndTemps:
+      return DataSource::LocationAndTemps;
+    case WeatherDataSource::LocationAndCurrentWeather:
+      return DataSource::LocationAndCurrentWeather;
+    case WeatherDataSource::LocationAndForecastWeather:
+      return DataSource::LocationAndForecastWeather;
+    case WeatherDataSource::LocationAndSunriseSunsetTimes:
+      return DataSource::LocationAndSunriseSunsetTimes;
+    case WeatherDataSource::TempsAndLocation:
+      return DataSource::TempsAndLocation;
+    case WeatherDataSource::TempsAndCurrentWeather:
+      return DataSource::TempsAndCurrentWeather;
+    case WeatherDataSource::TempsAndForecastWeather:
+      return DataSource::TempsAndForecastWeather;
+    case WeatherDataSource::TempsAndSunriseSunsetTimes:
+      return DataSource::TempsAndSunriseSunsetTimes;
+    case WeatherDataSource::CurrentWeatherAndForecastWeather:
+      return DataSource::CurrentWeatherAndForecastWeather;
+    case WeatherDataSource::ForecastWeatherAndCurrentWeather:
+      return DataSource::ForecastWeatherAndCurrentWeather;
+    case WeatherDataSource::Blank:
+      return DataSource::Blank;
+  }
+  // unreachable
+  return DataSource::Disabled;
+}
+
+InfoSlotConfig ClaySettings::SlotConfig(InfoSlot slot) const {
+  switch (slot) {
+    case InfoSlot::TopBranding:
+      return {weatherDataSource(weatherBoxTop),
+              weatherDataSource(weatherBoxTopTap)};
+    case InfoSlot::BottomBranding:
+      return {weatherDataSource(weatherBoxBottom),
+              weatherDataSource(weatherBoxBottomTap)};
+    case InfoSlot::TopLeft:
+      return {regularDataSource(infoLeftData),
+              regularDataSource(infoLeftDataTap)};
+    case InfoSlot::TopRight:
+      return {regularDataSource(infoRightData),
+              regularDataSource(infoRightDataTap)};
+    case InfoSlot::BottomLeft:
+      return {regularDataSource(bottomLeftData),
+              regularDataSource(bottomLeftDataTap)};
+    case InfoSlot::BottomRight:
+      return {regularDataSource(bottomRightData),
+              regularDataSource(bottomRightDataTap)};
+    case InfoSlot::FourChar:
+      return {regularDataSource(fourData), regularDataSource(fourDataTap)};
+    case InfoSlot::BottomJoined: {
+      InfoSlotConfig r = {DataSource::Disabled, DataSource::Disabled};
+      if (bottomLeftData == bottomRightData &&
+          (bottomLeftData == RegularDataSource::CurrentConditions ||
+           bottomLeftData == RegularDataSource::ForecastConditions)) {
+        r.Normal = regularDataSource(bottomLeftData);
+      }
+      if (bottomLeftDataTap == bottomRightDataTap &&
+          (bottomLeftDataTap == RegularDataSource::CurrentConditions ||
+           bottomLeftDataTap == RegularDataSource::ForecastConditions)) {
+        r.Tap = regularDataSource(bottomLeftDataTap);
+      }
+      return r;
+    }
+  }
+  // unreachable
+  return {};
+}
+
 bool ClaySettings::ProcessMessage(Dict* dict) {
   APP_LOG(APP_LOG_LEVEL_INFO, "Received Config data.");
 
