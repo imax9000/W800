@@ -14,22 +14,16 @@ class DataSlot : public DataProvider::Subscriber,
                  public TapMonitor::Subscriber {
  public:
   DataSlot(InfoSlot slot, DataProvider& provider, Settings& settings,
-           TapMonitor& tapMonitor)
-      : slot_(slot), provider_(provider), settings_(settings), tm_(tapMonitor) {
-    settings_.Subscribe(this);
-    tm_.Subscribe(this);
-  }
+           TapMonitor& tapMonitor);
   ~DataSlot();
 
-  void SetLayer(BufferedTextLayer* layer) {
-    layer_ = layer;
-    refreshLayer();
-  }
+  void SetLayer(BufferedTextLayer* layer);
   virtual void TapStateChanged(bool);
   virtual void SettingsChanged();
   virtual void DataChanged();
 
  private:
+  DataSource CurrentSource();
   void refreshLayer();
 
  private:

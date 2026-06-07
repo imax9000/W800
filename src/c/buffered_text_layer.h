@@ -17,6 +17,7 @@ class BufferedTextLayer {
   operator Layer*() const { return text_layer_get_layer(layer_); }
 
   void UpdateText(BufferView& buf);
+  size_t size() const { return buf_size_; }
 
  private:
   size_t buf_size_;
