@@ -92,9 +92,3 @@ extern GBitmap *s_bitmap_toggle_enabled;
 extern GBitmap *s_bitmap_toggle_battery;
 extern GBitmap *s_bitmap_toggle_charge;
 extern GBitmap *s_bitmap_toggle_pm;
-
-// Palettes
-extern GColor *cornerPalette;
-extern GColor *brandingPalette;
-extern GColor *brandingPalette2;
-extern GColor *togglePalette;

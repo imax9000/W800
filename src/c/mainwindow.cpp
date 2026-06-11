@@ -48,12 +48,6 @@ GBitmap *s_bitmap_toggle_battery;
 GBitmap *s_bitmap_toggle_charge;
 GBitmap *s_bitmap_toggle_pm;
 
-// Palettes
-GColor *cornerPalette;
-GColor *brandingPalette;
-GColor *brandingPalette2;
-GColor *togglePalette;
-
 bool tapTrigger = false;
 
 MainWindow::MainWindow(Settings &settings, DataProvider &provider)
@@ -195,24 +189,24 @@ void MainWindow::OnLoad() {
   DEBUG_LOG("Setting Bitmap Palettes - heap used %d, heap free %d",
             (int)heap_bytes_used(), (int)heap_bytes_free());
 
-  cornerPalette = gbitmap_get_palette(s_bitmap_background);
+  auto cornerPalette = gbitmap_get_palette(s_bitmap_background);
   cornerPalette[0] = conf.displayBorderColor;
   cornerPalette[1] = conf.bgColor;
   cornerPalette[2] = conf.displayColor;
   cornerPalette[3] = conf.displayColor;
   gbitmap_set_palette(s_bitmap_background, cornerPalette, false);
 
-  brandingPalette = gbitmap_get_palette(s_bitmap_sheet_branding);
+  auto brandingPalette = gbitmap_get_palette(s_bitmap_sheet_branding);
   brandingPalette[0] = conf.bgBrandColor;
   brandingPalette[1] = conf.bgColor;
   gbitmap_set_palette(s_bitmap_sheet_branding, brandingPalette, false);
 
-  brandingPalette2 = gbitmap_get_palette(s_bitmap_brand_labels);
+  auto brandingPalette2 = gbitmap_get_palette(s_bitmap_brand_labels);
   brandingPalette2[0] = conf.bgBrandColor;
   brandingPalette2[1] = conf.bgColor;
   gbitmap_set_palette(s_bitmap_brand_labels, brandingPalette2, false);
 
-  togglePalette = gbitmap_get_palette(s_bitmap_sheet_toggles);
+  auto togglePalette = gbitmap_get_palette(s_bitmap_sheet_toggles);
   togglePalette[0] = conf.displayTextColor;
   togglePalette[1] = conf.displayColor;
   gbitmap_set_palette(s_bitmap_sheet_toggles, togglePalette, false);
