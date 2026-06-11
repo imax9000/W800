@@ -9,12 +9,11 @@
 
 #include <memory>
 
-#include "pebble.h"
-
 #include "appmessage.h"
 #include "debug.h"
 #include "global.h"
 #include "mainwindow.h"
+#include "pebble.h"
 #include "settings.h"
 #include "weather.h"
 

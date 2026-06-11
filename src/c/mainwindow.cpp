@@ -10,15 +10,6 @@
 
 MainWindow *globalWindow = NULL;
 
-// Fonts
-GFont s_font_hour;
-GFont s_font_second;
-GFont s_font_hour_big;
-GFont s_font_4char;
-GFont s_font_infobig;
-GFont s_font_infosmall;
-GFont s_font_bat;
-
 // Text Layers
 TextLayer *s_layer_hour;
 TextLayer *s_layer_second;
@@ -75,7 +66,14 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider)
       s_layer_bottombar_left(9),
       s_layer_bottombar_right(9),
       s_layer_weatherTop(64),
-      s_layer_weatherBottom(64) {
+      s_layer_weatherBottom(64),
+      s_font_hour(resource_get_handle(RESOURCE_ID_FONT_HOUR_35)),
+      s_font_second(resource_get_handle(RESOURCE_ID_FONT_SECOND_25)),
+      s_font_hour_big(resource_get_handle(RESOURCE_ID_FONT_HOUR_BIG_42)),
+      s_font_4char(resource_get_handle(RESOURCE_ID_FONT_FOURCHAR_16)),
+      s_font_infobig(resource_get_handle(RESOURCE_ID_FONT_INFO_BIG_16)),
+      s_font_infosmall(resource_get_handle(RESOURCE_ID_FONT_INFO_SMALL_16)),
+      s_font_bat(resource_get_handle(RESOURCE_ID_FONT_BAT_16)) {
   window_ = window_create();
   window_set_user_data(window_, reinterpret_cast<void *>(this));
   WindowHandlers handlers = {};
@@ -118,24 +116,6 @@ void MainWindow::OnLoad() {
   // Get information about the Window
   Layer *window_layer = window_get_root_layer(window_);
   GRect bounds = layer_get_bounds(window_layer);
-
-  // Create GFonts
-  DEBUG_LOG("Create Fonts - heap used %d, heap free %d", (int)heap_bytes_used(),
-            (int)heap_bytes_free());
-  s_font_hour =
-      fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_HOUR_35));
-  s_font_hour_big =
-      fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_HOUR_BIG_42));
-  s_font_second =
-      fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_SECOND_25));
-  s_font_4char =
-      fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_FOURCHAR_16));
-  s_font_infobig =
-      fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_INFO_BIG_16));
-  s_font_infosmall = fonts_load_custom_font(
-      resource_get_handle(RESOURCE_ID_FONT_INFO_SMALL_16));
-  s_font_bat =
-      fonts_load_custom_font(resource_get_handle(RESOURCE_ID_FONT_BAT_16));
 
   DEBUG_LOG("Load Bitmap Sheets - heap used %d, heap free %d",
             (int)heap_bytes_used(), (int)heap_bytes_free());
@@ -468,15 +448,6 @@ void MainWindow::OnUnload() {
 
   // Destroy BitmapLayer
   bitmap_layer_destroy(s_layer_pm);
-
-  // Unload GFont
-  fonts_unload_custom_font(s_font_hour);
-  fonts_unload_custom_font(s_font_hour_big);
-  fonts_unload_custom_font(s_font_second);
-  fonts_unload_custom_font(s_font_4char);
-  fonts_unload_custom_font(s_font_infobig);
-  fonts_unload_custom_font(s_font_infosmall);
-  fonts_unload_custom_font(s_font_bat);
 }
 
 // Keeps track of the FourCharSlot data and tap updates.
@@ -680,7 +651,7 @@ void background_update_proc(Layer *layer, GContext *ctx) {
 }
 
 // Builds the toggle layer
-void toggle_update_proc(Layer *layer, GContext *ctx) {
+void MainWindow::toggle_update_proc(Layer *layer, GContext *ctx) {
   DEBUG_LOG("toggle_update_proc");
 
   // Draw the labels
@@ -721,8 +692,9 @@ void toggle_update_proc(Layer *layer, GContext *ctx) {
       snprintf(batBuf, sizeof(batBuf), "!!!");
     }
     graphics_context_set_text_color(ctx, conf.displayTextColor);
-    graphics_draw_text(ctx, batBuf, s_font_bat, GRect(26, -11, 16, 16),
-                       GTextOverflowModeWordWrap, GTextAlignmentRight, NULL);
+    graphics_draw_text(ctx, batBuf, globalWindow->s_font_bat,
+                       GRect(26, -11, 16, 16), GTextOverflowModeWordWrap,
+                       GTextAlignmentRight, NULL);
   } else {
     if (batteryLevel >= 1 || batteryCharge == 1) {
       // Toggle button

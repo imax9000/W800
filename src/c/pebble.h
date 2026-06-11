@@ -3,3 +3,33 @@
 extern "C" {
 #include <pebble.h>
 }
+
+template <typename F>
+class FunctionInfo;
+
+template <typename T, typename... Args>
+class FunctionInfo<T (*)(Args...)> {
+ public:
+  using return_type = T;
+};
+
+template <auto constructor, auto destructor>
+class Wrap {
+ private:
+  using constructor_info = FunctionInfo<decltype(constructor)>;
+  using T = typename constructor_info::return_type;
+
+  T value_;
+
+ public:
+  template <typename... Args>
+  Wrap(Args... args) {
+    value_ = constructor(args...);
+  }
+  ~Wrap() { destructor(value_); }
+
+  operator T() { return value_; }
+  operator const T() const { return value_; }
+};
+
+typedef Wrap<fonts_load_custom_font, fonts_unload_custom_font> Font;

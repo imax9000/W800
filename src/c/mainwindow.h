@@ -1,10 +1,9 @@
 #pragma once
 
-#include "pebble.h"
-
 #include "buffered_text_layer.h"
 #include "dataprovider.h"
 #include "dataslot.h"
+#include "pebble.h"
 #include "settings.h"
 #include "tapmonitor.h"
 
@@ -21,6 +20,7 @@ class MainWindow : public TapMonitor::Subscriber {
   virtual void TapStateChanged(bool);
 
   void update_fourSlot(bool tap);
+  static void toggle_update_proc(Layer *layer, GContext *ctx);
 
  private:
   void OnLoad();
@@ -48,23 +48,21 @@ class MainWindow : public TapMonitor::Subscriber {
   BufferedTextLayer s_layer_bottombar_right;
   BufferedTextLayer s_layer_weatherTop;
   BufferedTextLayer s_layer_weatherBottom;
+
+  Font s_font_hour;
+  Font s_font_second;
+  Font s_font_hour_big;
+  Font s_font_4char;
+  Font s_font_infobig;
+  Font s_font_infosmall;
+  Font s_font_bat;
 };
 
 extern MainWindow *globalWindow;
 extern bool tapTrigger;
 
 void background_update_proc(Layer *layer, GContext *ctx);
-void toggle_update_proc(Layer *layer, GContext *ctx);
 void update_time(struct tm *tick_time, TimeUnits units_changed, bool firstRun);
-
-// Fonts
-extern GFont s_font_hour;
-extern GFont s_font_second;
-extern GFont s_font_hour_big;
-extern GFont s_font_4char;
-extern GFont s_font_infobig;
-extern GFont s_font_infosmall;
-extern GFont s_font_bat;
 
 // Text Layers
 extern TextLayer *s_layer_hour;
