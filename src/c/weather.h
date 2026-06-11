@@ -1,8 +1,7 @@
 #pragma once
 
-#include "pebble.h"
-
 #include "dict.h"
+#include "pebble.h"
 
 void setWeatherData(TextLayer *layer, char *inBuf, unsigned char bufSize,
                     bool tap);

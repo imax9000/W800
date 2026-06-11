@@ -2,9 +2,8 @@
 
 #include <cstdint>
 
-#include "pebble.h"
-
 #include "dict.h"
+#include "pebble.h"
 #include "vector.h"
 
 enum class InfoSlot : uint8_t {

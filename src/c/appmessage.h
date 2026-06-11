@@ -1,8 +1,7 @@
 #pragma once
 
-#include "pebble.h"
-
 #include "mainwindow.h"
+#include "pebble.h"
 #include "settings.h"
 #include "weather.h"
 

@@ -1,8 +1,7 @@
 #pragma once
 
-#include "pebble.h"
-
 #include "buffer.h"
+#include "pebble.h"
 
 class BufferedTextLayer {
  public:

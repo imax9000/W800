@@ -1,8 +1,7 @@
-#include "pebble.h"
-
 #include <new>
 
 #include "debug.h"
+#include "pebble.h"
 
 #if 0
 #define MALLOC_LOG(...) DEBUG_LOG(__VA_ARGS__)

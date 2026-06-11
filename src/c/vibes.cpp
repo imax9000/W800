@@ -1,8 +1,7 @@
 #include "vibes.h"
 
-#include "pebble.h"
-
 #include "global.h"
+#include "pebble.h"
 #include "settings.h"
 
 Vibes Vibes::instance_;

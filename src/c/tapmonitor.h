@@ -1,7 +1,6 @@
 #pragma once
 
 #include "pebble.h"
-
 #include "vector.h"
 
 class TapMonitor {
