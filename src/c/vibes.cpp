@@ -1,8 +1,6 @@
 #include "vibes.h"
 
-extern "C" {
-#include <pebble.h>
-}
+#include "pebble.h"
 
 #include "global.h"
 #include "settings.h"

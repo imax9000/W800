@@ -1,9 +1,8 @@
 #pragma once
 
 #include <cstdint>
-extern "C" {
-#include <pebble.h>
-}
+
+#include "pebble.h"
 
 #include "dict.h"
 #include "vector.h"

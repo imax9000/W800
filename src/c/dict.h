@@ -4,9 +4,7 @@
 #include <optional>
 #include <variant>
 
-extern "C" {
-#include <pebble.h>
-}
+#include "pebble.h"
 
 class KVPair;
 

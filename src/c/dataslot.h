@@ -1,8 +1,6 @@
 #pragma once
 
-extern "C" {
-#include <pebble.h>
-}
+#include "pebble.h"
 
 #include "buffered_text_layer.h"
 #include "dataprovider.h"

@@ -1,6 +1,4 @@
-extern "C" {
-#include <pebble.h>
-}
+#include "pebble.h"
 
 #include <new>
 

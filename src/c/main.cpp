@@ -9,9 +9,7 @@
 
 #include <memory>
 
-extern "C" {
-#include <pebble.h>
-}
+#include "pebble.h"
 
 #include "appmessage.h"
 #include "debug.h"

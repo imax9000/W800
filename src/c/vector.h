@@ -1,8 +1,6 @@
 #pragma once
 
-extern "C" {
 #include "pebble.h"
-}
 
 template <typename T>
 class Vector {

@@ -1,8 +1,6 @@
 #pragma once
 
-extern "C" {
-#include <pebble.h>
-}
+#include "pebble.h"
 
 class BufferView {
  public:
