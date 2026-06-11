@@ -322,7 +322,9 @@ char *getSlotData(char *inBuf, bool tap) {
 
 // Tick handles, just calls update_time.
 void tick_handler(struct tm *tick_time, TimeUnits units_changed) {
-  update_time(tick_time, units_changed, false);
+  if (globalWindow != NULL) {
+    globalWindow->update_time(tick_time, units_changed, false);
+  }
 }
 
 // Mostly so we can call this after receiving configs
@@ -337,8 +339,8 @@ void timeInit() {
 
   time_t temp = time(NULL);
   struct tm *tick_time = localtime(&temp);
-  update_time(tick_time, SECOND_UNIT, true);
   if (globalWindow != NULL) {
+    globalWindow->update_time(tick_time, SECOND_UNIT, true);
     globalWindow->update_fourSlot(false);
   }
 }

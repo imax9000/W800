@@ -21,6 +21,9 @@ class MainWindow : public TapMonitor::Subscriber {
 
   void update_fourSlot(bool tap);
   static void toggle_update_proc(Layer *layer, GContext *ctx);
+  static void background_update_proc(Layer *layer, GContext *ctx);
+  void update_time(struct tm *tick_time, TimeUnits units_changed,
+                   bool firstRun);
 
  private:
   void OnLoad();
@@ -60,9 +63,6 @@ class MainWindow : public TapMonitor::Subscriber {
 
 extern MainWindow *globalWindow;
 extern bool tapTrigger;
-
-void background_update_proc(Layer *layer, GContext *ctx);
-void update_time(struct tm *tick_time, TimeUnits units_changed, bool firstRun);
 
 // Text Layers
 extern TextLayer *s_layer_hour;

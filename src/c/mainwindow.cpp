@@ -493,7 +493,7 @@ void MainWindow::update_fourSlot(bool tap) {
 }
 
 // Builds the background layer
-void background_update_proc(Layer *layer, GContext *ctx) {
+void MainWindow::background_update_proc(Layer *layer, GContext *ctx) {
   DEBUG_LOG("background_update_proc");
 
   // Draw the BG bitmap
@@ -731,7 +731,8 @@ void MainWindow::toggle_update_proc(Layer *layer, GContext *ctx) {
 }
 
 // Time update function
-void update_time(struct tm *tick_time, TimeUnits units_changed, bool firstRun) {
+void MainWindow::update_time(struct tm *tick_time, TimeUnits units_changed,
+                             bool firstRun) {
   DEBUG_LOG("Time Tick - heap used %d, heap free %d", (int)heap_bytes_used(),
             (int)heap_bytes_free());
 
