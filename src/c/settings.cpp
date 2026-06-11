@@ -345,26 +345,27 @@ InfoSlotConfig ClaySettings::SlotConfig(InfoSlot slot) const {
   switch (slot) {
     case InfoSlot::TopBranding:
       return {weatherDataSource(weatherBoxTop),
-              weatherDataSource(weatherBoxTopTap)};
+              weatherDataSource(weatherBoxTopTap), false};
     case InfoSlot::BottomBranding:
       return {weatherDataSource(weatherBoxBottom),
-              weatherDataSource(weatherBoxBottomTap)};
+              weatherDataSource(weatherBoxBottomTap), false};
     case InfoSlot::TopLeft:
       return {regularDataSource(infoLeftData),
-              regularDataSource(infoLeftDataTap)};
+              regularDataSource(infoLeftDataTap), true};
     case InfoSlot::TopRight:
       return {regularDataSource(infoRightData),
-              regularDataSource(infoRightDataTap)};
+              regularDataSource(infoRightDataTap), true};
     case InfoSlot::BottomLeft:
       return {regularDataSource(bottomLeftData),
-              regularDataSource(bottomLeftDataTap)};
+              regularDataSource(bottomLeftDataTap), true};
     case InfoSlot::BottomRight:
       return {regularDataSource(bottomRightData),
-              regularDataSource(bottomRightDataTap)};
+              regularDataSource(bottomRightDataTap), true};
     case InfoSlot::FourChar:
-      return {regularDataSource(fourData), regularDataSource(fourDataTap)};
+      return {regularDataSource(fourData), regularDataSource(fourDataTap),
+              fourCaps};
     case InfoSlot::BottomJoined: {
-      InfoSlotConfig r = {DataSource::Disabled, DataSource::Disabled};
+      InfoSlotConfig r = {DataSource::Disabled, DataSource::Disabled, true};
       if (bottomLeftData == bottomRightData &&
           (bottomLeftData == RegularDataSource::CurrentConditions ||
            bottomLeftData == RegularDataSource::ForecastConditions)) {

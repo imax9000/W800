@@ -3,6 +3,7 @@
 #include <memory>
 
 #include "debug.h"
+#include "global.h"
 #include "settings.h"
 
 DataSlot::DataSlot(InfoSlot slot, DataProvider& provider, Settings& settings,
@@ -29,8 +30,7 @@ void DataSlot::SettingsChanged() {
   auto old_config = config_;
   config_ = settings_.SlotConfig(slot_);
 
-  const bool config_changed =
-      config_.Normal != old_config.Normal || config_.Tap != old_config.Tap;
+  const bool config_changed = config_ != old_config;
   DEBUG_LOG("DataSlot[%d]::SettingsChanged: config_changed=%d", int(slot_),
             int(config_changed));
   if (config_changed) {
@@ -65,6 +65,9 @@ void DataSlot::refreshLayer() {
   BufferView buf(tmp.get(), layer_->size());
 
   provider_.GetData(src, buf, slot_);
+  if (config_.UpperCase) {
+    upcase(buf.data());
+  }
 
   DEBUG_LOG("DataSlot[%d,src=%d]::refreshLayer: text=\"%s\"", slot_, src,
             buf.data());

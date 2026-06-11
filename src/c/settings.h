@@ -108,6 +108,15 @@ enum class DataSource : unsigned char {
 struct InfoSlotConfig {
   DataSource Normal;
   DataSource Tap;
+  bool UpperCase;
+
+  bool operator==(const InfoSlotConfig &other) const {
+    return Normal == other.Normal && Tap == other.Tap &&
+           UpperCase == other.UpperCase;
+  }
+  bool operator!=(const InfoSlotConfig &other) const {
+    return !operator==(other);
+  }
 };
 
 struct ClaySettings {
