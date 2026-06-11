@@ -13,8 +13,6 @@ MainWindow *globalWindow = NULL;
 // Text Layers
 TextLayer *s_layer_hour;
 TextLayer *s_layer_second;
-TextLayer *s_layer_branding_top;
-TextLayer *s_layer_branding_bottom;
 
 // Canvas Bitmap Layer
 Layer *s_layer_background;
@@ -216,8 +214,6 @@ void MainWindow::OnLoad() {
   // Text Layers
   s_layer_hour = text_layer_create(GRect(0, 0, 0, 0));
   s_layer_second = text_layer_create(GRect(0, 0, 0, 0));
-  s_layer_branding_top = text_layer_create(GRect(0, 0, 0, 0));
-  s_layer_branding_bottom = text_layer_create(GRect(0, 0, 0, 0));
 
   DEBUG_LOG("Configuring Layers - heap used %d", (int)heap_bytes_used());
 
@@ -363,9 +359,6 @@ void MainWindow::OnLoad() {
   layer_add_child(window_layer, text_layer_get_layer(s_layer_bottombar_left));
   layer_add_child(window_layer, text_layer_get_layer(s_layer_bottombar_right));
 
-  layer_add_child(window_layer, text_layer_get_layer(s_layer_branding_top));
-  layer_add_child(window_layer, text_layer_get_layer(s_layer_branding_bottom));
-
   layer_add_child(window_layer, text_layer_get_layer(s_layer_weatherTop));
   layer_add_child(window_layer, text_layer_get_layer(s_layer_weatherBottom));
 
@@ -421,8 +414,6 @@ void MainWindow::OnUnload() {
   // Destroy TextLayer
   text_layer_destroy(s_layer_hour);
   text_layer_destroy(s_layer_second);
-  text_layer_destroy(s_layer_branding_top);
-  text_layer_destroy(s_layer_branding_bottom);
 
   // Destroy canvas BG layer
   layer_destroy(s_layer_background);
