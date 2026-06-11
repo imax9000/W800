@@ -62,24 +62,24 @@ function timeToUnix(hour, minute) {
 function getSunTime(timeIn) {
 	//console.log('Weather - getSunTime in [' + timeIn + ']');
 	var time = new Date(timeIn);
-	var hours = time.getHours();
-	var minutes = time.getMinutes();
-	
-	var date = new Date(Date.UTC(2012, 11, 12, 3, 0, 0));
-	var dateString = date.toLocaleTimeString();
-	if (dateString.match(/am|pm/i) || date.toString().match(/am|pm/i) )
-	{
-		var ampm = hours >= 12 ? 'P' : 'A';
-  	hours = hours % 12;
-  	hours = hours ? hours : 12; // the hour '0' should be '12'
-  	minutes = minutes < 10 ? '0'+minutes : minutes;
-		return hours <= 9 ? (hours + ':' + minutes + '' + ampm) : (hours + ':' + minutes);
-	}
-	else {
+
+	if (Pebble.platform == "pypkjs") {
+		// toLocaleTimeString crashes pypkjs, so when running
+		// in the emulator we're just always returning a 24-hour format.
+		var hours = time.getHours();
+		var minutes = time.getMinutes();
 		hours = hours < 10 ? '0'+hours : hours;
 		minutes = minutes < 10 ? '0'+minutes : minutes;
 		return hours + ':' + minutes;
-	}	
+	}
+
+	var s = time.toLocaleTimeString(undefined, {
+		hour: "2-digit",
+		minute: "2-digit",
+	});
+	// Squeeze in A or P at the end if we can remove the leading zero.
+	s = replace(/0([0-9]:[0-9]{2}).*(a|p)m/i, "$1$2");
+	return s;
 }
 
 
