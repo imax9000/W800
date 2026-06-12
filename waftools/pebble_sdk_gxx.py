@@ -1,3 +1,4 @@
+import os
 import types
 from waflib.Tools import cxx,c_preproc
 from waflib.TaskGen import after_method,feature
@@ -46,6 +47,8 @@ def configure(conf):
   pebble_cflags.append("-D_TIME_H_")
   pebble_cflags.append("-Dtime_t=long")
   pebble_cflags.extend(c_warnings)
+  if os.environ["DEBUG"]:
+    pebble_cflags.append("-DDEBUG=1")
   pebble_linkflags=["-mcpu=cortex-m3","-mthumb","-Wl,--gc-sections","-Wl,--warn-common","-fPIE",optimize_flag,]
   conf.env.prepend_value("CXXFLAGS",pebble_cflags)
   conf.env.prepend_value("LINKFLAGS",pebble_linkflags)
