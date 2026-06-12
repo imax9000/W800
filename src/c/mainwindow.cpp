@@ -3,10 +3,20 @@
 #include "dataprovider.h"
 #include "debug.h"
 #include "global.h"
+#include "rect.h"
 #include "settings.h"
 #include "tapmonitor.h"
 #include "vibes.h"
 #include "weather.h"
+
+// Hardcode the old screen sizes for now.
+// Note that even on the round 180x180 screen most things were drawn
+// with the same width/height, just shifted to a different top left corner
+// point.
+const GSize kDisplay = {144, 168};
+// const GSize kDisplay = {PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT};
+
+const Rect kScreen(SCREENLEFT, SCREENTOP, kDisplay.w - 8, 110);
 
 MainWindow *globalWindow = NULL;
 
@@ -219,21 +229,24 @@ void MainWindow::OnLoad() {
 
   // Configure Main Time Layers
   if (conf.mainTimeStyle == 1) {
-    editTextLayer(s_layer_hour, GRect(SCREENLEFT + 18, SCREENTOP + 48, 100, 70),
-                  conf.displayTextColor, GColorClear, s_font_hour,
-                  GTextAlignmentRight);
+    editTextLayer(
+        s_layer_hour,
+        GRect(kScreen.left() + 18, kScreen.top() + 48, kScreen.size.w - 36, 70),
+        conf.displayTextColor, GColorClear, s_font_hour, GTextAlignmentRight);
     layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
-                    GRect(SCREENLEFT + 25, SCREENTOP + 55, 10, 11));
+                    GRect(kScreen.left() + 25, kScreen.top() + 55, 10, 11));
   } else if (conf.mainTimeStyle == 2) {
-    editTextLayer(s_layer_hour, GRect(SCREENLEFT - 8, SCREENTOP + 45, 144, 100),
-                  conf.displayTextColor, GColorClear, s_font_hour_big,
-                  GTextAlignmentRight);
+    editTextLayer(
+        s_layer_hour,
+        GRect(kScreen.left() - 8, kScreen.top() + 45, kDisplay.w, 100),
+        conf.displayTextColor, GColorClear, s_font_hour_big,
+        GTextAlignmentRight);
     layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
                     GRect(SCREENLEFT + 12, SCREENTOP + 52, 10, 11));
   } else if (conf.mainTimeStyle == 3) {
-    editTextLayer(s_layer_hour, GRect(SCREENLEFT + 3, SCREENTOP + 48, 100, 70),
-                  conf.displayTextColor, GColorClear, s_font_hour,
-                  GTextAlignmentRight);
+    editTextLayer(
+        s_layer_hour, GRect(kScreen.left() + 3, kScreen.top() + 48, 100, 70),
+        conf.displayTextColor, GColorClear, s_font_hour, GTextAlignmentRight);
     editTextLayer(
         s_layer_second, GRect(SCREENLEFT + 96, SCREENTOP + 58, 40, 40),
         conf.displayTextColor, GColorClear, s_font_second, GTextAlignmentRight);
@@ -250,9 +263,9 @@ void MainWindow::OnLoad() {
 
   // Top Infobar
   {
-    const uint16_t hcrop = 1;
-    auto bar = GRect(SCREENLEFT + hcrop, SCREENTOP + 25,
-                     69 + 72 - 4 - 1 - hcrop * 2, 20);
+    const uint16_t hcrop = 5;
+    auto bar = GRect(SCREENLEFT - 4 + hcrop, SCREENTOP + 25,
+                     kDisplay.w - hcrop * 2, 20);
     auto halfWidth = bar.size.w / 2;
 
     auto left = bar;
@@ -283,10 +296,9 @@ void MainWindow::OnLoad() {
   // Bottom Infobar
   {
     const int kBottomSlotGap = 0;
-    uint16_t screenWidth = bounds.size.w;
     const uint16_t hcrop = 10;
-    auto bar =
-        GRect(SCREENLEFT - 4 + hcrop, SCREENTOP + 90, 144 - hcrop * 2, 20);
+    auto bar = GRect(SCREENLEFT - 4 + hcrop, SCREENTOP + 90,
+                     kDisplay.w - hcrop * 2, 20);
     if (conf.bottomStyle == 1) bar.origin.y++;
     uint16_t halfWidth = (bar.size.w - kBottomSlotGap) / 2;
 
@@ -495,31 +507,32 @@ void MainWindow::background_update_proc(Layer *layer, GContext *ctx) {
 
   // Draw the display box
   graphics_context_set_fill_color(ctx, conf.displayColor);
-  graphics_fill_rect(ctx, GRect(SCREENLEFT - 3, SCREENTOP - 3, 142, 116), 0,
-                     GCornerNone);
+  graphics_fill_rect(ctx, kScreen.Grow(3), 0, GCornerNone);
   graphics_context_set_fill_color(ctx, conf.displayBorderColor);
-  graphics_fill_rect(ctx, GRect(SCREENLEFT - 2, SCREENTOP - 2, 140, 114), 0,
-                     GCornerNone);
+  graphics_fill_rect(ctx, kScreen.Grow(2), 0, GCornerNone);
   graphics_context_set_fill_color(ctx, conf.displayColor);
-  graphics_fill_rect(ctx, GRect(SCREENLEFT, SCREENTOP, 136, 110), 0,
-                     GCornerNone);
+  graphics_fill_rect(ctx, kScreen, 0, GCornerNone);
 
   // Draw the corners
   graphics_context_set_fill_color(ctx, conf.bgColor);
 #if defined(PBL_RECT)
+  const Rect corners = kScreen.Grow(4);
+
   gbitmap_set_bounds(s_bitmap_background, GRect(10, 10, 10, 10));
   graphics_draw_bitmap_in_rect(ctx, s_bitmap_background,
-                               GRect(SCREENLEFT - 4, SCREENTOP - 4, 10, 10));
+                               GRect(corners.left(), corners.top(), 10, 10));
   gbitmap_set_bounds(s_bitmap_background, GRect(0, 10, 10, 10));
-  graphics_draw_bitmap_in_rect(ctx, s_bitmap_background,
-                               GRect(SCREENLEFT + 130, SCREENTOP - 4, 10, 10));
+  graphics_draw_bitmap_in_rect(
+      ctx, s_bitmap_background,
+      GRect(corners.right() - 10, corners.top(), 10, 10));
   gbitmap_set_bounds(s_bitmap_background, GRect(10, 0, 10, 10));
-  graphics_draw_bitmap_in_rect(ctx, s_bitmap_background,
-                               GRect(SCREENLEFT - 4, SCREENTOP + 104, 10, 10));
+  graphics_draw_bitmap_in_rect(
+      ctx, s_bitmap_background,
+      GRect(corners.left(), corners.bottom() - 10, 10, 10));
   gbitmap_set_bounds(s_bitmap_background, GRect(0, 0, 10, 10));
   graphics_draw_bitmap_in_rect(
       ctx, s_bitmap_background,
-      GRect(SCREENLEFT + 130, SCREENTOP + 104, 10, 10));
+      GRect(corners.right() - 10, corners.bottom() - 10, 10, 10));
 #else
   graphics_draw_rotated_bitmap(ctx, s_bitmap_background, GPoint(0, 0),
                                DEG_TO_TRIGANGLE(90),
@@ -566,10 +579,9 @@ void MainWindow::background_update_proc(Layer *layer, GContext *ctx) {
     graphics_context_set_fill_color(ctx, conf.displayBorderColor);
     graphics_fill_rect(
         ctx,
-        GRect(
-            PBL_IF_RECT_ELSE(SCREENLEFT, SCREENLEFT - 8), SCREENTOP + 90,
-            PBL_IF_RECT_ELSE(144 - SCREENLEFT * 2, 180 - (SCREENLEFT - 9) * 2),
-            2),
+        GRect(PBL_IF_RECT_ELSE(kScreen.left(), SCREENLEFT - 8),
+              kScreen.top() + 90,
+              PBL_IF_RECT_ELSE(kScreen.right(), 180 - (SCREENLEFT - 9) * 2), 2),
         0, GCornerNone);
   }
 
