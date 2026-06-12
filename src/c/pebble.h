@@ -27,6 +27,8 @@ class Wrap {
     value_ = constructor(args...);
   }
   ~Wrap() { destructor(value_); }
+  Wrap(Wrap const&) = delete;
+  void operator=(Wrap const&) = delete;
 
   operator T() { return value_; }
   operator const T() const { return value_; }
