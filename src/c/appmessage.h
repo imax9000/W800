@@ -1,19 +1,29 @@
 #pragma once
 
-#include "mainwindow.h"
 #include "pebble.h"
-#include "settings.h"
-#include "weather.h"
+#include "vector.h"
+
+class MainWindow;
+class Settings;
+class Weather;
 
 class AppMessage {
  public:
   AppMessage(MainWindow &window, Settings &conf, Weather &weather);
   ~AppMessage();
 
+  class ReadySubscriber {
+   public:
+    virtual void PhoneReady() = 0;
+  };
+  void Subscribe(ReadySubscriber *);
+  void Unsubscribe(ReadySubscriber *);
+
  private:
   MainWindow &window_;
   Settings &settings_;
   Weather &weather_;
+  Vector<ReadySubscriber *> ready_subscribers_;
 
  private:
   static void HandleInboxReceived(DictionaryIterator *iterator, void *context);

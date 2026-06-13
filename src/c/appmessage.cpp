@@ -69,6 +69,10 @@ void AppMessage::OnInboxReceived(DictionaryIterator *iter) {
     if (settings_.data().enWeather && weather_.stale())
       weather_.RequestUpdate();
 
+    for (auto sub : ready_subscribers_) {
+      sub->PhoneReady();
+    }
+
     return;
   }
 
@@ -91,4 +95,12 @@ void AppMessage::OnOutboxSent(DictionaryIterator *iterator) {
 void AppMessage::OnOutboxFailed(DictionaryIterator *iterator,
                                 AppMessageResult reason) {
   APP_LOG(APP_LOG_LEVEL_ERROR, "Outbox send failed! [%d]", reason);
+}
+
+void AppMessage::Subscribe(ReadySubscriber *sub) {
+  ready_subscribers_.push_back(sub);
+}
+
+void AppMessage::Unsubscribe(ReadySubscriber *sub) {
+  ready_subscribers_.del(sub);
 }
