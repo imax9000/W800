@@ -1,8 +1,64 @@
 #include "dataprovider.h"
 
+#include <bitset>
+
 #include "global.h"
 #include "settings.h"
 #include "weather.h"
+
+template <Trigger... Args>
+struct bits {
+  static constexpr TriggerMask value = (... | (1 << int(Args)));
+};
+
+static const TriggerMask kDataTriggers[] = {
+    [int(DataSource::Disabled)] = {},
+    [int(DataSource::DayOfWeek)] = bits<Trigger::Time>::value,
+    [int(DataSource::MonthName)] = bits<Trigger::Time>::value,
+    [int(DataSource::Date)] = bits<Trigger::Time, Trigger::Settings>::value,
+    [int(DataSource::Year)] = bits<Trigger::Time>::value,
+    [int(DataSource::BatteryLevel)] = bits<Trigger::Battery>::value,
+    [int(DataSource::BatteryLevelNoPercentSign)] =
+        bits<Trigger::Battery>::value,
+    [int(DataSource::Steps)] = bits<Trigger::Health>::value,
+    [int(DataSource::Heartrate)] = bits<Trigger::Health>::value,
+    [int(DataSource::WeatherCurrentTemperature)] =
+        bits<Trigger::Weather, Trigger::Settings>::value,
+    [int(DataSource::SunriseTime)] = bits<Trigger::Weather>::value,
+    [int(DataSource::SunsetTime)] = bits<Trigger::Weather>::value,
+    [int(DataSource::DayOfMonth)] = bits<Trigger::Time>::value,
+    [int(DataSource::WeekNumber)] = bits<Trigger::Time>::value,
+    [int(DataSource::MonthNumber)] = bits<Trigger::Time>::value,
+    [int(DataSource::Location)] = bits<Trigger::Weather>::value,
+    [int(DataSource::Temperatures)] =
+        bits<Trigger::Weather, Trigger::Settings>::value,
+    [int(DataSource::CurrentWeather)] = bits<Trigger::Weather>::value,
+    [int(DataSource::ForecastWeather)] = bits<Trigger::Weather>::value,
+    [int(DataSource::SunriseSunsetTimes)] = bits<Trigger::Weather>::value,
+    [int(DataSource::LocationAndTemps)] =
+        bits<Trigger::Weather, Trigger::Settings>::value,
+    [int(DataSource::LocationAndCurrentWeather)] =
+        bits<Trigger::Weather>::value,
+    [int(DataSource::LocationAndForecastWeather)] =
+        bits<Trigger::Weather>::value,
+    [int(DataSource::LocationAndSunriseSunsetTimes)] =
+        bits<Trigger::Weather>::value,
+    [int(DataSource::TempsAndLocation)] =
+        bits<Trigger::Weather, Trigger::Settings>::value,
+    [int(DataSource::TempsAndCurrentWeather)] =
+        bits<Trigger::Weather, Trigger::Settings>::value,
+    [int(DataSource::TempsAndForecastWeather)] =
+        bits<Trigger::Weather, Trigger::Settings>::value,
+    [int(DataSource::TempsAndSunriseSunsetTimes)] =
+        bits<Trigger::Weather, Trigger::Settings>::value,
+    [int(DataSource::CurrentWeatherAndForecastWeather)] =
+        bits<Trigger::Weather>::value,
+    [int(DataSource::ForecastWeatherAndCurrentWeather)] =
+        bits<Trigger::Weather>::value,
+};
+
+static const int kNumTriggerConfigs =
+    sizeof(kDataTriggers) / sizeof(kDataTriggers[0]);
 
 void DataProvider::Subscribe(Subscriber* sub, DataSource src) {
   subscribers_.push_back({sub, src});
@@ -14,6 +70,20 @@ void DataProvider::Unsubscribe(Subscriber* sub) {
       subscribers_.del(subscribers_[i]);
     }
   }
+}
+
+void DataProvider::NotifySubscribers(TriggerMask mask) {
+  for (auto& sub : subscribers_) {
+    if (int(sub.dataSource) >= kNumTriggerConfigs) continue;
+    auto wanted = kDataTriggers[int(sub.dataSource)];
+    if ((wanted & mask).any()) {
+      sub.subscriber->DataChanged();
+    }
+  }
+}
+
+void DataProvider::SettingsChanged() {
+  NotifySubscribers(bits<Trigger::Settings>::value);
 }
 
 void DataProvider::GetData(DataSource source, BufferView& buf, InfoSlot slot) {

@@ -1,16 +1,32 @@
 #pragma once
 
+#include <bitset>
+
 #include "buffer.h"
 #include "settings.h"
 #include "vector.h"
 #include "weather.h"
 
-class DataProvider {
+enum class Trigger {
+  Settings,
+  Weather,
+  Battery,
+  Health,
+  Time,
+
+  MAX,  // used as the total number of different values.
+};
+
+typedef std::bitset<int(Trigger::MAX)> TriggerMask;
+
+class DataProvider : public Settings::Subscriber {
  public:
   DataProvider(Settings& conf, Weather& weather)
       : settings_(conf), weather_(weather) {}
 
   void GetData(DataSource s, BufferView& out, InfoSlot slot);
+
+  virtual void SettingsChanged();
 
   class Subscriber {
    public:
@@ -32,6 +48,8 @@ class DataProvider {
       return !operator==(other);
     }
   };
+
+  void NotifySubscribers(TriggerMask);
 
   Vector<Subscription> subscribers_;
   Settings& settings_;
