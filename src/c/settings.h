@@ -106,13 +106,20 @@ enum class DataSource : unsigned char {
 };
 
 struct InfoSlotConfig {
+  enum StyleType : unsigned char {
+    StyleHidden = 0,
+    StyleSmaller = 1,
+    StyleLarger = 2
+  };
+
   DataSource Normal;
   DataSource Tap;
   bool UpperCase;
+  StyleType Style;
 
   bool operator==(const InfoSlotConfig &other) const {
     return Normal == other.Normal && Tap == other.Tap &&
-           UpperCase == other.UpperCase;
+           UpperCase == other.UpperCase && Style == other.Style;
   }
   bool operator!=(const InfoSlotConfig &other) const {
     return !operator==(other);
@@ -196,14 +203,14 @@ struct ClaySettings {
   unsigned char mainTimeStyle;
   unsigned char dateStyle;
 
-  unsigned char infoLeftStyle;
-  unsigned char infoRightStyle;
+  InfoSlotConfig::StyleType infoLeftStyle;
+  InfoSlotConfig::StyleType infoRightStyle;
   RegularDataSource infoLeftData;
   RegularDataSource infoRightData;
   RegularDataSource infoLeftDataTap;
   RegularDataSource infoRightDataTap;
 
-  unsigned char bottomStyle;
+  InfoSlotConfig::StyleType bottomStyle;
   RegularDataSource bottomLeftData;
   RegularDataSource bottomRightData;
   RegularDataSource bottomLeftDataTap;

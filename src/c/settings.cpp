@@ -182,13 +182,13 @@ void ClaySettings::reset() {
   fourCaps = 1;
   fourData = RegularDataSource::DayOfWeek;
   fourDataTap = RegularDataSource::WeatherCurrentTemperature;
-  infoLeftStyle = 1;
-  infoRightStyle = 1;
+  infoLeftStyle = InfoSlotConfig::StyleSmaller;
+  infoRightStyle = InfoSlotConfig::StyleSmaller;
   infoLeftData = RegularDataSource::Steps;
   infoRightData = RegularDataSource::Heartrate;
   infoLeftDataTap = RegularDataSource::Disabled;
   infoRightDataTap = RegularDataSource::Disabled;
-  bottomStyle = 2;
+  bottomStyle = InfoSlotConfig::StyleLarger;
   bottomLeftData = RegularDataSource::Year;
   bottomRightData = RegularDataSource::Date;
   bottomLeftDataTap = RegularDataSource::Disabled;
@@ -352,27 +352,30 @@ InfoSlotConfig ClaySettings::SlotConfig(InfoSlot slot) const {
   switch (slot) {
     case InfoSlot::TopBranding:
       return {weatherDataSource(weatherBoxTop),
-              weatherDataSource(weatherBoxTopTap), false};
+              weatherDataSource(weatherBoxTopTap), false,
+              InfoSlotConfig::StyleSmaller};
     case InfoSlot::BottomBranding:
       return {weatherDataSource(weatherBoxBottom),
-              weatherDataSource(weatherBoxBottomTap), false};
+              weatherDataSource(weatherBoxBottomTap), false,
+              InfoSlotConfig::StyleSmaller};
     case InfoSlot::TopLeft:
       return {regularDataSource(infoLeftData),
-              regularDataSource(infoLeftDataTap), true};
+              regularDataSource(infoLeftDataTap), true, infoLeftStyle};
     case InfoSlot::TopRight:
       return {regularDataSource(infoRightData),
-              regularDataSource(infoRightDataTap), true};
+              regularDataSource(infoRightDataTap), true, infoRightStyle};
     case InfoSlot::BottomLeft:
       return {regularDataSource(bottomLeftData),
-              regularDataSource(bottomLeftDataTap), true};
+              regularDataSource(bottomLeftDataTap), true, bottomStyle};
     case InfoSlot::BottomRight:
       return {regularDataSource(bottomRightData),
-              regularDataSource(bottomRightDataTap), true};
+              regularDataSource(bottomRightDataTap), true, bottomStyle};
     case InfoSlot::FourChar:
       return {regularDataSource(fourData), regularDataSource(fourDataTap),
-              fourCaps};
+              fourCaps, InfoSlotConfig::StyleLarger};
     case InfoSlot::BottomJoined: {
-      InfoSlotConfig r = {DataSource::Disabled, DataSource::Disabled, true};
+      InfoSlotConfig r = {DataSource::Disabled, DataSource::Disabled, true,
+                          bottomStyle};
       if (bottomLeftData == bottomRightData &&
           (bottomLeftData == RegularDataSource::CurrentConditions ||
            bottomLeftData == RegularDataSource::ForecastConditions)) {
@@ -501,7 +504,7 @@ bool ClaySettings::ProcessMessage(Dict* dict) {
       }
     } else if (kv.Key() == MessageKey::InfoLeftStyle) {
       if (auto v = kv.ToUint()) {
-        infoLeftStyle = v.value();
+        infoLeftStyle = InfoSlotConfig::StyleType(v.value());
       }
     } else if (kv.Key() == MessageKey::InfoLeftSlot.DataSource) {
       if (auto v = kv.ToUint()) {
@@ -513,7 +516,7 @@ bool ClaySettings::ProcessMessage(Dict* dict) {
       }
     } else if (kv.Key() == MessageKey::InfoRightStyle) {
       if (auto v = kv.ToUint()) {
-        infoRightStyle = v.value();
+        infoRightStyle = InfoSlotConfig::StyleType(v.value());
       }
     } else if (kv.Key() == MessageKey::InfoRightSlot.DataSource) {
       if (auto v = kv.ToUint()) {
@@ -525,7 +528,7 @@ bool ClaySettings::ProcessMessage(Dict* dict) {
       }
     } else if (kv.Key() == MessageKey::BottomSlotsStyle) {
       if (auto v = kv.ToUint()) {
-        bottomStyle = v.value();
+        bottomStyle = InfoSlotConfig::StyleType(v.value());
       }
     } else if (kv.Key() == MessageKey::BottomLeftSlot.DataSource) {
       if (auto v = kv.ToUint()) {
