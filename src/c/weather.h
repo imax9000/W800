@@ -39,11 +39,9 @@ struct WeatherData {
     static uint32_t CurrentConditions;
   };
 
-  bool ProcessMessage(Dict *dict);
   status_t load(Settings &conf);
   status_t save();
   void reset();
-  void RequestUpdate();
 };
 extern WeatherData weather;
 
@@ -56,8 +54,8 @@ class Weather : public Settings::Subscriber {
   status_t load() { return weather_.load(settings_); }
   status_t save() { return weather_.save(); }
   void reset() { return weather_.reset(); }
-  void RequestUpdate() { weather_.RequestUpdate(); }
-  bool ProcessMessage(Dict *dict) { return weather_.ProcessMessage(dict); }
+  void RequestUpdate();
+  bool ProcessMessage(Dict *dict);
   bool stale() const;
 
   virtual void SettingsChanged();

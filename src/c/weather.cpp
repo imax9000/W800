@@ -211,20 +211,20 @@ void setWeatherData(TextLayer *layer, char *inBuf, unsigned char bufSize,
 }
 
 // Ask JS for a weather update
-void WeatherData::RequestUpdate() {
-  if (conf.enWeather) {
+void Weather::RequestUpdate() {
+  if (settings_.data().enWeather) {
     if (s_jsReady) {
-      strcpy(location, "Sending Request...");
+      strcpy(weather_.location, "Sending Request...");
       DictionaryIterator *iter;
       app_message_outbox_begin(&iter);
       dict_write_uint8(iter, 0, 0);
       int res = app_message_outbox_send();
       if (res == 0)
-        strcpy(location, "Request Sent.");
+        strcpy(weather_.location, "Request Sent.");
       else if (res == 8)
-        strcpy(location, "Disconnected.");
+        strcpy(weather_.location, "Disconnected.");
       else
-        strcpy(location, "Error.");
+        strcpy(weather_.location, "Error.");
     } else
       APP_LOG(APP_LOG_LEVEL_ERROR, "GetWeather: js connection not ready.");
   } else
@@ -284,9 +284,9 @@ inline void copyStringValue(S &dst, const KVPair &kv) {
   actualCopyStringValue(dst, kv, arraySize(dst));
 }
 
-bool WeatherData::ProcessMessage(Dict *dict) {
-  DEBUG_LOG("WeatherData::ProcessMessage");
-  auto kv = dict->Find(MessageKey::Provider);
+bool Weather::ProcessMessage(Dict *dict) {
+  DEBUG_LOG("Weather::ProcessMessage");
+  auto kv = dict->Find(WeatherData::MessageKey::Provider);
   if (!kv) return false;
   auto v = kv->ToUint();
   if (!v)
@@ -296,16 +296,16 @@ bool WeatherData::ProcessMessage(Dict *dict) {
   auto status = v.value();
   if (status == 0) {
     // Error message.
-    auto kv = dict->Find(MessageKey::Location);
+    auto kv = dict->Find(WeatherData::MessageKey::Location);
     if (kv && kv->Type() == KVPair::String) {
       // Extra `if (kv)` is needed to elide the branch
       // throwing bad access exception.
-      if (kv) copyStringValue(location, kv.value());
+      if (kv) copyStringValue(weather_.location, kv.value());
 
-      retryTimer += retryCount;
-      retryCount++;
+      weather_.retryTimer += weather_.retryCount;
+      weather_.retryCount++;
       APP_LOG(APP_LOG_LEVEL_ERROR, "Weather Error: %s, Count: %d, Timer: %d",
-              location, retryCount, retryTimer);
+              weather_.location, weather_.retryCount, weather_.retryTimer);
       if (globalWindow != NULL) {
         globalWindow->update_fourSlot(false);
       }
@@ -314,38 +314,38 @@ bool WeatherData::ProcessMessage(Dict *dict) {
   }
 
   APP_LOG(APP_LOG_LEVEL_INFO, "Received Weather data.");
-  retryCount = 0;
-  retryTimer = 0;
+  weather_.retryCount = 0;
+  weather_.retryTimer = 0;
 
   for (const auto &kv : *dict) {
-    if (kv.Key() == MessageKey::Provider) {
+    if (kv.Key() == WeatherData::MessageKey::Provider) {
       if (auto v = kv.ToUint()) {
-        provider = v.value();
+        weather_.provider = v.value();
       }
-    } else if (kv.Key() == MessageKey::CurrentTemperature) {
-      copyStringValue(tempCur, kv);
-    } else if (kv.Key() == MessageKey::MinTemperature) {
-      copyStringValue(tempMin, kv);
-    } else if (kv.Key() == MessageKey::MaxTemperature) {
-      copyStringValue(tempMax, kv);
-    } else if (kv.Key() == MessageKey::SunriseTime) {
-      copyStringValue(sunrise, kv);
-    } else if (kv.Key() == MessageKey::SunsetTime) {
-      copyStringValue(sunset, kv);
-    } else if (kv.Key() == MessageKey::MainConditions) {
-      copyStringValue(condMain, kv);
-    } else if (kv.Key() == MessageKey::CurrentConditions) {
-      copyStringValue(condDesc, kv);
-    } else if (kv.Key() == MessageKey::ForecastConditions) {
-      copyStringValue(condForecast, kv);
-    } else if (kv.Key() == MessageKey::Location) {
-      copyStringValue(location, kv);
+    } else if (kv.Key() == WeatherData::MessageKey::CurrentTemperature) {
+      copyStringValue(weather_.tempCur, kv);
+    } else if (kv.Key() == WeatherData::MessageKey::MinTemperature) {
+      copyStringValue(weather_.tempMin, kv);
+    } else if (kv.Key() == WeatherData::MessageKey::MaxTemperature) {
+      copyStringValue(weather_.tempMax, kv);
+    } else if (kv.Key() == WeatherData::MessageKey::SunriseTime) {
+      copyStringValue(weather_.sunrise, kv);
+    } else if (kv.Key() == WeatherData::MessageKey::SunsetTime) {
+      copyStringValue(weather_.sunset, kv);
+    } else if (kv.Key() == WeatherData::MessageKey::MainConditions) {
+      copyStringValue(weather_.condMain, kv);
+    } else if (kv.Key() == WeatherData::MessageKey::CurrentConditions) {
+      copyStringValue(weather_.condDesc, kv);
+    } else if (kv.Key() == WeatherData::MessageKey::ForecastConditions) {
+      copyStringValue(weather_.condForecast, kv);
+    } else if (kv.Key() == WeatherData::MessageKey::Location) {
+      copyStringValue(weather_.location, kv);
     }
   }
 
-  timeStamp = time(NULL);
+  weather_.timeStamp = time(NULL);
   APP_LOG(APP_LOG_LEVEL_INFO, "Location: %s, Forecast %s, Provider: %d",
-          location, condForecast, provider);
+          weather_.location, weather_.condForecast, weather_.provider);
   save();
   if (globalWindow != NULL) {
     globalWindow->update_fourSlot(false);
