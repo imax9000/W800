@@ -253,7 +253,7 @@ void MainWindow::OnLoad() {
   // Four Char Layer
   if (conf.fourData != RegularDataSource::Disabled ||
       conf.fourDataTap != RegularDataSource::Disabled)
-    editTextLayer(s_layer_4char, GRect(SCREENLEFT + 9, SCREENTOP + 4, 64, 20),
+    editTextLayer(s_layer_4char, Rect(kScreen.origin, 64, 20).Translate(9, 4),
                   conf.displayTextColor, GColorClear, s_font_4char,
                   GTextAlignmentRight);
 

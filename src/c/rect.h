@@ -15,6 +15,10 @@ class Rect : public GRect {
     origin = {x, y};
     size = sz;
   }
+  constexpr Rect(GPoint o, int16_t w, int16_t h) {
+    origin = o;
+    size = {w, h};
+  }
   constexpr Rect(const GRect &r) { *((GRect *)this) = r; }
 
   bool operator==(const Rect &other) const { return grect_equal(this, &other); }
