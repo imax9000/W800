@@ -182,22 +182,18 @@ void MainWindow::OnLoad() {
   cornerPalette[1] = conf.bgColor;
   cornerPalette[2] = conf.displayColor;
   cornerPalette[3] = conf.displayColor;
-  gbitmap_set_palette(s_bitmap_background, cornerPalette, false);
 
   auto brandingPalette = gbitmap_get_palette(s_bitmap_sheet_branding);
   brandingPalette[0] = conf.bgBrandColor;
   brandingPalette[1] = conf.bgColor;
-  gbitmap_set_palette(s_bitmap_sheet_branding, brandingPalette, false);
 
   auto brandingPalette2 = gbitmap_get_palette(s_bitmap_brand_labels);
   brandingPalette2[0] = conf.bgBrandColor;
   brandingPalette2[1] = conf.bgColor;
-  gbitmap_set_palette(s_bitmap_brand_labels, brandingPalette2, false);
 
   auto togglePalette = gbitmap_get_palette(s_bitmap_sheet_toggles);
   togglePalette[0] = conf.displayTextColor;
   togglePalette[1] = conf.displayColor;
-  gbitmap_set_palette(s_bitmap_sheet_toggles, togglePalette, false);
 
   DEBUG_LOG("Creating layers - heap used %d, heap free %d",
             (int)heap_bytes_used(), (int)heap_bytes_free());
