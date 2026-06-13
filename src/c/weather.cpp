@@ -350,3 +350,10 @@ bool WeatherData::ProcessMessage(Dict *dict) {
 
   return true;
 }
+
+bool Weather::stale() const {
+  if (weather_.provider != settings_.data().weatherProvider) {
+    return true;
+  }
+  return (time(NULL) - weather_.timeStamp) > settings_.WeatherUpdateInterval();
+}

@@ -57,6 +57,7 @@ class Weather {
   void reset() { return weather_.reset(); }
   void RequestUpdate() { weather_.RequestUpdate(); }
   bool ProcessMessage(Dict *dict) { return weather_.ProcessMessage(dict); }
+  bool stale() const;
 
  private:
   static void InitMessageKeys();

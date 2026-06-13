@@ -66,7 +66,8 @@ void AppMessage::OnInboxReceived(DictionaryIterator *iter) {
     }
     if (!s_jsReady) return;
 
-    if (settings_.data().enWeather) weather_.RequestUpdate();
+    if (settings_.data().enWeather && weather_.stale())
+      weather_.RequestUpdate();
 
     return;
   }
