@@ -1,5 +1,6 @@
 #pragma once
 
+#include "appmessage.h"
 #include "dict.h"
 #include "pebble.h"
 #include "settings.h"
@@ -45,7 +46,8 @@ struct WeatherData {
 };
 extern WeatherData weather;
 
-class Weather : public Settings::Subscriber {
+class Weather : public AppMessage::ReadySubscriber,
+                public Settings::Subscriber {
  public:
   Weather(Settings &settings);
   ~Weather();
@@ -59,6 +61,7 @@ class Weather : public Settings::Subscriber {
   bool stale() const;
 
   virtual void SettingsChanged();
+  virtual void PhoneReady();
 
  private:
   static void InitMessageKeys();

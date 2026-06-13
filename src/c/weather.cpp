@@ -362,3 +362,9 @@ bool Weather::stale() const {
 }
 
 void Weather::SettingsChanged() { RequestUpdate(); }
+
+void Weather::PhoneReady() {
+  if (settings_.data().enWeather && stale()) {
+    RequestUpdate();
+  }
+}

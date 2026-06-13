@@ -45,6 +45,10 @@ int main(void) {
   auto msg =
       make_unique<AppMessage>(*window.get(), *conf.get(), *weather.get());
 
+  // This creates a reference loop, so we need to unsubscribe in this scope as
+  // well, while both objects are alive.
+  msg->Subscribe(weather.get());
+
   window->Show();
 
   DEBUG_LOG("Init Done - heap used %d, heap free %d", (int)heap_bytes_used(),
@@ -52,4 +56,6 @@ int main(void) {
 
   app_event_loop();
   globalWindow = NULL;
+
+  msg->Unsubscribe(weather.get());
 }
