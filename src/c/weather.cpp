@@ -26,7 +26,10 @@ uint32_t WeatherData::MessageKey::CurrentConditions =
 
 Weather::Weather(Settings &settings) : weather_(weather), settings_(settings) {
   InitMessageKeys();
+  settings_.Subscribe(this);
 }
+
+Weather::~Weather() { settings_.Unsubscribe(this); }
 
 void Weather::InitMessageKeys() {
   if (WeatherData::MessageKey::Provider != 0) return;
@@ -357,3 +360,5 @@ bool Weather::stale() const {
   }
   return (time(NULL) - weather_.timeStamp) > settings_.WeatherUpdateInterval();
 }
+
+void Weather::SettingsChanged() { RequestUpdate(); }

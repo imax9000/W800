@@ -6,7 +6,6 @@
 
 #include "debug.h"
 #include "global.h"
-#include "weather.h"
 
 uint32_t ClaySettings::MessageKey::Color::Background = MESSAGE_KEY_Color;
 uint32_t ClaySettings::MessageKey::Color::BackgroundText =
@@ -243,7 +242,6 @@ status_t ClaySettings::save() {
     return ret;
   }
 
-  weather.RequestUpdate();
   return S_SUCCESS;
 }
 

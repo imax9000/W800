@@ -2,11 +2,10 @@
 
 #include "dict.h"
 #include "pebble.h"
+#include "settings.h"
 
 void setWeatherData(TextLayer *layer, char *inBuf, unsigned char bufSize,
                     bool tap);
-
-class Settings;
 
 // Define our Weather data struct
 struct WeatherData {
@@ -48,9 +47,10 @@ struct WeatherData {
 };
 extern WeatherData weather;
 
-class Weather {
+class Weather : public Settings::Subscriber {
  public:
   Weather(Settings &settings);
+  ~Weather();
   const WeatherData &data() const { return weather_; }
   WeatherData &data() { return weather_; }
   status_t load() { return weather_.load(settings_); }
@@ -59,6 +59,8 @@ class Weather {
   void RequestUpdate() { weather_.RequestUpdate(); }
   bool ProcessMessage(Dict *dict) { return weather_.ProcessMessage(dict); }
   bool stale() const;
+
+  virtual void SettingsChanged();
 
  private:
   static void InitMessageKeys();
