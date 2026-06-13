@@ -36,7 +36,8 @@ int main(void) {
   auto provider = make_unique<DataProvider>(*conf.get(), *weather.get());
   DEBUG_LOG("Main Window Creation - heap used %d, heap free %d",
             (int)heap_bytes_used(), (int)heap_bytes_free());
-  auto window = make_unique<MainWindow>(*conf.get(), *provider.get());
+  auto window =
+      make_unique<MainWindow>(*conf.get(), *provider.get(), *weather.get());
   globalWindow = window.get();
 
   DEBUG_LOG("Opening App Message - heap used %d, heap free %d",

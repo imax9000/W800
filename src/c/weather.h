@@ -52,6 +52,7 @@ class Weather {
  public:
   Weather(Settings &settings);
   const WeatherData &data() const { return weather_; }
+  WeatherData &data() { return weather_; }
   status_t load() { return weather_.load(settings_); }
   status_t save() { return weather_.save(); }
   void reset() { return weather_.reset(); }

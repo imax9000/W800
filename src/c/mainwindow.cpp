@@ -49,8 +49,10 @@ GBitmap *s_bitmap_toggle_pm;
 
 bool tapTrigger = false;
 
-MainWindow::MainWindow(Settings &settings, DataProvider &provider)
+MainWindow::MainWindow(Settings &settings, DataProvider &provider,
+                       Weather &weather)
     : settings_(settings),
+      weather_(weather),
       top_branding_(InfoSlot::TopBranding, provider, settings,
                     TapMonitor::GetInstance()),
       bottom_branding_(InfoSlot::BottomBranding, provider, settings,
@@ -750,14 +752,13 @@ void MainWindow::update_time(struct tm *tick_time, TimeUnits units_changed,
   if (units_changed & MINUTE_UNIT || firstRun) {
     // Check for weather update, assuming we need to and haven't retried in a
     // while
-    if (weather.retryTimer > 0) weather.retryTimer--;
-    const auto age = (time(NULL) - weather.timeStamp);
-    // TODO: replace with weather_.stale()
-    if (age > settings_.WeatherUpdateInterval()) {
+    if (weather_.data().retryTimer > 0) weather_.data().retryTimer--;
+    const auto age = (time(NULL) - weather_.data().timeStamp);
+    if (weather_.stale()) {
       DEBUG_LOG("Weather Weather Update:  %lu > %d, try %d, timer %d", age,
-                settings_.WeatherUpdateInterval(), weather.retryCount,
-                weather.retryTimer);
-      if (weather.retryTimer == 0) weather.RequestUpdate();
+                settings_.WeatherUpdateInterval(), weather_.data().retryCount,
+                weather_.data().retryTimer);
+      if (weather_.data().retryTimer == 0) weather_.RequestUpdate();
     }
 
     strftime(s_bufferHour, sizeof(s_bufferHour),
