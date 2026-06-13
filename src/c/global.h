@@ -16,8 +16,6 @@
 #define SCREENLEFT 22
 #endif
 
-extern bool s_jsReady;
-
 extern HealthValue bpmOld;
 extern HealthValue bpmValue;
 extern HealthValue stepsValue;

@@ -67,4 +67,6 @@ class Weather : public AppMessage::ReadySubscriber,
   static void InitMessageKeys();
   WeatherData &weather_;
   Settings &settings_;
+
+  bool phone_ready_ = false;
 };

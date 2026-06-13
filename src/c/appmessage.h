@@ -24,6 +24,7 @@ class AppMessage {
   Settings &settings_;
   Weather &weather_;
   Vector<ReadySubscriber *> ready_subscribers_;
+  bool phone_ready_ = false;
 
  private:
   static void HandleInboxReceived(DictionaryIterator *iterator, void *context);

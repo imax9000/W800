@@ -55,16 +55,16 @@ void AppMessage::OnInboxReceived(DictionaryIterator *iter) {
   Dict dict(iter);
   // Check if it was the jsReady confirmation. Ignore any
   // other messages until we receive it.
-  if (!s_jsReady) {
+  if (!phone_ready_) {
     auto kv = dict.Find(MESSAGE_KEY_jsReady);
     if (!kv) return;
 
     APP_LOG(APP_LOG_LEVEL_INFO, "jsReady received.");
 
     if (auto v = kv->IntValue()) {
-      s_jsReady = v.value() == 1;
+      phone_ready_ = v.value() == 1;
     }
-    if (!s_jsReady) return;
+    if (!phone_ready_) return;
 
     for (auto sub : ready_subscribers_) {
       sub->PhoneReady();

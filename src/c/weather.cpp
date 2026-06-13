@@ -213,7 +213,7 @@ void setWeatherData(TextLayer *layer, char *inBuf, unsigned char bufSize,
 // Ask JS for a weather update
 void Weather::RequestUpdate() {
   if (settings_.data().enWeather) {
-    if (s_jsReady) {
+    if (phone_ready_) {
       strcpy(weather_.location, "Sending Request...");
       DictionaryIterator *iter;
       app_message_outbox_begin(&iter);
@@ -364,6 +364,7 @@ bool Weather::stale() const {
 void Weather::SettingsChanged() { RequestUpdate(); }
 
 void Weather::PhoneReady() {
+  phone_ready_ = true;
   if (settings_.data().enWeather && stale()) {
     RequestUpdate();
   }

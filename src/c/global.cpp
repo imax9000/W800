@@ -6,8 +6,6 @@
 #include "vibes.h"
 #include "weather.h"
 
-bool s_jsReady = 0;
-
 HealthValue bpmOld = 0;
 HealthValue bpmValue = 0;
 HealthValue stepsValue = 0;
