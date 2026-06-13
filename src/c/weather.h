@@ -6,6 +6,8 @@
 void setWeatherData(TextLayer *layer, char *inBuf, unsigned char bufSize,
                     bool tap);
 
+class Settings;
+
 // Define our Weather data struct
 struct WeatherData {
   unsigned char provider;
@@ -39,7 +41,7 @@ struct WeatherData {
   };
 
   bool ProcessMessage(Dict *dict);
-  status_t load();
+  status_t load(Settings &conf);
   status_t save();
   void reset();
   void RequestUpdate();
@@ -48,14 +50,16 @@ extern WeatherData weather;
 
 class Weather {
  public:
-  Weather();
-  const WeatherData &data() const { return weather; }
-  status_t load() { return weather.load(); }
-  status_t save() { return weather.save(); }
-  void reset() { return weather.reset(); }
-  void RequestUpdate() { weather.RequestUpdate(); }
-  bool ProcessMessage(Dict *dict) { return weather.ProcessMessage(dict); }
+  Weather(Settings &settings);
+  const WeatherData &data() const { return weather_; }
+  status_t load() { return weather_.load(settings_); }
+  status_t save() { return weather_.save(); }
+  void reset() { return weather_.reset(); }
+  void RequestUpdate() { weather_.RequestUpdate(); }
+  bool ProcessMessage(Dict *dict) { return weather_.ProcessMessage(dict); }
 
  private:
   static void InitMessageKeys();
+  WeatherData &weather_;
+  Settings &settings_;
 };

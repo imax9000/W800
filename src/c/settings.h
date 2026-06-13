@@ -260,6 +260,7 @@ class Settings {
     return conf.SlotConfig(slot);
   }
   char TemperatureUnit() const { return conf.TemperatureUnit(); }
+  uint32_t WeatherUpdateInterval() const;
 
   class Subscriber {
    public:
@@ -274,4 +275,5 @@ class Settings {
   void NotifySubscribers();
 
   Vector<Subscriber *> subscribers_;
+  ClaySettings &conf_;
 };

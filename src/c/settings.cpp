@@ -80,7 +80,7 @@ uint32_t ClaySettings::MessageKey::BrandingLabel = MESSAGE_KEY_bConf + 4;
 uint32_t ClaySettings::MessageKey::BrandingStyle = MESSAGE_KEY_bConf + 5;
 uint32_t ClaySettings::MessageKey::BatteryStyle = MESSAGE_KEY_bConf + 6;
 
-Settings::Settings() { InitMessageKeys(); }
+Settings::Settings() : conf_(conf) { InitMessageKeys(); }
 
 void Settings::InitMessageKeys() {
   if (ClaySettings::MessageKey::Color::Background != 0) return;
@@ -255,6 +255,15 @@ char ClaySettings::TemperatureUnit() const {
       return 'F';
   }
   return 'K';
+}
+
+uint32_t Settings::WeatherUpdateInterval() const {
+  if (conf_.weatherUpdateRate < 15) {
+    // Hours
+    return conf.weatherUpdateRate * 3600;
+  }
+  // Otherwise, minutes.
+  return conf.weatherUpdateRate * 60;
 }
 
 DataSource regularDataSource(RegularDataSource v) {

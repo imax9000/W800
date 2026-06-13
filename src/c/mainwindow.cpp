@@ -751,14 +751,12 @@ void MainWindow::update_time(struct tm *tick_time, TimeUnits units_changed,
     // Check for weather update, assuming we need to and haven't retried in a
     // while
     if (weather.retryTimer > 0) weather.retryTimer--;
-    if ((time(NULL) - weather.timeStamp) >
-        (conf.weatherUpdateRate < 15 ? conf.weatherUpdateRate * 3600
-                                     : conf.weatherUpdateRate * 60)) {
-      DEBUG_LOG("Weather Weather Update:  %lu > %d, try %d, timer %d",
-                (time(NULL) - weather.timeStamp),
-                (conf.weatherUpdateRate < 15 ? conf.weatherUpdateRate * 3600
-                                             : conf.weatherUpdateRate * 60),
-                weather.retryCount, weather.retryTimer);
+    const auto age = (time(NULL) - weather.timeStamp);
+    // TODO: replace with weather_.stale()
+    if (age > settings_.WeatherUpdateInterval()) {
+      DEBUG_LOG("Weather Weather Update:  %lu > %d, try %d, timer %d", age,
+                settings_.WeatherUpdateInterval(), weather.retryCount,
+                weather.retryTimer);
       if (weather.retryTimer == 0) weather.RequestUpdate();
     }
 

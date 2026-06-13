@@ -24,7 +24,9 @@ uint32_t WeatherData::MessageKey::MainConditions =
 uint32_t WeatherData::MessageKey::CurrentConditions =
     MESSAGE_KEY_jsWeatherData + 16;
 
-Weather::Weather() { InitMessageKeys(); }
+Weather::Weather(Settings &settings) : weather_(weather), settings_(settings) {
+  InitMessageKeys();
+}
 
 void Weather::InitMessageKeys() {
   if (WeatherData::MessageKey::Provider != 0) return;
@@ -235,9 +237,9 @@ status_t WeatherData::save() {
 }
 
 // Load weather from persistent storage and check it's not too old.
-status_t WeatherData::load() {
+status_t WeatherData::load(Settings &conf) {
   strncpy(location, "Loading Saved Weather", sizeof(location));
-  if (conf.enWeather) {
+  if (conf.data().enWeather) {
     int ret = persist_read_data(WEATHER_KEY, this, sizeof(WeatherData));
     DEBUG_LOG("Config: Persistent Weather Loaded: (%d)", ret);
     APP_LOG(
@@ -245,10 +247,9 @@ status_t WeatherData::load() {
         "Weather: loaded (%d), ts: [%lu], timeNow: [%lu], age: [%lu] seconds",
         ret, timeStamp, time(NULL), time(NULL) - timeStamp);
 
-    if (((time(NULL) - timeStamp) >
-         (conf.weatherUpdateRate < 30 ? (conf.weatherUpdateRate * 3600) * 4
-                                      : (conf.weatherUpdateRate * 60) * 4)) ||
-        provider != conf.weatherProvider) {
+    const auto age = time(NULL) - timeStamp;
+    if (age > conf.WeatherUpdateInterval() * 4 ||
+        provider != conf.data().weatherProvider) {
       APP_LOG(APP_LOG_LEVEL_INFO, "Weather: data too old, clearing. ");
       // APP_LOG(APP_LOG_LEVEL_INFO, "Weather: (wp: [%d], cwp: [%d], ts: [%lu],
       // timeNow: [%lu], age: [%lu] seconds)", weather.provider,

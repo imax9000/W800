@@ -30,7 +30,7 @@ int main(void) {
   auto conf = make_unique<Settings>();
   conf->load();
 
-  auto weather = make_unique<Weather>();
+  auto weather = make_unique<Weather>(*conf.get());
   weather->load();
 
   auto provider = make_unique<DataProvider>(*conf.get(), *weather.get());
