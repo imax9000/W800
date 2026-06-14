@@ -7,22 +7,16 @@
 
 WeatherData weather;
 
-uint32_t WeatherData::MessageKey::CurrentTemperature =
-    MESSAGE_KEY_jsWeatherData + 1;
-uint32_t WeatherData::MessageKey::MinTemperature =
-    MESSAGE_KEY_jsWeatherData + 2;
-uint32_t WeatherData::MessageKey::MaxTemperature =
-    MESSAGE_KEY_jsWeatherData + 3;
-uint32_t WeatherData::MessageKey::SunriseTime = MESSAGE_KEY_jsWeatherData + 7;
-uint32_t WeatherData::MessageKey::SunsetTime = MESSAGE_KEY_jsWeatherData + 8;
-uint32_t WeatherData::MessageKey::Location = MESSAGE_KEY_jsWeatherData + 12;
-uint32_t WeatherData::MessageKey::Provider = MESSAGE_KEY_jsWeatherData + 13;
-uint32_t WeatherData::MessageKey::ForecastConditions =
-    MESSAGE_KEY_jsWeatherData + 14;
-uint32_t WeatherData::MessageKey::MainConditions =
-    MESSAGE_KEY_jsWeatherData + 15;  // value is unused
-uint32_t WeatherData::MessageKey::CurrentConditions =
-    MESSAGE_KEY_jsWeatherData + 16;
+uint32_t WeatherData::MessageKey::CurrentTemperature;
+uint32_t WeatherData::MessageKey::MinTemperature;
+uint32_t WeatherData::MessageKey::MaxTemperature;
+uint32_t WeatherData::MessageKey::SunriseTime;
+uint32_t WeatherData::MessageKey::SunsetTime;
+uint32_t WeatherData::MessageKey::Location;
+uint32_t WeatherData::MessageKey::Provider;
+uint32_t WeatherData::MessageKey::ForecastConditions;
+uint32_t WeatherData::MessageKey::MainConditions;  // value is unused
+uint32_t WeatherData::MessageKey::CurrentConditions;
 
 Weather::Weather(Settings &settings) : weather_(weather), settings_(settings) {
   InitMessageKeys();

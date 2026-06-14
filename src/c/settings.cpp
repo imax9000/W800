@@ -7,77 +7,50 @@
 #include "debug.h"
 #include "global.h"
 
-uint32_t ClaySettings::MessageKey::Color::Background = MESSAGE_KEY_Color;
-uint32_t ClaySettings::MessageKey::Color::BackgroundText =
-    MESSAGE_KEY_Color + 1;
-uint32_t ClaySettings::MessageKey::Color::Display = MESSAGE_KEY_Color + 2;
-uint32_t ClaySettings::MessageKey::Color::DisplayText = MESSAGE_KEY_Color + 3;
-uint32_t ClaySettings::MessageKey::Color::DisplayBorder = MESSAGE_KEY_Color + 4;
+uint32_t ClaySettings::MessageKey::Color::Background;
+uint32_t ClaySettings::MessageKey::Color::BackgroundText;
+uint32_t ClaySettings::MessageKey::Color::Display;
+uint32_t ClaySettings::MessageKey::Color::DisplayText;
+uint32_t ClaySettings::MessageKey::Color::DisplayBorder;
 
-uint32_t ClaySettings::MessageKey::Weather::Enabled = MESSAGE_KEY_enWeather;
-uint32_t ClaySettings::MessageKey::Weather::Provider = MESSAGE_KEY_wConf;
-uint32_t ClaySettings::MessageKey::Weather::TempUnit = MESSAGE_KEY_wConf + 1;
-uint32_t ClaySettings::MessageKey::Weather::UpdateRate = MESSAGE_KEY_wConf + 3;
-uint32_t ClaySettings::MessageKey::Weather::DayNight = MESSAGE_KEY_wConf + 4;
+uint32_t ClaySettings::MessageKey::Weather::Enabled;
+uint32_t ClaySettings::MessageKey::Weather::Provider;
+uint32_t ClaySettings::MessageKey::Weather::TempUnit;
+uint32_t ClaySettings::MessageKey::Weather::UpdateRate;
+uint32_t ClaySettings::MessageKey::Weather::DayNight;
+ClaySettings::MessageKey::SlotConfig ClaySettings::MessageKey::Weather::TopSlot;
 ClaySettings::MessageKey::SlotConfig
-    ClaySettings::MessageKey::Weather::TopSlot = {
-        .DataSource = MESSAGE_KEY_wConf + 6,
-        .TapDataSource = MESSAGE_KEY_wConf + 8,
-};
-ClaySettings::MessageKey::SlotConfig
-    ClaySettings::MessageKey::Weather::BottomSlot = {
-        .DataSource = MESSAGE_KEY_wConf + 7,
-        .TapDataSource = MESSAGE_KEY_wConf + 9,
-};
+    ClaySettings::MessageKey::Weather::BottomSlot;
 
-uint32_t ClaySettings::MessageKey::Vibe::OnBTDisconnect = MESSAGE_KEY_VibeConf;
-uint32_t ClaySettings::MessageKey::Vibe::OnBTConnect = MESSAGE_KEY_VibeConf + 1;
-uint32_t ClaySettings::MessageKey::Vibe::OnHourChange =
-    MESSAGE_KEY_VibeConf + 2;
-uint32_t ClaySettings::MessageKey::Vibe::Strength = MESSAGE_KEY_VibeConf + 3;
+uint32_t ClaySettings::MessageKey::Vibe::OnBTDisconnect;
+uint32_t ClaySettings::MessageKey::Vibe::OnBTConnect;
+uint32_t ClaySettings::MessageKey::Vibe::OnHourChange;
+uint32_t ClaySettings::MessageKey::Vibe::Strength;
 
-uint32_t ClaySettings::MessageKey::Health::Enabled = MESSAGE_KEY_enHealth;
+uint32_t ClaySettings::MessageKey::Health::Enabled;
 
-uint32_t ClaySettings::MessageKey::TapDuration = MESSAGE_KEY_TapDuration;
-uint32_t ClaySettings::MessageKey::ShowZero = MESSAGE_KEY_showZero;
-uint32_t ClaySettings::MessageKey::MainTimeStyle = MESSAGE_KEY_mainTimeStyle;
-uint32_t ClaySettings::MessageKey::DateStyle = MESSAGE_KEY_dateStyle;
-ClaySettings::MessageKey::SlotConfig ClaySettings::MessageKey::FourCharSlot = {
-    .DataSource = MESSAGE_KEY_FourConf + 1,
-    .TapDataSource = MESSAGE_KEY_FourConf + 2,
-};
-uint32_t ClaySettings::MessageKey::CapitalizeFourCharSlot =
-    MESSAGE_KEY_FourConf;
+uint32_t ClaySettings::MessageKey::TapDuration;
+uint32_t ClaySettings::MessageKey::ShowZero;
+uint32_t ClaySettings::MessageKey::MainTimeStyle;
+uint32_t ClaySettings::MessageKey::DateStyle;
+ClaySettings::MessageKey::SlotConfig ClaySettings::MessageKey::FourCharSlot;
+uint32_t ClaySettings::MessageKey::CapitalizeFourCharSlot;
 
-ClaySettings::MessageKey::SlotConfig ClaySettings::MessageKey::InfoLeftSlot = {
-    .DataSource = MESSAGE_KEY_InfoBarConf + 1,
-    .TapDataSource = MESSAGE_KEY_InfoBarConf + 2,
-};
-ClaySettings::MessageKey::SlotConfig ClaySettings::MessageKey::InfoRightSlot = {
-    .DataSource = MESSAGE_KEY_InfoBarConf + 4,
-    .TapDataSource = MESSAGE_KEY_InfoBarConf + 5,
-};
-ClaySettings::MessageKey::SlotConfig ClaySettings::MessageKey::BottomLeftSlot =
-    {
-        .DataSource = MESSAGE_KEY_BottomBarConf + 1,
-        .TapDataSource = MESSAGE_KEY_BottomBarConf + 2,
-};
-ClaySettings::MessageKey::SlotConfig ClaySettings::MessageKey::BottomRightSlot =
-    {
-        .DataSource = MESSAGE_KEY_BottomBarConf + 3,
-        .TapDataSource = MESSAGE_KEY_BottomBarConf + 4,
-};
-uint32_t ClaySettings::MessageKey::InfoLeftStyle = MESSAGE_KEY_InfoBarConf;
-uint32_t ClaySettings::MessageKey::InfoRightStyle = MESSAGE_KEY_InfoBarConf + 3;
-uint32_t ClaySettings::MessageKey::BottomSlotsStyle = MESSAGE_KEY_BottomBarConf;
+ClaySettings::MessageKey::SlotConfig ClaySettings::MessageKey::InfoLeftSlot;
+ClaySettings::MessageKey::SlotConfig ClaySettings::MessageKey::InfoRightSlot;
+ClaySettings::MessageKey::SlotConfig ClaySettings::MessageKey::BottomLeftSlot;
+ClaySettings::MessageKey::SlotConfig ClaySettings::MessageKey::BottomRightSlot;
+uint32_t ClaySettings::MessageKey::InfoLeftStyle;
+uint32_t ClaySettings::MessageKey::InfoRightStyle;
+uint32_t ClaySettings::MessageKey::BottomSlotsStyle;
 
-uint32_t ClaySettings::MessageKey::BrandingLogo = MESSAGE_KEY_bConf;
-uint32_t ClaySettings::MessageKey::BrandingTop = MESSAGE_KEY_bConf + 1;
-uint32_t ClaySettings::MessageKey::BrandingBottom = MESSAGE_KEY_bConf + 2;
-uint32_t ClaySettings::MessageKey::ToggleBold = MESSAGE_KEY_bConf + 3;
-uint32_t ClaySettings::MessageKey::BrandingLabel = MESSAGE_KEY_bConf + 4;
-uint32_t ClaySettings::MessageKey::BrandingStyle = MESSAGE_KEY_bConf + 5;
-uint32_t ClaySettings::MessageKey::BatteryStyle = MESSAGE_KEY_bConf + 6;
+uint32_t ClaySettings::MessageKey::BrandingLogo;
+uint32_t ClaySettings::MessageKey::BrandingTop;
+uint32_t ClaySettings::MessageKey::BrandingBottom;
+uint32_t ClaySettings::MessageKey::ToggleBold;
+uint32_t ClaySettings::MessageKey::BrandingLabel;
+uint32_t ClaySettings::MessageKey::BrandingStyle;
+uint32_t ClaySettings::MessageKey::BatteryStyle;
 
 Settings::Settings() : conf_(conf) { InitMessageKeys(); }
 
