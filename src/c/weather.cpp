@@ -18,9 +18,11 @@ uint32_t WeatherData::MessageKey::ForecastConditions;
 uint32_t WeatherData::MessageKey::MainConditions;  // value is unused
 uint32_t WeatherData::MessageKey::CurrentConditions;
 
-Weather::Weather(Settings &settings) : weather_(weather), settings_(settings) {
+Weather::Weather(Settings &settings)
+    : weather_(weather), settings_(settings), retry_count_(weather.retryCount) {
   InitMessageKeys();
   settings_.Subscribe(this);
+  weather_.load(settings_);
 }
 
 Weather::~Weather() { settings_.Unsubscribe(this); }
@@ -296,10 +298,7 @@ bool Weather::ProcessMessage(Dict *dict) {
       // throwing bad access exception.
       if (kv) copyStringValue(weather_.location, kv.value());
 
-      weather_.retryTimer += weather_.retryCount;
-      weather_.retryCount++;
-      APP_LOG(APP_LOG_LEVEL_ERROR, "Weather Error: %s, Count: %d, Timer: %d",
-              weather_.location, weather_.retryCount, weather_.retryTimer);
+      OnErrorResponse();
       if (globalWindow != NULL) {
         globalWindow->update_fourSlot(false);
       }
@@ -337,9 +336,7 @@ bool Weather::ProcessMessage(Dict *dict) {
     }
   }
 
-  weather_.timeStamp = time(NULL);
-  APP_LOG(APP_LOG_LEVEL_INFO, "Location: %s, Forecast %s, Provider: %d",
-          weather_.location, weather_.condForecast, weather_.provider);
+  OnSuccessfulUpdate(time(NULL));
   save();
   if (globalWindow != NULL) {
     globalWindow->update_fourSlot(false);
@@ -352,14 +349,144 @@ bool Weather::stale() const {
   if (weather_.provider != settings_.data().weatherProvider) {
     return true;
   }
-  return (time(NULL) - weather_.timeStamp) > settings_.WeatherUpdateInterval();
+  return (time(NULL) - weather_.timeStamp) > update_interval_;
 }
 
-void Weather::SettingsChanged() { RequestUpdate(); }
+void Weather::SettingsChanged() {
+  if (update_interval_ != settings_.WeatherUpdateInterval()) {
+    DEBUG_LOG(
+        "Weather update interval changed from %d to %d, resetting update FSM "
+        "state",
+        update_interval_, settings_.WeatherUpdateInterval());
+    ResetUpdateState();
+  } else if (weather_.provider != settings_.data().weatherProvider) {
+    DEBUG_LOG(
+        "Configured data provider is different from what we have stored (if "
+        "any): %d vs. %d, resetting update FSM state",
+        settings_.data().weatherProvider, weather_.provider);
+    ResetUpdateState();
+  } else {
+    // If the update interval did not change and selected data provider is still
+    // the same - just let update FSM to do its thing.
+  }
+}
 
 void Weather::PhoneReady() {
   phone_ready_ = true;
-  if (settings_.data().enWeather && stale()) {
-    RequestUpdate();
+  if (settings_.data().enWeather) {
+    ResetUpdateState();  // will send update request quickly if it is needed
   }
+}
+
+void Weather::ResetUpdateState() {
+  if (update_timer_ != NULL) {
+    app_timer_cancel(update_timer_);
+    update_timer_ = NULL;
+  }
+  update_interval_ = settings_.WeatherUpdateInterval();
+  retry_count_ = 0;
+  update_state_ = Init;
+  OnRequestTimer();
+}
+
+int32_t Weather::RetryBackoffTime(int retry_count) {
+  // In the original code retry delay was increasing by one minute for every
+  // failed attempt.
+  return 60 * retry_count;
+}
+
+void Weather::TimerCallback(void *p) {
+  if (p != NULL) {
+    auto w = reinterpret_cast<Weather *>(p);
+    w->update_timer_ = NULL;  // don't try to cancel an elapsed timer
+    w->OnRequestTimer();
+  }
+}
+
+void Weather::OnRequestTimer() {
+  switch (update_state_) {
+    case Init: {
+      const auto delay = SecondsUntilNextUpdate();
+      if (update_timer_ != NULL) app_timer_cancel(update_timer_);
+      update_timer_ =
+          app_timer_register(delay * 1000, Weather::TimerCallback, this);
+      DEBUG_LOG(
+          "Weather update FSM initialized, next request scheduled in %d "
+          "seconds",
+          delay);
+      update_state_ = WaitingToSendScheduledRequest;
+      break;
+    }
+
+    case WaitingToSendScheduledRequest:
+      DEBUG_LOG("Weather Weather Update:  %lu > %d, try %d",
+                time(NULL) - weather_.timeStamp, update_interval_,
+                retry_count_);
+
+      RequestUpdate();
+
+      if (update_timer_ != NULL) app_timer_cancel(update_timer_);
+      update_timer_ = app_timer_register(kRequestTimeout * 1000,
+                                         Weather::TimerCallback, this);
+      update_state_ = WaitingForResponse;
+      break;
+
+    case WaitingForResponse:
+      // Request timeout, treat as an error.
+
+      // XXX: maybe find a better way to propagate error message.
+      strncpy(weather_.location, "Request timeout", sizeof(weather_.location));
+
+      OnErrorResponse();
+      break;
+  }
+}
+
+void Weather::OnErrorResponse() {
+  retry_count_++;
+
+  switch (update_state_) {
+    case WaitingForResponse:
+      APP_LOG(APP_LOG_LEVEL_ERROR, "Weather Error: %s, Count: %d",
+              weather_.location, retry_count_);
+
+      if (update_timer_ != NULL) app_timer_cancel(update_timer_);
+      update_timer_ = app_timer_register(RetryBackoffTime(retry_count_) * 1000,
+                                         Weather::TimerCallback, this);
+      update_state_ = WaitingToSendScheduledRequest;
+      break;
+    case WaitingToSendScheduledRequest:
+      // Ignore, we've already scheduled the next attempt.
+    case Init:
+      // This shouldn't happen, but lets just ignore it.
+      break;
+  }
+}
+
+void Weather::OnSuccessfulUpdate(unsigned long ts) {
+  // Regardless of what state we're in, receiving a fresh data means we're back
+  // on track.
+
+  retry_count_ = 0;
+  weather_.retryTimer = 0;
+  weather_.timeStamp = ts;
+
+  APP_LOG(APP_LOG_LEVEL_INFO, "Location: %s, Forecast %s, Provider: %d",
+          weather_.location, weather_.condForecast, weather_.provider);
+
+  if (update_timer_ != NULL) app_timer_cancel(update_timer_);
+  update_timer_ = app_timer_register(SecondsUntilNextUpdate() * 1000,
+                                     Weather::TimerCallback, this);
+  update_state_ = WaitingToSendScheduledRequest;
+}
+
+int32_t Weather::SecondsUntilNextUpdate() const {
+  // stale() also checks if the provider has changed in the settings, so if it
+  // returns true - update ASAP.
+  if (stale()) return 0;
+
+  const auto age = (long long)weather_.timeStamp - time(NULL);
+  const auto result = update_interval_ - age;
+  if (result < 0) return 0;
+  return result;
 }

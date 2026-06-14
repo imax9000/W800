@@ -11,9 +11,7 @@ class Weather;
 
 class MainWindow : public TapMonitor::Subscriber {
  public:
-  MainWindow(Settings &settings, DataProvider &provider,
-             // TODO: remove, weather data should be consumed via DataSlots
-             Weather &weather);
+  MainWindow(Settings &settings, DataProvider &provider);
   virtual ~MainWindow();
   MainWindow(MainWindow const &) = delete;
   void operator=(MainWindow const &) = delete;
@@ -38,7 +36,6 @@ class MainWindow : public TapMonitor::Subscriber {
  private:
   Window *window_;
   Settings &settings_;
-  Weather &weather_;
   DataSlot top_branding_;
   DataSlot bottom_branding_;
   DataSlot four_char_slot_;

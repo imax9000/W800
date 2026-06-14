@@ -69,4 +69,27 @@ class Weather : public AppMessage::ReadySubscriber,
   Settings &settings_;
 
   bool phone_ready_ = false;
+
+  // Finite state machine for managing weather updates.
+  enum UpdateState {
+    Init,
+    WaitingToSendScheduledRequest,
+    WaitingForResponse,
+  };
+  UpdateState update_state_ = Init;
+  AppTimer *update_timer_ = NULL;
+
+  uint32_t update_interval_;
+  int &retry_count_;
+  static const int32_t kRequestTimeout = 30;
+
+  void ResetUpdateState();
+
+  static void TimerCallback(void *);
+  void OnRequestTimer();
+  void OnErrorResponse();
+  void OnSuccessfulUpdate(unsigned long);
+
+  static int32_t RetryBackoffTime(int retry_count);
+  int32_t SecondsUntilNextUpdate() const;
 };
