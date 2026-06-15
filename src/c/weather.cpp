@@ -299,9 +299,6 @@ bool Weather::ProcessMessage(Dict *dict) {
       if (kv) copyStringValue(weather_.location, kv.value());
 
       OnErrorResponse();
-      if (globalWindow != NULL) {
-        globalWindow->update_fourSlot(false);
-      }
     }
     return true;
   }
@@ -338,9 +335,6 @@ bool Weather::ProcessMessage(Dict *dict) {
 
   OnSuccessfulUpdate(time(NULL));
   save();
-  if (globalWindow != NULL) {
-    globalWindow->update_fourSlot(false);
-  }
 
   return true;
 }
@@ -461,6 +455,8 @@ void Weather::OnErrorResponse() {
       // This shouldn't happen, but lets just ignore it.
       break;
   }
+
+  NotifySubscribers();
 }
 
 void Weather::OnSuccessfulUpdate(unsigned long ts) {
@@ -478,6 +474,8 @@ void Weather::OnSuccessfulUpdate(unsigned long ts) {
   update_timer_ = app_timer_register(SecondsUntilNextUpdate() * 1000,
                                      Weather::TimerCallback, this);
   update_state_ = WaitingToSendScheduledRequest;
+
+  NotifySubscribers();
 }
 
 int32_t Weather::SecondsUntilNextUpdate() const {
@@ -489,4 +487,14 @@ int32_t Weather::SecondsUntilNextUpdate() const {
   const auto result = update_interval_ - age;
   if (result < 0) return 0;
   return result;
+}
+
+void Weather::Subscribe(Subscriber *sub) { subscribers_.push_back(sub); }
+
+void Weather::Unsubscribe(Subscriber *sub) { subscribers_.del(sub); }
+
+void Weather::NotifySubscribers() {
+  for (auto &sub : subscribers_) {
+    sub->WeatherUpdated();
+  }
 }

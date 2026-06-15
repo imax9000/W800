@@ -4,6 +4,7 @@
 #include "dict.h"
 #include "pebble.h"
 #include "settings.h"
+#include "vector.h"
 
 void setWeatherData(TextLayer *layer, char *inBuf, unsigned char bufSize,
                     bool tap);
@@ -63,12 +64,25 @@ class Weather : public AppMessage::ReadySubscriber,
   virtual void SettingsChanged();
   virtual void PhoneReady();
 
+  class Subscriber {
+   public:
+    virtual void WeatherUpdated() = 0;
+  };
+
+  void Subscribe(Subscriber *);
+  void Unsubscribe(Subscriber *);
+
+ private:
+  void NotifySubscribers();
+
  private:
   static void InitMessageKeys();
   WeatherData &weather_;
   Settings &settings_;
 
   bool phone_ready_ = false;
+
+  Vector<Subscriber *> subscribers_;
 
   // Finite state machine for managing weather updates.
   enum UpdateState {

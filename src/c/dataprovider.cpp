@@ -60,6 +60,13 @@ static const TriggerMask kDataTriggers[] = {
 static const int kNumTriggerConfigs =
     sizeof(kDataTriggers) / sizeof(kDataTriggers[0]);
 
+DataProvider::DataProvider(Settings& conf, Weather& weather)
+    : settings_(conf), weather_(weather) {
+  weather_.Subscribe(this);
+}
+
+DataProvider::~DataProvider() { weather_.Unsubscribe(this); }
+
 void DataProvider::Subscribe(Subscriber* sub, DataSource src) {
   subscribers_.push_back({sub, src});
 }
@@ -84,6 +91,10 @@ void DataProvider::NotifySubscribers(TriggerMask mask) {
 
 void DataProvider::SettingsChanged() {
   NotifySubscribers(bits<Trigger::Settings>::value);
+}
+
+void DataProvider::WeatherUpdated() {
+  NotifySubscribers(bits<Trigger::Weather>::value);
 }
 
 void DataProvider::GetData(DataSource source, BufferView& buf, InfoSlot slot) {

@@ -19,14 +19,15 @@ enum class Trigger {
 
 typedef std::bitset<int(Trigger::MAX)> TriggerMask;
 
-class DataProvider : public Settings::Subscriber {
+class DataProvider : public Settings::Subscriber, public Weather::Subscriber {
  public:
-  DataProvider(Settings& conf, Weather& weather)
-      : settings_(conf), weather_(weather) {}
+  DataProvider(Settings& conf, Weather& weather);
+  ~DataProvider();
 
   void GetData(DataSource s, BufferView& out, InfoSlot slot);
 
   virtual void SettingsChanged();
+  virtual void WeatherUpdated();
 
   class Subscriber {
    public:
