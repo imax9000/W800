@@ -12,7 +12,7 @@ enum class Trigger {
   Weather,
   Battery,
   Health,
-  Time,
+  Date,
 
   MAX,  // used as the total number of different values.
 };

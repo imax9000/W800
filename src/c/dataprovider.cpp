@@ -13,10 +13,10 @@ struct bits {
 
 static const TriggerMask kDataTriggers[] = {
     [int(DataSource::Disabled)] = {},
-    [int(DataSource::DayOfWeek)] = bits<Trigger::Time>::value,
-    [int(DataSource::MonthName)] = bits<Trigger::Time>::value,
-    [int(DataSource::Date)] = bits<Trigger::Time, Trigger::Settings>::value,
-    [int(DataSource::Year)] = bits<Trigger::Time>::value,
+    [int(DataSource::DayOfWeek)] = bits<Trigger::Date>::value,
+    [int(DataSource::MonthName)] = bits<Trigger::Date>::value,
+    [int(DataSource::Date)] = bits<Trigger::Date, Trigger::Settings>::value,
+    [int(DataSource::Year)] = bits<Trigger::Date>::value,
     [int(DataSource::BatteryLevel)] = bits<Trigger::Battery>::value,
     [int(DataSource::BatteryLevelNoPercentSign)] =
         bits<Trigger::Battery>::value,
@@ -26,9 +26,9 @@ static const TriggerMask kDataTriggers[] = {
         bits<Trigger::Weather, Trigger::Settings>::value,
     [int(DataSource::SunriseTime)] = bits<Trigger::Weather>::value,
     [int(DataSource::SunsetTime)] = bits<Trigger::Weather>::value,
-    [int(DataSource::DayOfMonth)] = bits<Trigger::Time>::value,
-    [int(DataSource::WeekNumber)] = bits<Trigger::Time>::value,
-    [int(DataSource::MonthNumber)] = bits<Trigger::Time>::value,
+    [int(DataSource::DayOfMonth)] = bits<Trigger::Date>::value,
+    [int(DataSource::WeekNumber)] = bits<Trigger::Date>::value,
+    [int(DataSource::MonthNumber)] = bits<Trigger::Date>::value,
     [int(DataSource::Location)] = bits<Trigger::Weather>::value,
     [int(DataSource::Temperatures)] =
         bits<Trigger::Weather, Trigger::Settings>::value,
