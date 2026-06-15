@@ -74,9 +74,19 @@ class Weather : public AppMessage::ReadySubscriber,
 
  private:
   void NotifySubscribers();
+  static void InitMessageKeys();
+
+  void ResetUpdateState();
+
+  static void TimerCallback(void *);
+  void OnRequestTimer();
+  void OnErrorResponse();
+  void OnSuccessfulUpdate(unsigned long);
+
+  static int32_t RetryBackoffTime(int retry_count);
+  int32_t SecondsUntilNextUpdate() const;
 
  private:
-  static void InitMessageKeys();
   WeatherData &weather_;
   Settings &settings_;
 
@@ -96,14 +106,4 @@ class Weather : public AppMessage::ReadySubscriber,
   uint32_t update_interval_;
   int &retry_count_;
   static const int32_t kRequestTimeout = 30;
-
-  void ResetUpdateState();
-
-  static void TimerCallback(void *);
-  void OnRequestTimer();
-  void OnErrorResponse();
-  void OnSuccessfulUpdate(unsigned long);
-
-  static int32_t RetryBackoffTime(int retry_count);
-  int32_t SecondsUntilNextUpdate() const;
 };
