@@ -1,5 +1,7 @@
 #include "buffered_text_layer.h"
 
+#include "debug.h"
+
 BufferedTextLayer::BufferedTextLayer(size_t bufSize) : buf_size_(bufSize) {
   layer_ = text_layer_create(GRectZero);
   buffer_ = new char[bufSize];
@@ -22,7 +24,15 @@ void BufferedTextLayer::UpdateText(BufferView& buf) {
     changed = strncmp(buffer_, buf.data(), len1);
   }
 
-  if (!changed) return;
+  if (!changed) {
+    DEBUG_LOG(
+        "BufferedTextLayer[0x%08x]: new text is the same as the current one, "
+        "skipping redraw",
+        this);
+    return;
+  }
+  DEBUG_LOG("BufferedTextLayer[0x%08x]: text updated \"%s\" -> \"%s\"", this,
+            buffer_, buf.data());
 
   strncpy(buffer_, buf.data(), buf_size_ - 1);
   buffer_[buf_size_ - 1] = '\0';
