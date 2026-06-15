@@ -6,6 +6,107 @@
 #include "global.h"
 #include "settings.h"
 
+#if DEBUG
+const char* slotName(InfoSlot slot) {
+  switch (slot) {
+    case InfoSlot::TopBranding:
+      return "TopBranding";
+    case InfoSlot::BottomBranding:
+      return "BottomBranding";
+    case InfoSlot::TopLeft:
+      return "TopLeft";
+    case InfoSlot::TopRight:
+      return "TopRight";
+    case InfoSlot::BottomLeft:
+      return "BottomLeft";
+    case InfoSlot::BottomRight:
+      return "BottomRight";
+    case InfoSlot::BottomJoined:
+      return "BottomJoined";
+    case InfoSlot::FourChar:
+      return "FourChar";
+  }
+  static char tmp[8];
+  snprintf(tmp, sizeof(tmp), "%d", int(slot));
+  return tmp;
+}
+
+const char* sourceName(DataSource s) {
+  switch (s) {
+    case DataSource::Disabled:
+      return "Disabled";
+    case DataSource::DayOfWeek:
+      return "DayOfWeek";
+    case DataSource::MonthName:
+      return "MonthName";
+    case DataSource::Date:
+      return "Date";
+    case DataSource::Year:
+      return "Year";
+    case DataSource::BatteryLevel:
+      return "BatteryLevel";
+    case DataSource::BatteryLevelNoPercentSign:
+      return "BatteryLevelNoPercentSign";
+    case DataSource::Steps:
+      return "Steps";
+    case DataSource::Heartrate:
+      return "Heartrate";
+    case DataSource::WeatherCurrentTemperature:
+      return "WeatherCurrentTemperature";
+    case DataSource::SunriseTime:
+      return "SunriseTime";
+    case DataSource::SunsetTime:
+      return "SunsetTime";
+    case DataSource::DayOfMonth:
+      return "DayOfMonth";
+    case DataSource::WeekNumber:
+      return "WeekNumber";
+    case DataSource::MonthNumber:
+      return "MonthNumber";
+
+    case DataSource::Location:
+      return "Location";
+    case DataSource::Temperatures:
+      return "Temperatures";
+    case DataSource::CurrentWeather:
+      return "CurrentWeather";
+    case DataSource::ForecastWeather:
+      return "ForecastWeather";
+    case DataSource::SunriseSunsetTimes:
+      return "SunriseSunsetTimes";
+
+    case DataSource::LocationAndTemps:
+      return "LocationAndTemps";
+    case DataSource::LocationAndCurrentWeather:
+      return "LocationAndCurrentWeather";
+    case DataSource::LocationAndForecastWeather:
+      return "LocationAndForecastWeather";
+    case DataSource::LocationAndSunriseSunsetTimes:
+      return "LocationAndSunriseSunsetTimes";
+
+    case DataSource::TempsAndLocation:
+      return "TempsAndLocation";
+    case DataSource::TempsAndCurrentWeather:
+      return "TempsAndCurrentWeather";
+    case DataSource::TempsAndForecastWeather:
+      return "TempsAndForecastWeather";
+    case DataSource::TempsAndSunriseSunsetTimes:
+      return "TempsAndSunriseSunsetTimes";
+
+    case DataSource::CurrentWeatherAndForecastWeather:
+      return "CurrentWeatherAndForecastWeather";
+    case DataSource::ForecastWeatherAndCurrentWeather:
+      return "ForecastWeatherAndCurrentWeather";
+
+    case DataSource::Blank:
+      return "Blank";
+  }
+  static char tmp[8];
+  snprintf(tmp, sizeof(tmp), "%d", int(s));
+  return tmp;
+}
+#endif
+
 DataSlot::DataSlot(InfoSlot slot, DataProvider& provider, Settings& settings,
                    TapMonitor& tapMonitor)
     : slot_(slot), provider_(provider), settings_(settings), tm_(tapMonitor) {
@@ -31,7 +132,7 @@ void DataSlot::SettingsChanged() {
   config_ = settings_.SlotConfig(slot_);
 
   const bool config_changed = config_ != old_config;
-  DEBUG_LOG("DataSlot[%d]::SettingsChanged: config_changed=%d", int(slot_),
+  DEBUG_LOG("DataSlot[%s]::SettingsChanged: config_changed=%d", slotName(slot_),
             int(config_changed));
   if (config_changed) {
     provider_.Unsubscribe(this);
@@ -69,7 +170,7 @@ void DataSlot::refreshLayer() {
     upcase(buf.data());
   }
 
-  DEBUG_LOG("DataSlot[%d,src=%d]::refreshLayer: text=\"%s\"", slot_, src,
-            buf.data());
+  DEBUG_LOG("DataSlot[%s,src=%s]::refreshLayer: text=\"%s\"", slotName(slot_),
+            sourceName(src), buf.data());
   layer_->UpdateText(buf);
 }
