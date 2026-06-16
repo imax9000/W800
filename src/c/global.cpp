@@ -11,9 +11,6 @@ HealthValue bpmValue = 0;
 HealthValue stepsValue = 0;
 char hrArrow = ' ';
 
-bool bluetoothState = false;
-bool bluetoothStateOld = true;
-
 // Static Buffers (One larger than max size to account for end char)
 char s_bufferHour[6];
 char s_bufferSecond[3];
@@ -29,21 +26,6 @@ char s_bufferWeatherBottom[64];
 // -----------------
 // HANDLER FUNCTIONS
 //------------------
-
-// Keeps track of BT state
-void handle_bluetooth(bool connected) {
-  DEBUG_LOG("handle_bluetooth: %d", connected);
-  bluetoothState = connected;
-  if (!connected && conf.btDCVibe != 0 && bluetoothStateOld == true) {
-    Vibes::GetInstance().Do(Vibes::Pattern(conf.btDCVibe));
-  } else if (connected && conf.btConVibe != 0 && bluetoothStateOld == false) {
-    Vibes::GetInstance().Do(Vibes::Pattern(conf.btConVibe));
-  }
-  if (bluetoothStateOld != bluetoothState) {
-    bluetoothStateOld = bluetoothState;
-    layer_mark_dirty(s_layer_toggle);
-  }
-}
 
 // Handle Health Events
 #if defined(PBL_HEALTH)

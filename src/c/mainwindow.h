@@ -11,7 +11,8 @@
 class Weather;
 
 class MainWindow : public TapMonitor::Subscriber,
-                   public EventMonitor::BatterySubscriber {
+                   public EventMonitor::BatterySubscriber,
+                   public EventMonitor::BTConnSubscriber {
  public:
   MainWindow(Settings &settings, DataProvider &provider, TapMonitor &tm,
              EventMonitor &em);
@@ -24,6 +25,7 @@ class MainWindow : public TapMonitor::Subscriber,
 
   virtual void TapStateChanged(bool);
   virtual void BatteryStateChanged(BatteryState);
+  virtual void BTConnStateChanged(bool);
 
   void update_fourSlot(bool tap);
   static void toggle_update_proc(Layer *layer, GContext *ctx);
@@ -67,6 +69,8 @@ class MainWindow : public TapMonitor::Subscriber,
   Font s_font_infobig;
   Font s_font_infosmall;
   Font s_font_bat;
+
+  bool bt_connected_;
 };
 
 extern MainWindow *globalWindow;

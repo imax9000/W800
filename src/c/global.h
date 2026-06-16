@@ -21,9 +21,6 @@ extern HealthValue bpmValue;
 extern HealthValue stepsValue;
 extern char hrArrow;
 
-extern bool bluetoothState;
-extern bool bluetoothStateOld;
-
 // Static Buffers (One larger than max size to account for end char)
 extern char s_bufferHour[6];
 extern char s_bufferSecond[3];
@@ -36,7 +33,6 @@ extern char s_bufferBottom[17];
 extern char s_bufferWeatherTop[64];
 extern char s_bufferWeatherBottom[64];
 
-void handle_bluetooth(bool connected);
 void handle_health(HealthEventType event, void *context);
 void tick_handler(struct tm *tick_time, TimeUnits units_changed);
 void timeInit();

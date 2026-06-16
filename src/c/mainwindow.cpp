@@ -94,11 +94,15 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
   bottom_right_slot_.SetLayer(&s_layer_bottombar_right);
   bottom_joined_slot_.SetLayer(&s_layer_bottombar);
 
-  em_.Subscribe(this);
+  bt_connected_ = connection_service_peek_pebble_app_connection();
+
+  em_.Subscribe(static_cast<EventMonitor::BatterySubscriber *>(this));
+  em_.Subscribe(static_cast<EventMonitor::BTConnSubscriber *>(this));
 }
 
 MainWindow::~MainWindow() {
-  em_.Unsubscribe(this);
+  em_.Unsubscribe(static_cast<EventMonitor::BatterySubscriber *>(this));
+  em_.Unsubscribe(static_cast<EventMonitor::BTConnSubscriber *>(this));
   if (window_ != NULL) {
     window_destroy(window_);
   }
@@ -371,12 +375,6 @@ void MainWindow::OnLoad() {
 
   DEBUG_LOG("Handlers - heap used %d", (int)heap_bytes_used());
 
-  // Bluetooth
-  ConnectionHandlers handlers = {};
-  handlers.pebble_app_connection_handler = handle_bluetooth;
-  connection_service_subscribe(handlers);
-  handle_bluetooth(bluetooth_connection_service_peek());
-
 #if defined(PBL_HEALTH)
   // Attempt to subscribe
   if (conf.enHealth) {
@@ -410,10 +408,22 @@ void MainWindow::BatteryStateChanged(BatteryState) {
   layer_mark_dirty(s_layer_toggle);
 }
 
+void MainWindow::BTConnStateChanged(bool connected) {
+  if (connected == bt_connected_) {
+    return;
+  }
+  if (!connected && settings_.data().btDCVibe != 0) {
+    Vibes::GetInstance().Do(Vibes::Pattern(settings_.data().btDCVibe));
+  } else if (connected && settings_.data().btConVibe != 0) {
+    Vibes::GetInstance().Do(Vibes::Pattern(settings_.data().btConVibe));
+  }
+  bt_connected_ = connected;
+  layer_mark_dirty(s_layer_toggle);
+}
+
 void MainWindow::OnUnload() {
   // Service unload
   tick_timer_service_unsubscribe();
-  connection_service_unsubscribe();
   health_service_events_unsubscribe();
   tm_.Unsubscribe(this);
 
@@ -717,7 +727,7 @@ void MainWindow::toggle_update_proc(Layer *layer, GContext *ctx) {
   }
 
   // BT
-  if (bluetoothState)
+  if (globalWindow->bt_connected_)
     graphics_draw_bitmap_in_rect(
         ctx, s_bitmap_toggle_enabled,
         GRect(28, 7, gbitmap_get_bounds(s_bitmap_toggle_enabled).size.w,

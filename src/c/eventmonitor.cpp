@@ -18,6 +18,9 @@ EventMonitor::~EventMonitor() {
   if (battery_subscribers_.size() > 0) {
     battery_state_service_unsubscribe();
   }
+  if (bt_subscribers_.size() > 0) {
+    connection_service_unsubscribe();
+  }
 }
 
 void EventMonitor::Subscribe(BatterySubscriber* sub) {
@@ -56,5 +59,34 @@ void EventMonitor::NotifyBattery(BatteryChargeState new_state) {
 void EventMonitor::BatteryCallback(BatteryChargeState s) {
   if (active_instance != NULL) {
     active_instance->NotifyBattery(s);
+  }
+}
+
+void EventMonitor::Subscribe(BTConnSubscriber* sub) {
+  if (bt_subscribers_.size() == 0) {
+    ConnectionHandlers handlers = {};
+    handlers.pebble_app_connection_handler = EventMonitor::BTCallback;
+    connection_service_subscribe(handlers);
+  }
+  bt_subscribers_.push_back(sub);
+}
+
+void EventMonitor::Unsubscribe(BTConnSubscriber* sub) {
+  bt_subscribers_.del(sub);
+  if (bt_subscribers_.size() == 0) {
+    connection_service_unsubscribe();
+  }
+}
+
+void EventMonitor::NotifyBT(bool connected) {
+  DEBUG_LOG("bluetooth: connected=%d", connected);
+  for (auto sub : bt_subscribers_) {
+    sub->BTConnStateChanged(connected);
+  }
+}
+
+void EventMonitor::BTCallback(bool v) {
+  if (active_instance != NULL) {
+    active_instance->NotifyBT(v);
   }
 }

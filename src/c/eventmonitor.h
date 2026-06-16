@@ -37,18 +37,27 @@ class EventMonitor {
    public:
     virtual void BatteryStateChanged(BatteryState) = 0;
   };
+  class BTConnSubscriber {
+   public:
+    virtual void BTConnStateChanged(bool) = 0;
+  };
 
   void Subscribe(BatterySubscriber *);
   void Unsubscribe(BatterySubscriber *);
+  void Subscribe(BTConnSubscriber *);
+  void Unsubscribe(BTConnSubscriber *);
 
   BatteryState GetBatteryState() const { return battery_state_; }
 
  private:
   static void BatteryCallback(BatteryChargeState);
+  static void BTCallback(bool);
 
   void NotifyBattery(BatteryChargeState);
+  void NotifyBT(bool);
 
  private:
   BatteryState battery_state_;
   Vector<BatterySubscriber *> battery_subscribers_;
+  Vector<BTConnSubscriber *> bt_subscribers_;
 };
