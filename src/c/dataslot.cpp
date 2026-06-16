@@ -113,6 +113,12 @@ DataSlot::DataSlot(InfoSlot slot, DataProvider& provider, Settings& settings,
   settings_.Subscribe(this);
   config_ = settings_.SlotConfig(slot_);
   tm_.Subscribe(this);
+  if (config_.Normal != DataSource::Disabled) {
+    provider_.Subscribe(this, config_.Normal);
+  }
+  if (config_.Tap != config_.Normal && config_.Tap != DataSource::Disabled) {
+    provider_.Subscribe(this, config_.Tap);
+  }
 }
 
 DataSlot::~DataSlot() { provider_.Unsubscribe(this); }
@@ -136,8 +142,10 @@ void DataSlot::SettingsChanged() {
             int(config_changed));
   if (config_changed) {
     provider_.Unsubscribe(this);
-    provider_.Subscribe(this, config_.Normal);
-    if (config_.Tap != config_.Normal) {
+    if (config_.Normal != DataSource::Disabled) {
+      provider_.Subscribe(this, config_.Normal);
+    }
+    if (config_.Tap != config_.Normal && config_.Tap != DataSource::Disabled) {
       provider_.Subscribe(this, config_.Tap);
     }
   }
