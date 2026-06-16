@@ -30,12 +30,15 @@ int main(void) {
   auto conf = make_unique<Settings>();
   conf->load();
 
+  auto tm = make_unique<TapMonitor>();
+
   auto weather = make_unique<Weather>(*conf.get());
 
   auto provider = make_unique<DataProvider>(*conf.get(), *weather.get());
   DEBUG_LOG("Main Window Creation - heap used %d, heap free %d",
             (int)heap_bytes_used(), (int)heap_bytes_free());
-  auto window = make_unique<MainWindow>(*conf.get(), *provider.get());
+  auto window =
+      make_unique<MainWindow>(*conf.get(), *provider.get(), *tm.get());
   globalWindow = window.get();
 
   DEBUG_LOG("Opening App Message - heap used %d, heap free %d",

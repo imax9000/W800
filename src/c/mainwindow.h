@@ -11,7 +11,7 @@ class Weather;
 
 class MainWindow : public TapMonitor::Subscriber {
  public:
-  MainWindow(Settings &settings, DataProvider &provider);
+  MainWindow(Settings &settings, DataProvider &provider, TapMonitor &tm);
   virtual ~MainWindow();
   MainWindow(MainWindow const &) = delete;
   void operator=(MainWindow const &) = delete;
@@ -36,6 +36,7 @@ class MainWindow : public TapMonitor::Subscriber {
  private:
   Window *window_;
   Settings &settings_;
+  TapMonitor &tm_;
   DataSlot top_branding_;
   DataSlot bottom_branding_;
   DataSlot four_char_slot_;

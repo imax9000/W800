@@ -49,24 +49,18 @@ GBitmap *s_bitmap_toggle_pm;
 
 bool tapTrigger = false;
 
-MainWindow::MainWindow(Settings &settings, DataProvider &provider)
+MainWindow::MainWindow(Settings &settings, DataProvider &provider,
+                       TapMonitor &tm)
     : settings_(settings),
-      top_branding_(InfoSlot::TopBranding, provider, settings,
-                    TapMonitor::GetInstance()),
-      bottom_branding_(InfoSlot::BottomBranding, provider, settings,
-                       TapMonitor::GetInstance()),
-      four_char_slot_(InfoSlot::FourChar, provider, settings,
-                      TapMonitor::GetInstance()),
-      top_left_slot_(InfoSlot::TopLeft, provider, settings,
-                     TapMonitor::GetInstance()),
-      top_right_slot_(InfoSlot::TopRight, provider, settings,
-                      TapMonitor::GetInstance()),
-      bottom_left_slot_(InfoSlot::BottomLeft, provider, settings,
-                        TapMonitor::GetInstance()),
-      bottom_right_slot_(InfoSlot::BottomRight, provider, settings,
-                         TapMonitor::GetInstance()),
-      bottom_joined_slot_(InfoSlot::BottomJoined, provider, settings,
-                          TapMonitor::GetInstance()),
+      tm_(tm),
+      top_branding_(InfoSlot::TopBranding, provider, settings, tm),
+      bottom_branding_(InfoSlot::BottomBranding, provider, settings, tm),
+      four_char_slot_(InfoSlot::FourChar, provider, settings, tm),
+      top_left_slot_(InfoSlot::TopLeft, provider, settings, tm),
+      top_right_slot_(InfoSlot::TopRight, provider, settings, tm),
+      bottom_left_slot_(InfoSlot::BottomLeft, provider, settings, tm),
+      bottom_right_slot_(InfoSlot::BottomRight, provider, settings, tm),
+      bottom_joined_slot_(InfoSlot::BottomJoined, provider, settings, tm),
       s_layer_4char(5),
       s_layer_infobar_right(9),
       s_layer_infobar_left(9),
@@ -393,7 +387,7 @@ void MainWindow::OnLoad() {
 #endif
 
   // TAp handler
-  TapMonitor::GetInstance().Subscribe(this);
+  tm_.Subscribe(this);
 
   DEBUG_LOG("Main Window Loaded - heap used %d", (int)heap_bytes_used());
   timeInit();
@@ -417,7 +411,7 @@ void MainWindow::OnUnload() {
   battery_state_service_unsubscribe();
   connection_service_unsubscribe();
   health_service_events_unsubscribe();
-  accel_tap_service_unsubscribe();
+  tm_.Unsubscribe(this);
 
   // Destroy TextLayer
   text_layer_destroy(s_layer_hour);

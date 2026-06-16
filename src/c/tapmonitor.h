@@ -5,7 +5,12 @@
 
 class TapMonitor {
  public:
-  typedef int SubscriberID;
+  TapMonitor();
+  ~TapMonitor();
+
+  TapMonitor(TapMonitor const&) = delete;
+  void operator=(TapMonitor const&) = delete;
+
   class Subscriber {
    public:
     virtual void TapStateChanged(bool) = 0;
@@ -15,7 +20,8 @@ class TapMonitor {
   void Unsubscribe(Subscriber*);
 
  private:
-  static void HandleTap(AccelAxisType axis, int32_t direction);
+  static void TapCallback(AccelAxisType axis, int32_t direction);
+  void HandleTap(AccelAxisType axis, int32_t direction);
   static void HandleTimeout(void*);
 
   void NotifySubscribers(bool state);
@@ -24,14 +30,4 @@ class TapMonitor {
   AppTimer* timer_ = NULL;
 
   Vector<Subscriber*> subscribers_;
-
-  static TapMonitor instance_;
-
- public:
-  static TapMonitor& GetInstance();
-  TapMonitor(TapMonitor const&) = delete;
-  void operator=(TapMonitor const&) = delete;
-
- private:
-  TapMonitor();
 };

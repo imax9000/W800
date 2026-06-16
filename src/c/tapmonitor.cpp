@@ -3,15 +3,33 @@
 #include "settings.h"
 #include "vibes.h"
 
-TapMonitor TapMonitor::instance_;
+static bool already_constructed_ = false;
+static TapMonitor* active_instance = NULL;
 
-TapMonitor& TapMonitor::GetInstance() { return instance_; }
+TapMonitor::TapMonitor() {
+  if (already_constructed_) {
+    APP_LOG(APP_LOG_LEVEL_ERROR,
+            "One instance of TapMonitor was already created before");
+  }
+  accel_tap_service_subscribe(TapMonitor::TapCallback);
+  already_constructed_ = true;
+  active_instance = this;
+}
 
-TapMonitor::TapMonitor() { accel_tap_service_subscribe(TapMonitor::HandleTap); }
+TapMonitor::~TapMonitor() {
+  active_instance = NULL;
+  accel_tap_service_unsubscribe();
+}
 
 void TapMonitor::Subscribe(Subscriber* sub) { subscribers_.push_back(sub); }
 
 void TapMonitor::Unsubscribe(Subscriber* sub) { subscribers_.del(sub); }
+
+void TapMonitor::TapCallback(AccelAxisType axis, int32_t direction) {
+  if (active_instance != NULL) {
+    active_instance->HandleTap(axis, direction);
+  }
+}
 
 void TapMonitor::HandleTap(AccelAxisType axis, int32_t direction) {
   if (conf.tapDuration <= 0) {
@@ -21,20 +39,21 @@ void TapMonitor::HandleTap(AccelAxisType axis, int32_t direction) {
     return;
   }
 
-  auto& tm = GetInstance();
-  if (tm.timer_ != NULL) {
+  if (timer_ != NULL) {
     // There was a tap recently, so ignore this one.
     return;
   }
-  tm.NotifySubscribers(true);
-  tm.timer_ = app_timer_register(conf.tapDuration * 1000,
-                                 TapMonitor::HandleTimeout, NULL);
+  NotifySubscribers(true);
+  timer_ = app_timer_register(conf.tapDuration * 1000,
+                              TapMonitor::HandleTimeout, this);
 }
 
-void TapMonitor::HandleTimeout(void*) {
-  auto& tm = GetInstance();
-  tm.timer_ = NULL;
-  tm.NotifySubscribers(false);
+void TapMonitor::HandleTimeout(void* p) {
+  if (p != NULL) {
+    auto tm = reinterpret_cast<TapMonitor*>(p);
+    tm->timer_ = NULL;
+    tm->NotifySubscribers(false);
+  }
 }
 
 void TapMonitor::NotifySubscribers(bool state) {
