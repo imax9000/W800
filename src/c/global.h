@@ -19,12 +19,6 @@
 // Static Buffers (One larger than max size to account for end char)
 extern char s_bufferHour[6];
 extern char s_bufferSecond[3];
-extern char s_bufferFourData[5];
-extern char s_bufferInfoLeft[9];
-extern char s_bufferInfoRight[9];
-extern char s_bufferBottomLeft[9];
-extern char s_bufferBottomRight[9];
-extern char s_bufferBottom[17];
 extern char s_bufferWeatherTop[64];
 extern char s_bufferWeatherBottom[64];
 
