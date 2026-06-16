@@ -6,11 +6,6 @@
 #include "vibes.h"
 #include "weather.h"
 
-HealthValue bpmOld = 0;
-HealthValue bpmValue = 0;
-HealthValue stepsValue = 0;
-char hrArrow = ' ';
-
 // Static Buffers (One larger than max size to account for end char)
 char s_bufferHour[6];
 char s_bufferSecond[3];
@@ -22,36 +17,6 @@ char s_bufferBottomRight[9];
 char s_bufferBottom[17];
 char s_bufferWeatherTop[64];
 char s_bufferWeatherBottom[64];
-
-// -----------------
-// HANDLER FUNCTIONS
-//------------------
-
-// Handle Health Events
-#if defined(PBL_HEALTH)
-void handle_health(HealthEventType event, void *context) {
-  DEBUG_LOG("update_health : %d", event);
-
-  if (event == HealthEventSignificantUpdate ||
-      event == HealthEventHeartRateUpdate) {
-    bpmValue = health_service_peek_current_value(HealthMetricHeartRateBPM);
-    hrArrow = bpmValue > bpmOld ? ')' : (bpmValue < bpmOld ? '(' : ' ');
-    if (bpmOld != bpmValue) {
-      bpmOld = bpmValue;
-      if (globalWindow != NULL) {
-        globalWindow->update_fourSlot(false);
-      }
-    }
-  }
-  if (event == HealthEventSignificantUpdate ||
-      event == HealthEventMovementUpdate) {
-    stepsValue = health_service_sum_today(HealthMetricStepCount);
-    if (globalWindow != NULL) {
-      globalWindow->update_fourSlot(false);
-    }
-  }
-}
-#endif
 
 // Gets the correct buffer data for the info slots
 char *getSlotData(char *inBuf, bool tap) {
@@ -148,27 +113,9 @@ char *getSlotData(char *inBuf, bool tap) {
         break;
       // Steps
       case RegularDataSource::Steps:
-        if (inBuf == s_bufferFourData) {
-          if (stepsValue < 10000) {
-            snprintf(buf, sizeof(buf), "%4d", (int)stepsValue);
-          } else {
-            snprintf(buf, sizeof(buf), "%2d.%d", (int)(stepsValue / 1000),
-                     (int)stepsValue / 100 % 10);
-          }
-        } else {
-          snprintf(buf, sizeof(buf), left ? "%5d " : " %5d", (int)stepsValue);
-        }
         break;
       // HeartRate
       case RegularDataSource::Heartrate:
-        if (inBuf == s_bufferFourData)
-          snprintf(buf, sizeof(buf), "%3d", (int)bpmValue);
-        else {
-          if (left)
-            snprintf(buf, sizeof(buf), "%c$%3d ", hrArrow, (int)bpmValue);
-          else
-            snprintf(buf, sizeof(buf), " $%3d%c", (int)bpmValue, hrArrow);
-        }
         break;
       // Temperature current
       case RegularDataSource::WeatherCurrentTemperature:

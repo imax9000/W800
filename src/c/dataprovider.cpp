@@ -64,11 +64,13 @@ static const int kNumTriggerConfigs =
 DataProvider::DataProvider(Settings& conf, Weather& weather, EventMonitor& em)
     : settings_(conf), weather_(weather), em_(em) {
   weather_.Subscribe(this);
-  em_.Subscribe(this);
+  em_.Subscribe(static_cast<EventMonitor::BatterySubscriber*>(this));
+  em_.Subscribe(static_cast<EventMonitor::HealthSubscriber*>(this));
 }
 
 DataProvider::~DataProvider() {
-  em_.Unsubscribe(this);
+  em_.Unsubscribe(static_cast<EventMonitor::BatterySubscriber*>(this));
+  em_.Unsubscribe(static_cast<EventMonitor::HealthSubscriber*>(this));
   weather_.Unsubscribe(this);
 }
 
@@ -100,6 +102,10 @@ void DataProvider::WeatherUpdated() { NotifySubscribers(Trigger::Weather); }
 
 void DataProvider::BatteryStateChanged(BatteryState) {
   NotifySubscribers(Trigger::Battery);
+}
+
+void DataProvider::HealthMetricsChanged(const HealthMetrics&) {
+  NotifySubscribers(Trigger::Health);
 }
 
 void DataProvider::GetData(DataSource source, BufferView& buf, InfoSlot slot) {
@@ -155,30 +161,50 @@ void DataProvider::GetData(DataSource source, BufferView& buf, InfoSlot slot) {
       return;
     }
 
-    case DataSource::Steps:
+    case DataSource::Steps: {
+#if defined(PBL_HEALTH)
+      auto m = em_.GetHealthMetrics();
       if (slot == InfoSlot::FourChar) {
-        if (stepsValue < 10000) {
-          snprintf(buf.data(), buf.capacity(), "%4d", (int)stepsValue);
+        if (m.steps_today < 10000) {
+          snprintf(buf.data(), buf.capacity(), "%4d", (int)m.steps_today);
         } else {
           snprintf(buf.data(), buf.capacity(), "%2d.%d",
-                   (int)(stepsValue / 1000), (int)stepsValue / 100 % 10);
+                   (int)(m.steps_today / 1000), (int)m.steps_today / 100 % 10);
         }
         return;
       }
-      snprintf(buf.data(), buf.capacity(), "%5d", (int)stepsValue);
+      snprintf(buf.data(), buf.capacity(), "%5d", (int)m.steps_today);
+#endif
       return;
-
-    case DataSource::Heartrate:
+    }
+    case DataSource::Heartrate: {
+#if defined(PBL_HEALTH)
+      auto m = em_.GetHealthMetrics();
       if (slot == InfoSlot::FourChar) {
-        snprintf(buf.data(), buf.capacity(), "%3d", (int)bpmValue);
+        snprintf(buf.data(), buf.capacity(), "%3d", (int)m.heart_rate);
         return;
       }
-      if (slot == InfoSlot::BottomLeft || slot == InfoSlot::TopLeft) {
-        snprintf(buf.data(), buf.capacity(), "%c$%3d ", hrArrow, (int)bpmValue);
-      } else {
-        snprintf(buf.data(), buf.capacity(), " $%3d%c", (int)bpmValue, hrArrow);
+      char hrArrow = ' ';
+      switch (m.heart_rate_change_direction) {
+        case HealthMetrics::Increasing:
+          hrArrow = ')';
+          break;
+        case HealthMetrics::Decreasing:
+          hrArrow = '(';
+          break;
+        default:
+          break;
       }
+      if (slot == InfoSlot::BottomLeft || slot == InfoSlot::TopLeft) {
+        snprintf(buf.data(), buf.capacity(), "%c$%3d ", hrArrow,
+                 (int)m.heart_rate);
+      } else {
+        snprintf(buf.data(), buf.capacity(), " $%3d%c", (int)m.heart_rate,
+                 hrArrow);
+      }
+#endif
       return;
+    }
 
     case DataSource::WeatherCurrentTemperature: {
       char unit = settings_.TemperatureUnit();

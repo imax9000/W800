@@ -1,8 +1,8 @@
 #include "mainwindow.h"
 
-#include "c/eventmonitor.h"
 #include "dataprovider.h"
 #include "debug.h"
+#include "eventmonitor.h"
 #include "global.h"
 #include "rect.h"
 #include "settings.h"
@@ -375,16 +375,6 @@ void MainWindow::OnLoad() {
 
   DEBUG_LOG("Handlers - heap used %d", (int)heap_bytes_used());
 
-#if defined(PBL_HEALTH)
-  // Attempt to subscribe
-  if (conf.enHealth) {
-    if (!health_service_events_subscribe(handle_health, NULL))
-      APP_LOG(APP_LOG_LEVEL_ERROR, "Health not available!");
-    else
-      health_service_set_heart_rate_sample_period(0);
-  }
-#endif
-
   // TAp handler
   tm_.Subscribe(this);
 
@@ -424,7 +414,6 @@ void MainWindow::BTConnStateChanged(bool connected) {
 void MainWindow::OnUnload() {
   // Service unload
   tick_timer_service_unsubscribe();
-  health_service_events_unsubscribe();
   tm_.Unsubscribe(this);
 
   // Destroy TextLayer

@@ -16,11 +16,6 @@
 #define SCREENLEFT 22
 #endif
 
-extern HealthValue bpmOld;
-extern HealthValue bpmValue;
-extern HealthValue stepsValue;
-extern char hrArrow;
-
 // Static Buffers (One larger than max size to account for end char)
 extern char s_bufferHour[6];
 extern char s_bufferSecond[3];

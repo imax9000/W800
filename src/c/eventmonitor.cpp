@@ -21,6 +21,11 @@ EventMonitor::~EventMonitor() {
   if (bt_subscribers_.size() > 0) {
     connection_service_unsubscribe();
   }
+#if defined(PBL_HEALTH)
+  if (health_subscribers_.size() > 0) {
+    health_service_events_unsubscribe();
+  }
+#endif
 }
 
 void EventMonitor::Subscribe(BatterySubscriber* sub) {
@@ -89,4 +94,79 @@ void EventMonitor::BTCallback(bool v) {
   if (active_instance != NULL) {
     active_instance->NotifyBT(v);
   }
+}
+
+void EventMonitor::Subscribe(HealthSubscriber* sub) {
+#if defined(PBL_HEALTH)
+  if (health_subscribers_.size() == 0) {
+    if (!health_service_events_subscribe(EventMonitor::HealthCallback, this)) {
+      APP_LOG(APP_LOG_LEVEL_ERROR, "Health not available!");
+      // TODO: retries?
+    } else {
+      // Not sure why this was added.
+      health_service_set_heart_rate_sample_period(0);
+
+      health_metrics_.heart_rate =
+          health_service_peek_current_value(HealthMetricHeartRateBPM);
+      health_metrics_.heart_rate_change_direction = HealthMetrics::NoChange;
+      health_metrics_.steps_today =
+          health_service_sum_today(HealthMetricStepCount);
+    }
+  }
+  health_subscribers_.push_back(sub);
+#endif
+}
+
+void EventMonitor::Unsubscribe(HealthSubscriber* sub) {
+#if defined(PBL_HEALTH)
+  health_subscribers_.del(sub);
+  if (health_subscribers_.size() == 0) {
+    if (!health_service_events_unsubscribe()) {
+      APP_LOG(APP_LOG_LEVEL_ERROR, "health_service_events_unsubscribe failed");
+    }
+  }
+#endif
+}
+
+void EventMonitor::NotifyHealth(HealthEventType event) {
+#if defined(PBL_HEALTH)
+  DEBUG_LOG("update_health : %d", event);
+
+  auto old = health_metrics_;
+
+  if (event == HealthEventSignificantUpdate ||
+      event == HealthEventHeartRateUpdate) {
+    health_metrics_.heart_rate =
+        health_service_peek_current_value(HealthMetricHeartRateBPM);
+    health_metrics_.heart_rate_change_direction = HealthMetrics::NoChange;
+    if (old.heart_rate < health_metrics_.heart_rate) {
+      health_metrics_.heart_rate_change_direction = HealthMetrics::Increasing;
+    } else if (old.heart_rate > health_metrics_.heart_rate) {
+      health_metrics_.heart_rate_change_direction = HealthMetrics::Decreasing;
+    }
+  }
+
+  if (event == HealthEventSignificantUpdate ||
+      event == HealthEventMovementUpdate) {
+    health_metrics_.steps_today =
+        health_service_sum_today(HealthMetricStepCount);
+  }
+
+  if (health_metrics_ == old) {
+    return;
+  }
+
+  for (auto sub : health_subscribers_) {
+    sub->HealthMetricsChanged(health_metrics_);
+  }
+#endif
+}
+
+void EventMonitor::HealthCallback(HealthEventType event, void* p) {
+#if defined(PBL_HEALTH)
+  if (p != NULL) {
+    auto em = reinterpret_cast<EventMonitor*>(p);
+    em->NotifyHealth(event);
+  }
+#endif
 }
