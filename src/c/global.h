@@ -29,8 +29,6 @@ extern char s_bufferWeatherTop[64];
 extern char s_bufferWeatherBottom[64];
 
 void handle_health(HealthEventType event, void *context);
-void tick_handler(struct tm *tick_time, TimeUnits units_changed);
-void timeInit();
 
 char *getSlotData(char *inBuf, bool tap);
 

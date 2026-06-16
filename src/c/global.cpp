@@ -16,30 +16,6 @@ char s_bufferBottom[17];
 char s_bufferWeatherTop[64];
 char s_bufferWeatherBottom[64];
 
-// Tick handles, just calls update_time.
-void tick_handler(struct tm *tick_time, TimeUnits units_changed) {
-  if (globalWindow != NULL) {
-    globalWindow->update_time(tick_time, units_changed, false);
-  }
-}
-
-// Mostly so we can call this after receiving configs
-void timeInit() {
-  DEBUG_LOG("timeInit");
-
-  // Register with TickTimerService
-  if (conf.mainTimeStyle == 3)
-    tick_timer_service_subscribe(SECOND_UNIT, tick_handler);
-  else
-    tick_timer_service_subscribe(MINUTE_UNIT, tick_handler);
-
-  time_t temp = time(NULL);
-  struct tm *tick_time = localtime(&temp);
-  if (globalWindow != NULL) {
-    globalWindow->update_time(tick_time, SECOND_UNIT, true);
-  }
-}
-
 // Helper that makes a string ALL CAPS
 char *upcase(char *str) {
   for (int i = 0; str[i] != 0; i++) {

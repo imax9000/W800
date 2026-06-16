@@ -31,6 +31,7 @@ class MainWindow : public TapMonitor::Subscriber,
   static void background_update_proc(Layer *layer, GContext *ctx);
   void update_time(struct tm *tick_time, TimeUnits units_changed,
                    bool firstRun);
+  static void TickHandler(struct tm *, TimeUnits);
 
  private:
   void OnLoad();

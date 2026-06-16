@@ -379,7 +379,15 @@ void MainWindow::OnLoad() {
   tm_.Subscribe(this);
 
   DEBUG_LOG("Main Window Loaded - heap used %d", (int)heap_bytes_used());
-  timeInit();
+
+  if (conf.mainTimeStyle == 3)
+    tick_timer_service_subscribe(SECOND_UNIT, MainWindow::TickHandler);
+  else
+    tick_timer_service_subscribe(MINUTE_UNIT, MainWindow::TickHandler);
+
+  time_t temp = time(NULL);
+  struct tm *tick_time = localtime(&temp);
+  update_time(tick_time, SECOND_UNIT, true);
 }
 
 void MainWindow::TapStateChanged(bool state) {
@@ -408,6 +416,10 @@ void MainWindow::BTConnStateChanged(bool connected) {
   }
   bt_connected_ = connected;
   layer_mark_dirty(s_layer_toggle);
+}
+
+void MainWindow::TickHandler(struct tm *tick_time, TimeUnits units_changed) {
+  globalWindow->update_time(tick_time, units_changed, false);
 }
 
 void MainWindow::OnUnload() {
