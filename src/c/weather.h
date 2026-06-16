@@ -6,9 +6,6 @@
 #include "settings.h"
 #include "vector.h"
 
-void setWeatherData(TextLayer *layer, char *inBuf, unsigned char bufSize,
-                    bool tap);
-
 // Define our Weather data struct
 struct WeatherData {
   unsigned char provider;

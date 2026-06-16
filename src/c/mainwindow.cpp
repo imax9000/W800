@@ -384,7 +384,6 @@ void MainWindow::OnLoad() {
 
 void MainWindow::TapStateChanged(bool state) {
   tapTrigger = state;
-  update_fourSlot(state);
   auto cfg = settings_.SlotConfig(InfoSlot::BottomJoined);
   bool showJoined = false;
   if (state && cfg.Tap != DataSource::Disabled) showJoined = true;
@@ -444,48 +443,6 @@ void MainWindow::OnUnload() {
 
   // Destroy BitmapLayer
   bitmap_layer_destroy(s_layer_pm);
-}
-
-// Keeps track of the FourCharSlot data and tap updates.
-void MainWindow::update_fourSlot(bool tap) {
-  DEBUG_LOG("update_fourSlot");
-
-  // We allow regular updates only when tap is not activated.
-  if ((tap && tapTrigger) || (!tap && !tapTrigger)) {
-    // 4char
-    snprintf(s_bufferFourData, sizeof(s_bufferFourData), "%4s",
-             conf.fourCaps ? upcase(getSlotData(s_bufferFourData, tap))
-                           : getSlotData(s_bufferFourData, tap));
-    // text_layer_set_text(s_layer_4char, s_bufferFourData);
-
-    // Info Bar
-    snprintf(s_bufferInfoLeft, sizeof(s_bufferInfoLeft),
-             conf.infoLeftStyle == 1 ? "%8s" : "%6s",
-             upcase(getSlotData(s_bufferInfoLeft, tap)));
-    // text_layer_set_text(s_layer_infobar_left, s_bufferInfoLeft);
-
-    snprintf(s_bufferInfoRight, sizeof(s_bufferInfoRight),
-             conf.infoRightStyle == 1 ? "%-8s" : "%-6s",
-             upcase(getSlotData(s_bufferInfoRight, tap)));
-    // text_layer_set_text(s_layer_infobar_right, s_bufferInfoRight);
-
-    // Bottom bar
-    snprintf(s_bufferBottomLeft, sizeof(s_bufferBottomLeft), "%s",
-             getSlotData(s_bufferBottomLeft, tap));
-    snprintf(s_bufferBottomRight, sizeof(s_bufferBottomRight), "%s",
-             getSlotData(s_bufferBottomRight, tap));
-    snprintf(s_bufferBottom, sizeof(s_bufferBottom),
-             conf.bottomStyle == 1 ? "%8s%-8s" : "%6s%-6s",
-             upcase(s_bufferBottomLeft), upcase(s_bufferBottomRight));
-    // text_layer_set_text(s_layer_bottombar, s_bufferBottom);
-    // text_layer_set_text(s_layer_bottombar_left, s_bufferBottomLeft);
-    // text_layer_set_text(s_layer_bottombar_right, s_bufferBottomRight);
-
-    // setWeatherData(s_layer_weatherTop, s_bufferWeatherTop,
-    //                sizeof(s_bufferWeatherTop), tap);
-    // setWeatherData(s_layer_weatherBottom, s_bufferWeatherBottom,
-    //                sizeof(s_bufferWeatherBottom), tap);
-  }
 }
 
 // Builds the background layer
@@ -758,8 +715,5 @@ void MainWindow::update_time(struct tm *tick_time, TimeUnits units_changed,
         (clock_is_24h_style() ? true
                               : (tick_time->tm_hour >= 12 ? false : true)));
     text_layer_set_text(s_layer_hour, s_bufferHour);
-    if (globalWindow != NULL) {
-      globalWindow->update_fourSlot(false);
-    }
   }
 }

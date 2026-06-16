@@ -77,92 +77,6 @@ void setWeatherData(TextLayer *layer, char *inBuf, unsigned char bufSize,
       confValue = tap ? conf.weatherBoxBottomTap : conf.weatherBoxBottom;
     }
 
-    /*
-    if (inBuf == s_bufferWeatherTop)  { bufSize = sizeof(s_bufferWeatherTop);
-    confValue = tap ? (conf.infoLeftDataTap > 0 ? conf.infoLeftDataTap :
-    conf.infoLeftData) : conf.infoLeftData;} else if (inBuf ==
-    s_bufferWeatherBottom) { bufSize = sizeof(s_bufferWeatherBottom); confValue
-    = tap ? (conf.infoRightDataTap > 0 ?  conf.infoRightDataTap :
-    conf.infoRightData) : conf.infoRightData;}
-    */
-
-    switch (confValue) {
-      case WeatherDataSource::Disabled:
-        strcpy(inBuf, " ");
-        break;
-      case WeatherDataSource::Location:
-        snprintf(inBuf, bufSize, "%s", weather.location);
-        break;
-      case WeatherDataSource::Temperatures:
-        snprintf(inBuf, bufSize, "Lo %s%s   [ %s%s ]    Hi %s%s",
-                 weather.tempMin, unit, weather.tempCur, unit, weather.tempMax,
-                 unit);
-        break;
-      case WeatherDataSource::CurrentWeather:
-      case WeatherDataSource::ForecastWeather:
-        snprintf(inBuf, bufSize, "%s",
-                 confValue == WeatherDataSource::CurrentWeather
-                     ? weather.condDesc
-                     : weather.condForecast);
-        break;
-      case WeatherDataSource::SunriseSunsetTimes:
-        snprintf(inBuf, bufSize, "%s                   %s", weather.sunrise,
-                 weather.sunset);
-        break;
-      case WeatherDataSource::TempsAndLocation:
-        snprintf(inBuf, bufSize, "Lo %s%s   [ %s%s ]    Hi %s%s\n%s",
-                 weather.tempMin, unit, weather.tempCur, unit, weather.tempMax,
-                 unit, weather.location);
-        break;
-      case WeatherDataSource::TempsAndCurrentWeather:
-      case WeatherDataSource::TempsAndForecastWeather:
-        snprintf(inBuf, bufSize, "Lo %s%s   [ %s%s ]    Hi %s%s\n%s",
-                 weather.tempMin, unit, weather.tempCur, unit, weather.tempMax,
-                 unit,
-                 confValue == WeatherDataSource::TempsAndCurrentWeather
-                     ? weather.condDesc
-                     : weather.condForecast);
-        break;
-      case WeatherDataSource::TempsAndSunriseSunsetTimes:
-        snprintf(inBuf, bufSize,
-                 "Lo %s%s   [ %s%s ]    Hi %s%s\n%s                  %s",
-                 weather.tempMin, unit, weather.tempCur, unit, weather.tempMax,
-                 unit, weather.sunrise, weather.sunset);
-        break;
-      case WeatherDataSource::LocationAndTemps:
-        snprintf(inBuf, bufSize, "%s\nLo %s%s   [ %s%s ]    Hi %s%s",
-                 weather.location, weather.tempMin, unit, weather.tempCur, unit,
-                 weather.tempMax, unit);
-        break;
-      case WeatherDataSource::LocationAndCurrentWeather:
-      case WeatherDataSource::LocationAndForecastWeather:
-        snprintf(inBuf, bufSize, "%s\n%s", weather.location,
-                 confValue == WeatherDataSource::LocationAndCurrentWeather
-                     ? weather.condDesc
-                     : weather.condForecast);
-        break;
-      case WeatherDataSource::LocationAndSunriseSunsetTimes:
-        snprintf(inBuf, bufSize, "%s\n%s                   %s",
-                 weather.location, weather.sunrise, weather.sunset);
-        break;
-      case WeatherDataSource::CurrentWeatherAndForecastWeather:
-      case WeatherDataSource::ForecastWeatherAndCurrentWeather:
-        // if (strcmp(weather.condDesc, weather.condForecast) == 0)
-        // snprintf(inBuf, bufSize, "%s", weather.condDesc);
-        snprintf(
-            inBuf, bufSize, "%s\n%s",
-            confValue == WeatherDataSource::CurrentWeatherAndForecastWeather
-                ? weather.condDesc
-                : weather.condForecast,
-            confValue == WeatherDataSource::CurrentWeatherAndForecastWeather
-                ? weather.condForecast
-                : weather.condDesc);
-        break;
-      default:
-        strcpy(inBuf, " ");
-        break;
-    }
-
     text_layer_set_text(layer, inBuf);
 
     GRect frame = layer_get_frame(text_layer_get_layer(layer));
@@ -193,16 +107,6 @@ void setWeatherData(TextLayer *layer, char *inBuf, unsigned char bufSize,
           GRect(frame.origin.x, frame.origin.y + (frame.size.h - 28) / 2,
                 frame.size.w, 28));
     }
-
-    // Vertical alignment
-    // GRect frame = layer_get_frame(text_layer_get_layer(layer));
-    // GSize content = text_layer_get_content_size(layer);
-    // layer_set_frame(text_layer_get_layer(layer), GRect(frame.origin.x,
-    // frame.origin.y + (frame.size.h - content.h) / 2,frame.size.w,
-    // content.h)); DEBUG_LOG("Size: Frame %d/%d,
-    // Layer %d/%d. GRect: %d,%d,%d,%d",frame.size.w, frame.size.h, content.w,
-    // content.h,frame.origin.x, frame.origin.y + (frame.size.h - content.h - 5)
-    // / 2,frame.size.w, content.h);
   }
 }
 

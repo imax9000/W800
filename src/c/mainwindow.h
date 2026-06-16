@@ -27,7 +27,6 @@ class MainWindow : public TapMonitor::Subscriber,
   virtual void BatteryStateChanged(BatteryState);
   virtual void BTConnStateChanged(bool);
 
-  void update_fourSlot(bool tap);
   static void toggle_update_proc(Layer *layer, GContext *ctx);
   static void background_update_proc(Layer *layer, GContext *ctx);
   void update_time(struct tm *tick_time, TimeUnits units_changed,
