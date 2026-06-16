@@ -11,6 +11,7 @@
 
 #include "appmessage.h"
 #include "debug.h"
+#include "eventmonitor.h"
 #include "global.h"
 #include "mainwindow.h"
 #include "pebble.h"
@@ -31,14 +32,16 @@ int main(void) {
   conf->load();
 
   auto tm = make_unique<TapMonitor>();
+  auto em = make_unique<EventMonitor>();
 
   auto weather = make_unique<Weather>(*conf.get());
 
-  auto provider = make_unique<DataProvider>(*conf.get(), *weather.get());
+  auto provider =
+      make_unique<DataProvider>(*conf.get(), *weather.get(), *em.get());
   DEBUG_LOG("Main Window Creation - heap used %d, heap free %d",
             (int)heap_bytes_used(), (int)heap_bytes_free());
-  auto window =
-      make_unique<MainWindow>(*conf.get(), *provider.get(), *tm.get());
+  auto window = make_unique<MainWindow>(*conf.get(), *provider.get(), *tm.get(),
+                                        *em.get());
   globalWindow = window.get();
 
   DEBUG_LOG("Opening App Message - heap used %d, heap free %d",

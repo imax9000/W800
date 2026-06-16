@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 
+#include "c/eventmonitor.h"
 #include "dataprovider.h"
 #include "debug.h"
 #include "global.h"
@@ -50,9 +51,10 @@ GBitmap *s_bitmap_toggle_pm;
 bool tapTrigger = false;
 
 MainWindow::MainWindow(Settings &settings, DataProvider &provider,
-                       TapMonitor &tm)
+                       TapMonitor &tm, EventMonitor &em)
     : settings_(settings),
       tm_(tm),
+      em_(em),
       top_branding_(InfoSlot::TopBranding, provider, settings, tm),
       bottom_branding_(InfoSlot::BottomBranding, provider, settings, tm),
       four_char_slot_(InfoSlot::FourChar, provider, settings, tm),
@@ -91,9 +93,12 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
   bottom_left_slot_.SetLayer(&s_layer_bottombar_left);
   bottom_right_slot_.SetLayer(&s_layer_bottombar_right);
   bottom_joined_slot_.SetLayer(&s_layer_bottombar);
+
+  em_.Subscribe(this);
 }
 
 MainWindow::~MainWindow() {
+  em_.Unsubscribe(this);
   if (window_ != NULL) {
     window_destroy(window_);
   }
@@ -372,10 +377,6 @@ void MainWindow::OnLoad() {
   connection_service_subscribe(handlers);
   handle_bluetooth(bluetooth_connection_service_peek());
 
-  // Battery
-  battery_state_service_subscribe(handle_battery);
-  handle_battery(battery_state_service_peek());
-
 #if defined(PBL_HEALTH)
   // Attempt to subscribe
   if (conf.enHealth) {
@@ -405,10 +406,13 @@ void MainWindow::TapStateChanged(bool state) {
   layer_set_hidden(text_layer_get_layer(s_layer_bottombar_right), showJoined);
 }
 
+void MainWindow::BatteryStateChanged(BatteryState) {
+  layer_mark_dirty(s_layer_toggle);
+}
+
 void MainWindow::OnUnload() {
   // Service unload
   tick_timer_service_unsubscribe();
-  battery_state_service_unsubscribe();
   connection_service_unsubscribe();
   health_service_events_unsubscribe();
   tm_.Unsubscribe(this);
@@ -654,9 +658,10 @@ void MainWindow::toggle_update_proc(Layer *layer, GContext *ctx) {
             gbitmap_get_bounds(s_bitmap_toggle_label).size.h));
 
   // Battery
+  auto battery = globalWindow->em_.GetBatteryState();
   if (conf.batteryStyle == 1) {
     // Full bar
-    if (batteryLevel >= 1 || batteryCharge == 1) {
+    if (battery.level >= 1 || battery.status == BatteryState::Charging) {
       graphics_context_set_fill_color(ctx, conf.displayTextColor);
       graphics_context_set_stroke_color(ctx, conf.displayTextColor);
       graphics_draw_bitmap_in_rect(
@@ -664,23 +669,26 @@ void MainWindow::toggle_update_proc(Layer *layer, GContext *ctx) {
           GRect(28, 0, gbitmap_get_bounds(s_bitmap_toggle_charge).size.w,
                 gbitmap_get_bounds(s_bitmap_toggle_charge).size.h));
       graphics_fill_rect(
-          ctx, GRect(30, 1, (batteryLevel == 10 ? 13 : batteryLevel + 2), 2), 0,
-          GCornerNone);
-      if (batteryCharge != 1) {
+          ctx, GRect(30, 1, (battery.level == 10 ? 13 : battery.level + 2), 2),
+          0, GCornerNone);
+      if (battery.status != BatteryState::Charging) {
         graphics_fill_rect(
-            ctx, GRect(31, 0, (batteryLevel == 10 ? 13 : batteryLevel + 2), 1),
-            0, GCornerNone);
+            ctx,
+            GRect(31, 0, (battery.level == 10 ? 13 : battery.level + 2), 1), 0,
+            GCornerNone);
         graphics_fill_rect(
-            ctx, GRect(29, 3, (batteryLevel == 10 ? 13 : batteryLevel + 2), 1),
-            0, GCornerNone);
+            ctx,
+            GRect(29, 3, (battery.level == 10 ? 13 : battery.level + 2), 1), 0,
+            GCornerNone);
       }
     }
   } else if (conf.batteryStyle == 2) {
     // Text
     char batBuf[8];
-    if (batteryLevel >= 1 || batteryCharge == 1) {
-      snprintf(batBuf, sizeof(batBuf), batteryCharge == 1 ? "%d!" : "%d",
-               batteryLevel * 10);
+    if (battery.level >= 1 || battery.status == BatteryState::Charging) {
+      snprintf(batBuf, sizeof(batBuf),
+               battery.status == BatteryState::Charging ? "%d!" : "%d",
+               battery.level * 10);
     } else {
       snprintf(batBuf, sizeof(batBuf), "!!!");
     }
@@ -689,22 +697,22 @@ void MainWindow::toggle_update_proc(Layer *layer, GContext *ctx) {
                        GRect(26, -11, 16, 16), GTextOverflowModeWordWrap,
                        GTextAlignmentRight, NULL);
   } else {
-    if (batteryLevel >= 1 || batteryCharge == 1) {
+    if (battery.level >= 1 || battery.status == BatteryState::Charging) {
       // Toggle button
       graphics_context_set_fill_color(ctx, conf.displayTextColor);
       graphics_context_set_stroke_color(ctx, conf.displayTextColor);
       graphics_draw_bitmap_in_rect(
           ctx,
-          (batteryCharge == 1 ? s_bitmap_toggle_charge
-                              : s_bitmap_toggle_battery),
+          (battery.status == BatteryState::Charging ? s_bitmap_toggle_charge
+                                                    : s_bitmap_toggle_battery),
           GRect(28, 0, gbitmap_get_bounds(s_bitmap_toggle_charge).size.w,
                 gbitmap_get_bounds(s_bitmap_toggle_charge).size.h));
       graphics_fill_rect(
-          ctx, GRect(30, 1, (batteryLevel == 10 ? 13 : batteryLevel + 2), 1), 0,
-          GCornerNone);
+          ctx, GRect(30, 1, (battery.level == 10 ? 13 : battery.level + 2), 1),
+          0, GCornerNone);
       graphics_fill_rect(
-          ctx, GRect(29, 2, (batteryLevel == 10 ? 13 : batteryLevel + 2), 1), 0,
-          GCornerNone);
+          ctx, GRect(29, 2, (battery.level == 10 ? 13 : battery.level + 2), 1),
+          0, GCornerNone);
     }
   }
 

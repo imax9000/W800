@@ -14,9 +14,6 @@ char hrArrow = ' ';
 bool bluetoothState = false;
 bool bluetoothStateOld = true;
 
-unsigned char batteryLevel = 0;
-unsigned char batteryCharge = 0;
-
 // Static Buffers (One larger than max size to account for end char)
 char s_bufferHour[6];
 char s_bufferSecond[3];
@@ -32,26 +29,6 @@ char s_bufferWeatherBottom[64];
 // -----------------
 // HANDLER FUNCTIONS
 //------------------
-
-// Keeps track of battery state
-void handle_battery(BatteryChargeState charge_state) {
-  DEBUG_LOG("handle_battery: plugged: %d, charge: %d, state: %d",
-            charge_state.is_plugged, charge_state.is_charging,
-            charge_state.charge_percent);
-  unsigned char oldCharge = batteryCharge;
-  unsigned char oldLevel = batteryLevel;
-  if (charge_state.is_charging)
-    batteryCharge = 1;
-  else if (charge_state.is_plugged)
-    batteryCharge = 2;
-  else
-    batteryCharge = 0;
-  batteryLevel = ((charge_state.charge_percent) / 10);
-
-  if (oldLevel != batteryLevel || oldCharge != batteryCharge) {
-    layer_mark_dirty(s_layer_toggle);
-  }
-}
 
 // Keeps track of BT state
 void handle_bluetooth(bool connected) {
@@ -186,15 +163,6 @@ char *getSlotData(char *inBuf, bool tap) {
       // Battery Level
       case RegularDataSource::BatteryLevel:
       case RegularDataSource::BatteryLevelNoPercentSign:
-        if (batteryCharge == 1)
-          snprintf(buf, sizeof(buf), "Chrg");
-        else if (batteryCharge == 2)
-          snprintf(buf, sizeof(buf), "Plug");
-        else
-          snprintf(
-              buf, sizeof(buf),
-              confValue == RegularDataSource::BatteryLevel ? "%3d%%" : "%3d",
-              (int)batteryLevel * 10);
         break;
       // Steps
       case RegularDataSource::Steps:

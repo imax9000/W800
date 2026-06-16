@@ -3,15 +3,18 @@
 #include "buffered_text_layer.h"
 #include "dataprovider.h"
 #include "dataslot.h"
+#include "eventmonitor.h"
 #include "pebble.h"
 #include "settings.h"
 #include "tapmonitor.h"
 
 class Weather;
 
-class MainWindow : public TapMonitor::Subscriber {
+class MainWindow : public TapMonitor::Subscriber,
+                   public EventMonitor::BatterySubscriber {
  public:
-  MainWindow(Settings &settings, DataProvider &provider, TapMonitor &tm);
+  MainWindow(Settings &settings, DataProvider &provider, TapMonitor &tm,
+             EventMonitor &em);
   virtual ~MainWindow();
   MainWindow(MainWindow const &) = delete;
   void operator=(MainWindow const &) = delete;
@@ -20,6 +23,7 @@ class MainWindow : public TapMonitor::Subscriber {
   Window *window() { return window_; }
 
   virtual void TapStateChanged(bool);
+  virtual void BatteryStateChanged(BatteryState);
 
   void update_fourSlot(bool tap);
   static void toggle_update_proc(Layer *layer, GContext *ctx);
@@ -37,6 +41,7 @@ class MainWindow : public TapMonitor::Subscriber {
   Window *window_;
   Settings &settings_;
   TapMonitor &tm_;
+  EventMonitor &em_;
   DataSlot top_branding_;
   DataSlot bottom_branding_;
   DataSlot four_char_slot_;

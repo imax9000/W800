@@ -2,6 +2,7 @@
 
 #include <bitset>
 
+#include "eventmonitor.h"
 #include "global.h"
 #include "settings.h"
 #include "weather.h"
@@ -60,12 +61,16 @@ static const TriggerMask kDataTriggers[] = {
 static const int kNumTriggerConfigs =
     sizeof(kDataTriggers) / sizeof(kDataTriggers[0]);
 
-DataProvider::DataProvider(Settings& conf, Weather& weather)
-    : settings_(conf), weather_(weather) {
+DataProvider::DataProvider(Settings& conf, Weather& weather, EventMonitor& em)
+    : settings_(conf), weather_(weather), em_(em) {
   weather_.Subscribe(this);
+  em_.Subscribe(this);
 }
 
-DataProvider::~DataProvider() { weather_.Unsubscribe(this); }
+DataProvider::~DataProvider() {
+  em_.Unsubscribe(this);
+  weather_.Unsubscribe(this);
+}
 
 void DataProvider::Subscribe(Subscriber* sub, DataSource src) {
   subscribers_.push_back({sub, src});
@@ -89,12 +94,12 @@ void DataProvider::NotifySubscribers(TriggerMask mask) {
   }
 }
 
-void DataProvider::SettingsChanged() {
-  NotifySubscribers(bits<Trigger::Settings>::value);
-}
+void DataProvider::SettingsChanged() { NotifySubscribers(Trigger::Settings); }
 
-void DataProvider::WeatherUpdated() {
-  NotifySubscribers(bits<Trigger::Weather>::value);
+void DataProvider::WeatherUpdated() { NotifySubscribers(Trigger::Weather); }
+
+void DataProvider::BatteryStateChanged(BatteryState) {
+  NotifySubscribers(Trigger::Battery);
 }
 
 void DataProvider::GetData(DataSource source, BufferView& buf, InfoSlot slot) {
@@ -119,28 +124,36 @@ void DataProvider::GetData(DataSource source, BufferView& buf, InfoSlot slot) {
       strftime(buf.data(), buf.capacity(), "%Y", timestamp);
       return;
 
-    case DataSource::BatteryLevel:
-      switch (batteryCharge) {
-        case 1:
+    case DataSource::BatteryLevel: {
+      auto bat = em_.GetBatteryState();
+      switch (bat.status) {
+        case BatteryState::Charging:
           buf = "Chrg";
           return;
-        case 2:
+        case BatteryState::PluggedIn:
           buf = "Plug";
           return;
+        case BatteryState::Discharging:
+          snprintf(buf.data(), buf.capacity(), "%3d%%", int(bat.level * 10));
+          return;
       }
-      snprintf(buf.data(), buf.capacity(), "%3d%%", int(batteryLevel * 10));
       return;
-    case DataSource::BatteryLevelNoPercentSign:
-      switch (batteryCharge) {
-        case 1:
+    }
+    case DataSource::BatteryLevelNoPercentSign: {
+      auto bat = em_.GetBatteryState();
+      switch (bat.status) {
+        case BatteryState::Charging:
           buf = "Chrg";
           return;
-        case 2:
+        case BatteryState::PluggedIn:
           buf = "Plug";
           return;
+        case BatteryState::Discharging:
+          snprintf(buf.data(), buf.capacity(), "%3d", int(bat.level * 10));
+          return;
       }
-      snprintf(buf.data(), buf.capacity(), "%3d", int(batteryLevel * 10));
       return;
+    }
 
     case DataSource::Steps:
       if (slot == InfoSlot::FourChar) {

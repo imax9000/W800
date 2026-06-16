@@ -3,6 +3,7 @@
 #include <bitset>
 
 #include "buffer.h"
+#include "eventmonitor.h"
 #include "settings.h"
 #include "vector.h"
 #include "weather.h"
@@ -19,15 +20,18 @@ enum class Trigger {
 
 typedef std::bitset<int(Trigger::MAX)> TriggerMask;
 
-class DataProvider : public Settings::Subscriber, public Weather::Subscriber {
+class DataProvider : public Settings::Subscriber,
+                     public Weather::Subscriber,
+                     public EventMonitor::BatterySubscriber {
  public:
-  DataProvider(Settings& conf, Weather& weather);
+  DataProvider(Settings& conf, Weather& weather, EventMonitor& em);
   ~DataProvider();
 
   void GetData(DataSource s, BufferView& out, InfoSlot slot);
 
   virtual void SettingsChanged();
   virtual void WeatherUpdated();
+  virtual void BatteryStateChanged(BatteryState);
 
   class Subscriber {
    public:
@@ -51,8 +55,12 @@ class DataProvider : public Settings::Subscriber, public Weather::Subscriber {
   };
 
   void NotifySubscribers(TriggerMask);
+  inline void NotifySubscribers(Trigger t) {
+    NotifySubscribers(TriggerMask(1 << int(t)));
+  }
 
   Vector<Subscription> subscribers_;
   Settings& settings_;
   Weather& weather_;
+  EventMonitor& em_;
 };

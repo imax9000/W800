@@ -24,9 +24,6 @@ extern char hrArrow;
 extern bool bluetoothState;
 extern bool bluetoothStateOld;
 
-extern unsigned char batteryLevel;
-extern unsigned char batteryCharge;
-
 // Static Buffers (One larger than max size to account for end char)
 extern char s_bufferHour[6];
 extern char s_bufferSecond[3];
@@ -39,7 +36,6 @@ extern char s_bufferBottom[17];
 extern char s_bufferWeatherTop[64];
 extern char s_bufferWeatherBottom[64];
 
-void handle_battery(BatteryChargeState charge_state);
 void handle_bluetooth(bool connected);
 void handle_health(HealthEventType event, void *context);
 void tick_handler(struct tm *tick_time, TimeUnits units_changed);
