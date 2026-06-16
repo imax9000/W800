@@ -42,7 +42,6 @@ struct WeatherData {
   status_t save();
   void reset();
 };
-extern WeatherData weather;
 
 class Weather : public AppMessage::ReadySubscriber,
                 public Settings::Subscriber {
@@ -84,7 +83,7 @@ class Weather : public AppMessage::ReadySubscriber,
   int32_t SecondsUntilNextUpdate() const;
 
  private:
-  WeatherData &weather_;
+  WeatherData weather_;
   Settings &settings_;
 
   bool phone_ready_ = false;
@@ -101,6 +100,6 @@ class Weather : public AppMessage::ReadySubscriber,
   AppTimer *update_timer_ = NULL;
 
   uint32_t update_interval_;
-  int &retry_count_;
+  int retry_count_;
   static const int32_t kRequestTimeout = 30;
 };

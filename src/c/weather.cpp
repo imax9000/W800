@@ -5,8 +5,6 @@
 #include "mainwindow.h"
 #include "settings.h"
 
-WeatherData weather;
-
 uint32_t WeatherData::MessageKey::CurrentTemperature;
 uint32_t WeatherData::MessageKey::MinTemperature;
 uint32_t WeatherData::MessageKey::MaxTemperature;
@@ -18,8 +16,7 @@ uint32_t WeatherData::MessageKey::ForecastConditions;
 uint32_t WeatherData::MessageKey::MainConditions;  // value is unused
 uint32_t WeatherData::MessageKey::CurrentConditions;
 
-Weather::Weather(Settings &settings)
-    : weather_(weather), settings_(settings), retry_count_(weather.retryCount) {
+Weather::Weather(Settings &settings) : settings_(settings) {
   InitMessageKeys();
   settings_.Subscribe(this);
   weather_.load(settings_);
@@ -208,8 +205,6 @@ bool Weather::ProcessMessage(Dict *dict) {
   }
 
   APP_LOG(APP_LOG_LEVEL_INFO, "Received Weather data.");
-  weather_.retryCount = 0;
-  weather_.retryTimer = 0;
 
   for (const auto &kv : *dict) {
     if (kv.Key() == WeatherData::MessageKey::Provider) {
