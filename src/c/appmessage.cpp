@@ -55,13 +55,13 @@ void AppMessage::OnInboxReceived(DictionaryIterator *iter) {
   Dict dict(iter);
   // Check if it was the jsReady confirmation. Ignore any
   // other messages until we receive it.
+  auto jsReady = dict.Find(MESSAGE_KEY_jsReady);
   if (!phone_ready_) {
-    auto kv = dict.Find(MESSAGE_KEY_jsReady);
-    if (!kv) return;
+    if (!jsReady) return;
 
     APP_LOG(APP_LOG_LEVEL_INFO, "jsReady received.");
 
-    if (auto v = kv->IntValue()) {
+    if (auto v = jsReady->IntValue()) {
       phone_ready_ = v.value() == 1;
     }
     if (!phone_ready_) return;
@@ -74,7 +74,9 @@ void AppMessage::OnInboxReceived(DictionaryIterator *iter) {
   }
 
   // Handle the rest of the message types.
-  if (weather_.ProcessMessage(&dict)) {
+  if (jsReady) {
+    // ignore
+  } else if (weather_.ProcessMessage(&dict)) {
   } else if (settings_.ProcessMessage(&dict)) {
     window_stack_pop_all(true);
     window_.Show();
