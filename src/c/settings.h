@@ -5,6 +5,7 @@
 #include "dict.h"
 #include "pebble.h"
 #include "vector.h"
+#include "vibes.h"
 
 enum class InfoSlot : uint8_t {
   TopBranding,
@@ -195,9 +196,9 @@ struct ClaySettings {
   bool enWeather;
   unsigned char tapDuration;
 
-  unsigned char btDCVibe;
-  unsigned char btConVibe;
-  unsigned char hourVibe;
+  Vibes::Pattern btDCVibe;
+  Vibes::Pattern btConVibe;
+  Vibes::Pattern hourVibe;
   unsigned char vibeStrength;
 
   unsigned char mainTimeStyle;

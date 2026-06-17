@@ -51,10 +51,11 @@ struct LayerData {
 };
 
 MainWindow::MainWindow(Settings &settings, DataProvider &provider,
-                       TapMonitor &tm, EventMonitor &em)
+                       TapMonitor &tm, EventMonitor &em, Vibes &vibes)
     : settings_(settings),
       tm_(tm),
       em_(em),
+      vibes_(vibes),
       top_branding_(InfoSlot::TopBranding, provider, settings, tm),
       bottom_branding_(InfoSlot::BottomBranding, provider, settings, tm),
       four_char_slot_(InfoSlot::FourChar, provider, settings, tm),
@@ -431,10 +432,10 @@ void MainWindow::BTConnStateChanged(bool connected) {
   if (connected == bt_connected_) {
     return;
   }
-  if (!connected && settings_.data().btDCVibe != 0) {
-    Vibes::GetInstance().Do(Vibes::Pattern(settings_.data().btDCVibe));
-  } else if (connected && settings_.data().btConVibe != 0) {
-    Vibes::GetInstance().Do(Vibes::Pattern(settings_.data().btConVibe));
+  if (!connected) {
+    vibes_.Do(Vibes::Pattern(settings_.data().btDCVibe));
+  } else if (connected) {
+    vibes_.Do(Vibes::Pattern(settings_.data().btConVibe));
   }
   bt_connected_ = connected;
   layer_mark_dirty(s_layer_toggle);
@@ -739,9 +740,8 @@ static inline const char *TimeFormat(bool show_zero) {
 // Time update function
 void MainWindow::TimeTick(struct tm *tick_time, TimeUnits units_changed) {
   // Hourly Vibration
-  if (units_changed & HOUR_UNIT && !quiet_time_is_active() &&
-      settings_.data().hourVibe) {
-    Vibes::GetInstance().Do(Vibes::Pattern(settings_.data().hourVibe));
+  if (units_changed & HOUR_UNIT) {
+    vibes_.Do(Vibes::Pattern(settings_.data().hourVibe));
   }
 
   char tmp[8] = {0};

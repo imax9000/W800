@@ -4,8 +4,6 @@
 #include "pebble.h"
 #include "settings.h"
 
-Vibes Vibes::instance_;
-
 static const uint32_t romanVibes[][7] = {
     {0, 0, 0, 0, 0, 0, 0},
     {120, 0, 0, 0, 0, 0, 0},
@@ -70,22 +68,22 @@ void Vibes::Do(Pattern style) {
 
   switch (style) {
     case Pattern::Short:
-      SchedulePWM(conf.vibeStrength, 150, 0);
+      SchedulePWM(settings_.data().vibeStrength, 150, 0);
       break;
     case Pattern::Medium:
-      SchedulePWM(conf.vibeStrength, 300, 0);
+      SchedulePWM(settings_.data().vibeStrength, 300, 0);
       break;
     case Pattern::Long:
-      SchedulePWM(conf.vibeStrength, 500, 0);
+      SchedulePWM(settings_.data().vibeStrength, 500, 0);
       break;
     case Pattern::DoubleShort:
-      SchedulePWM(conf.vibeStrength, 150, 1);
+      SchedulePWM(settings_.data().vibeStrength, 150, 1);
       break;
     case Pattern::DoubleMedium:
-      SchedulePWM(conf.vibeStrength, 300, 1);
+      SchedulePWM(settings_.data().vibeStrength, 300, 1);
       break;
     case Pattern::DoubleLong:
-      SchedulePWM(conf.vibeStrength, 500, 1);
+      SchedulePWM(settings_.data().vibeStrength, 500, 1);
       break;
     case Pattern::HourRomanNumeral: {
       time_t temp = time(NULL);

@@ -16,6 +16,7 @@
 #include "mainwindow.h"
 #include "pebble.h"
 #include "settings.h"
+#include "vibes.h"
 #include "weather.h"
 
 using namespace std;
@@ -31,7 +32,8 @@ int main(void) {
   auto conf = make_unique<Settings>();
   conf->load();
 
-  auto tm = make_unique<TapMonitor>(*conf.get());
+  auto vibes = make_unique<Vibes>(*conf.get());
+  auto tm = make_unique<TapMonitor>(*conf.get(), *vibes.get());
   auto em = make_unique<EventMonitor>();
 
   auto weather = make_unique<Weather>(*conf.get());
@@ -41,7 +43,7 @@ int main(void) {
   DEBUG_LOG("Main Window Creation - heap used %d, heap free %d",
             (int)heap_bytes_used(), (int)heap_bytes_free());
   auto window = make_unique<MainWindow>(*conf.get(), *provider.get(), *tm.get(),
-                                        *em.get());
+                                        *em.get(), *vibes.get());
 
   DEBUG_LOG("Opening App Message - heap used %d, heap free %d",
             (int)heap_bytes_used(), (int)heap_bytes_free());

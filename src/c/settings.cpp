@@ -6,6 +6,7 @@
 
 #include "debug.h"
 #include "global.h"
+#include "vibes.h"
 
 uint32_t ClaySettings::MessageKey::Color::Background;
 uint32_t ClaySettings::MessageKey::Color::BackgroundText;
@@ -136,9 +137,9 @@ void ClaySettings::reset() {
   bgTextColor = GColorWhite;
   bgBrandColor = GColorWhite;
 
-  btDCVibe = 0;
-  btConVibe = 0;
-  hourVibe = 0;
+  btDCVibe = Vibes::None;
+  btConVibe = Vibes::None;
+  hourVibe = Vibes::None;
   vibeStrength = 3;
   enHealth = true;
   enWeather = true;
@@ -425,15 +426,15 @@ bool ClaySettings::ProcessMessage(Dict* dict) {
       }
     } else if (kv.Key() == MessageKey::Vibe::OnBTDisconnect) {
       if (auto v = kv.ToUint()) {
-        btDCVibe = v.value();
+        btDCVibe = Vibes::Pattern(v.value());
       }
     } else if (kv.Key() == MessageKey::Vibe::OnBTConnect) {
       if (auto v = kv.ToUint()) {
-        btConVibe = v.value();
+        btConVibe = Vibes::Pattern(v.value());
       }
     } else if (kv.Key() == MessageKey::Vibe::OnHourChange) {
       if (auto v = kv.ToUint()) {
-        hourVibe = v.value();
+        hourVibe = Vibes::Pattern(v.value());
       }
     } else if (kv.Key() == MessageKey::Vibe::Strength) {
       if (auto v = kv.IntValue()) {

@@ -4,10 +4,11 @@
 #include "vector.h"
 
 class Settings;
+class Vibes;
 
 class TapMonitor {
  public:
-  TapMonitor(Settings&);
+  TapMonitor(Settings&, Vibes&);
   ~TapMonitor();
 
   TapMonitor(TapMonitor const&) = delete;
@@ -32,5 +33,6 @@ class TapMonitor {
   AppTimer* timer_ = NULL;
 
   Settings& settings_;
+  Vibes& vibes_;
   Vector<Subscriber*> subscribers_;
 };

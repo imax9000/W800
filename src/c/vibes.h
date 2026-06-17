@@ -2,9 +2,13 @@
 
 #include "pebble.h"
 
+class Settings;
+
 class Vibes {
  public:
-  enum Pattern {
+  Vibes(Settings& settings) : settings_(settings) {}
+
+  enum Pattern : unsigned char {
     None = 0,
     Short = 1,
     Medium = 2,
@@ -29,14 +33,9 @@ class Vibes {
     bool operator<(const Timestamp& other) const;
   };
   Timestamp last_vibration_ = {0, 0};
-
-  static Vibes instance_;
+  Settings& settings_;
 
  public:
-  static Vibes& GetInstance() { return instance_; }
   Vibes(Vibes const&) = delete;
   void operator=(Vibes const&) = delete;
-
- private:
-  Vibes() {}
 };

@@ -8,6 +8,7 @@
 #include "settings.h"
 #include "tapmonitor.h"
 
+class Vibes;
 class Weather;
 
 class MainWindow : public TapMonitor::Subscriber,
@@ -16,7 +17,7 @@ class MainWindow : public TapMonitor::Subscriber,
                    public EventMonitor::TimeSubscriber {
  public:
   MainWindow(Settings &settings, DataProvider &provider, TapMonitor &tm,
-             EventMonitor &em);
+             EventMonitor &em, Vibes &vibes);
   virtual ~MainWindow();
   MainWindow(MainWindow const &) = delete;
   void operator=(MainWindow const &) = delete;
@@ -44,6 +45,7 @@ class MainWindow : public TapMonitor::Subscriber,
   Settings &settings_;
   TapMonitor &tm_;
   EventMonitor &em_;
+  Vibes &vibes_;
   DataSlot top_branding_;
   DataSlot bottom_branding_;
   DataSlot four_char_slot_;
