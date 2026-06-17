@@ -52,6 +52,9 @@ class MainWindow : public TapMonitor::Subscriber,
   DataSlot bottom_right_slot_;
   DataSlot bottom_joined_slot_;
 
+  BufferedTextLayer s_layer_hour;
+  BufferedTextLayer s_layer_second;
+
   BufferedTextLayer s_layer_4char;
   BufferedTextLayer s_layer_infobar_right;
   BufferedTextLayer s_layer_infobar_left;
@@ -74,10 +77,6 @@ class MainWindow : public TapMonitor::Subscriber,
 
 extern MainWindow *globalWindow;
 extern bool tapTrigger;
-
-// Text Layers
-extern TextLayer *s_layer_hour;
-extern TextLayer *s_layer_second;
 
 // Canvas Bitmap Layer
 extern Layer *s_layer_background;

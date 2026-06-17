@@ -1,5 +1,6 @@
 #include "mainwindow.h"
 
+#include "buffer.h"
 #include "dataprovider.h"
 #include "debug.h"
 #include "eventmonitor.h"
@@ -20,10 +21,6 @@ const GSize kDisplay = {144, 168};
 const Rect kScreen(SCREENLEFT, SCREENTOP, kDisplay.w - 8, 110);
 
 MainWindow *globalWindow = NULL;
-
-// Text Layers
-TextLayer *s_layer_hour;
-TextLayer *s_layer_second;
 
 // Canvas Bitmap Layer
 Layer *s_layer_background;
@@ -63,6 +60,8 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
       bottom_left_slot_(InfoSlot::BottomLeft, provider, settings, tm),
       bottom_right_slot_(InfoSlot::BottomRight, provider, settings, tm),
       bottom_joined_slot_(InfoSlot::BottomJoined, provider, settings, tm),
+      s_layer_hour(6),
+      s_layer_second(3),
       s_layer_4char(5),
       s_layer_infobar_right(9),
       s_layer_infobar_left(9),
@@ -218,12 +217,6 @@ void MainWindow::OnLoad() {
   bitmap_layer_set_compositing_mode(s_layer_pm, GCompOpSet);
   bitmap_layer_set_bitmap(s_layer_pm, s_bitmap_toggle_pm);
   layer_set_hidden(bitmap_layer_get_layer(s_layer_pm), true);
-
-  DEBUG_LOG("Creating Text Layers - heap used %d", (int)heap_bytes_used());
-
-  // Text Layers
-  s_layer_hour = text_layer_create(GRect(0, 0, 0, 0));
-  s_layer_second = text_layer_create(GRect(0, 0, 0, 0));
 
   DEBUG_LOG("Configuring Layers - heap used %d", (int)heap_bytes_used());
 
@@ -420,10 +413,6 @@ void MainWindow::BTConnStateChanged(bool connected) {
 void MainWindow::OnUnload() {
   // Service unload
   tm_.Unsubscribe(this);
-
-  // Destroy TextLayer
-  text_layer_destroy(s_layer_hour);
-  text_layer_destroy(s_layer_second);
 
   // Destroy canvas BG layer
   layer_destroy(s_layer_background);
@@ -693,6 +682,20 @@ void MainWindow::toggle_update_proc(Layer *layer, GContext *ctx) {
               gbitmap_get_bounds(s_bitmap_toggle_enabled).size.h));
 }
 
+static inline const char *TimeFormat(bool show_zero) {
+  if (clock_is_24h_style()) {
+    if (show_zero)
+      return "%H:%M";
+    else
+      return "%k:%M";
+  } else {
+    if (show_zero)
+      return "%I:%M";
+    else
+      return "%l:%M";
+  }
+}
+
 // Time update function
 void MainWindow::TimeTick(struct tm *tick_time, TimeUnits units_changed) {
   // Hourly Vibration
@@ -700,22 +703,24 @@ void MainWindow::TimeTick(struct tm *tick_time, TimeUnits units_changed) {
     Vibes::GetInstance().Do(Vibes::Pattern(conf.hourVibe));
   }
 
+  char tmp[8] = {0};
+  auto buf = BufferView(tmp, sizeof(tmp));
+
   // Time, Seconds
   if (conf.mainTimeStyle == 3 && (units_changed & SECOND_UNIT)) {
-    strftime(s_bufferSecond, sizeof(s_bufferSecond), "%S", tick_time);
-    text_layer_set_text(s_layer_second, s_bufferSecond);
+    strftime(buf.data(), buf.capacity(), "%S", tick_time);
+    s_layer_second.UpdateText(buf);
   }
 
   // Time, Minutes/Hours
   if (units_changed & MINUTE_UNIT) {
-    strftime(s_bufferHour, sizeof(s_bufferHour),
-             clock_is_24h_style() ? (conf.showZero ? "%H:%M" : "%k:%M")
-                                  : (conf.showZero ? "%I:%M" : "%l:%M"),
-             tick_time);
-    layer_set_hidden(
-        bitmap_layer_get_layer(s_layer_pm),
-        (clock_is_24h_style() ? true
-                              : (tick_time->tm_hour >= 12 ? false : true)));
-    text_layer_set_text(s_layer_hour, s_bufferHour);
+    strftime(buf.data(), buf.capacity(), TimeFormat(conf.showZero), tick_time);
+    s_layer_hour.UpdateText(buf);
+
+    bool pm_hidden = true;
+    if (!clock_is_24h_style() && tick_time->tm_hour >= 12) {
+      pm_hidden = false;
+    }
+    layer_set_hidden(bitmap_layer_get_layer(s_layer_pm), pm_hidden);
   }
 }

@@ -17,8 +17,6 @@
 #endif
 
 // Static Buffers (One larger than max size to account for end char)
-extern char s_bufferHour[6];
-extern char s_bufferSecond[3];
 extern char s_bufferWeatherTop[64];
 extern char s_bufferWeatherBottom[64];
 

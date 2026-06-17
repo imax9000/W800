@@ -5,8 +5,6 @@
 #include "settings.h"
 
 // Static Buffers (One larger than max size to account for end char)
-char s_bufferHour[6];
-char s_bufferSecond[3];
 char s_bufferWeatherTop[64];
 char s_bufferWeatherBottom[64];
 
