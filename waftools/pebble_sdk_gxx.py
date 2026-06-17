@@ -26,6 +26,7 @@ def configure(conf):
     "-fno-exceptions",
     "-fno-rtti",
     "-fno-threadsafe-statics",
+    "-flto",
     optimize_flag,]
   c_warnings=[
     "-Wall",
@@ -49,6 +50,8 @@ def configure(conf):
   pebble_cflags.extend(c_warnings)
   if os.environ["DEBUG"]:
     pebble_cflags.append("-DDEBUG=1")
+  else:
+    optimize_flag="-O2"
   pebble_linkflags=["-mcpu=cortex-m3","-mthumb","-Wl,--gc-sections","-Wl,--warn-common","-fPIE",optimize_flag,]
   conf.env.prepend_value("CXXFLAGS",pebble_cflags)
   conf.env.prepend_value("LINKFLAGS",pebble_linkflags)
