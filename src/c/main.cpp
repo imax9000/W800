@@ -34,7 +34,7 @@ int main(void) {
 
   auto vibes = make_unique<Vibes>(*conf.get());
   auto tm = make_unique<TapMonitor>(*conf.get(), *vibes.get());
-  auto em = make_unique<EventMonitor>();
+  auto em = make_unique<EventMonitor>(*conf.get());
 
   auto weather = make_unique<Weather>(*conf.get());
 

@@ -3,11 +3,12 @@
 #include <initializer_list>
 
 #include "debug.h"
+#include "settings.h"
 
 static bool already_constructed_ = false;
 static EventMonitor* active_instance = NULL;
 
-EventMonitor::EventMonitor() {
+EventMonitor::EventMonitor(Settings& settings) : settings_(settings) {
   if (already_constructed_) {
     APP_LOG(APP_LOG_LEVEL_ERROR,
             "One instance of TapMonitor was already created before");
@@ -15,9 +16,12 @@ EventMonitor::EventMonitor() {
   already_constructed_ = true;
   active_instance = this;
   current_tick_rate_ = TimeUnits(0);
+  health_enabled_ = settings_.data().enHealth;
+  settings_.Subscribe(this);
 }
 
 EventMonitor::~EventMonitor() {
+  settings_.Unsubscribe(this);
   if (battery_subscribers_.size() > 0) {
     battery_state_service_unsubscribe();
   }
@@ -25,7 +29,7 @@ EventMonitor::~EventMonitor() {
     connection_service_unsubscribe();
   }
 #if defined(PBL_HEALTH)
-  if (health_subscribers_.size() > 0) {
+  if (health_subscribers_.size() > 0 && health_enabled_) {
     health_service_events_unsubscribe();
   }
 #endif
@@ -104,20 +108,8 @@ void EventMonitor::BTCallback(bool v) {
 
 void EventMonitor::Subscribe(HealthSubscriber* sub) {
 #if defined(PBL_HEALTH)
-  if (health_subscribers_.size() == 0) {
-    if (!health_service_events_subscribe(EventMonitor::HealthCallback, this)) {
-      APP_LOG(APP_LOG_LEVEL_ERROR, "Health not available!");
-      // TODO: retries?
-    } else {
-      // Not sure why this was added.
-      health_service_set_heart_rate_sample_period(0);
-
-      health_metrics_.heart_rate =
-          health_service_peek_current_value(HealthMetricHeartRateBPM);
-      health_metrics_.heart_rate_change_direction = HealthMetrics::NoChange;
-      health_metrics_.steps_today =
-          health_service_sum_today(HealthMetricStepCount);
-    }
+  if (health_subscribers_.size() == 0 && health_enabled_) {
+    HealthInit();
   }
   health_subscribers_.push_back(sub);
 #endif
@@ -127,9 +119,50 @@ void EventMonitor::Unsubscribe(HealthSubscriber* sub) {
 #if defined(PBL_HEALTH)
   health_subscribers_.del(sub);
   if (health_subscribers_.size() == 0) {
-    if (!health_service_events_unsubscribe()) {
-      APP_LOG(APP_LOG_LEVEL_ERROR, "health_service_events_unsubscribe failed");
-    }
+    HealthDeinit();
+  }
+#endif
+}
+
+void EventMonitor::HealthInit() {
+#if defined(PBL_HEALTH)
+  if (!health_service_events_subscribe(EventMonitor::HealthCallback, this)) {
+    APP_LOG(APP_LOG_LEVEL_ERROR, "Health not available!");
+    // TODO: retries?
+  } else {
+    // Not sure why this was added.
+    health_service_set_heart_rate_sample_period(0);
+
+    health_metrics_.heart_rate =
+        health_service_peek_current_value(HealthMetricHeartRateBPM);
+    health_metrics_.heart_rate_change_direction = HealthMetrics::NoChange;
+    health_metrics_.steps_today =
+        health_service_sum_today(HealthMetricStepCount);
+  }
+#endif
+}
+
+void EventMonitor::HealthDeinit() {
+#if defined(PBL_HEALTH)
+  if (!health_service_events_unsubscribe()) {
+    APP_LOG(APP_LOG_LEVEL_ERROR, "health_service_events_unsubscribe failed");
+  }
+  // Clear the data so we don't accidentally use stale values.
+  health_metrics_ = {};
+#endif
+}
+
+void EventMonitor::SettingsChanged() {
+#if defined(PBL_HEALTH)
+  if (health_enabled_ == settings_.data().enHealth) return;
+
+  health_enabled_ = settings_.data().enHealth;
+
+  if (health_enabled_ && health_subscribers_.size() > 0) {
+    HealthInit();
+  }
+  if (!health_enabled_ && health_subscribers_.size() > 0) {
+    HealthDeinit();
   }
 #endif
 }

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "pebble.h"
+#include "settings.h"
 #include "vector.h"
 
 struct BatteryState {
@@ -50,10 +51,12 @@ struct HealthMetrics {
   }
 };
 
-class EventMonitor {
+class EventMonitor : public Settings::Subscriber {
  public:
-  EventMonitor();
+  EventMonitor(Settings &);
   ~EventMonitor();
+
+  virtual void SettingsChanged();
 
   class BatterySubscriber {
    public:
@@ -101,6 +104,9 @@ class EventMonitor {
   void NotifyHealth(HealthEventType);
   void NotifyTime(struct tm *, TimeUnits);
 
+  void HealthInit();
+  void HealthDeinit();
+
   struct TimeSubscription {
     TimeSubscriber *subscriber;
     TimeUnits units;
@@ -116,11 +122,13 @@ class EventMonitor {
   void UpdateTickSubscription();
 
  private:
+  Settings &settings_;
   BatteryState battery_state_;
   Vector<BatterySubscriber *> battery_subscribers_;
   Vector<BTConnSubscriber *> bt_subscribers_;
   Vector<TimeSubscription> time_subscribers_;
   TimeUnits current_tick_rate_;
+  bool health_enabled_;
 
 #if defined(PBL_HEALTH)
   HealthMetrics health_metrics_;
