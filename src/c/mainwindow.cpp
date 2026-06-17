@@ -22,27 +22,27 @@ const GSize kDisplay = {144, 168};
 const Rect kScreen(SCREENLEFT, SCREENTOP, kDisplay.w - 8, 110);
 
 // Canvas Bitmap Layer
-Layer *s_layer_background;
-Layer *s_layer_toggle;
+static Layer *s_layer_background;
+static Layer *s_layer_toggle;
 
 // Bitmap Layers
-BitmapLayer *s_layer_pm;
+static BitmapLayer *s_layer_pm;
 
 // Bitmaps
-GBitmap *s_bitmap_sheet_branding;
-GBitmap *s_bitmap_sheet_toggles;
+static GBitmap *s_bitmap_sheet_branding;
+static GBitmap *s_bitmap_sheet_toggles;
 
-GBitmap *s_bitmap_background;
-GBitmap *s_bitmap_brand_logo;
-GBitmap *s_bitmap_brand_top;
-GBitmap *s_bitmap_brand_bottom;
-GBitmap *s_bitmap_brand_labels;
-GBitmap *s_bitmap_brand_bg;
-GBitmap *s_bitmap_toggle_label;
-GBitmap *s_bitmap_toggle_enabled;
-GBitmap *s_bitmap_toggle_battery;
-GBitmap *s_bitmap_toggle_charge;
-GBitmap *s_bitmap_toggle_pm;
+static GBitmap *s_bitmap_background;
+static GBitmap *s_bitmap_brand_logo;
+static GBitmap *s_bitmap_brand_top;
+static GBitmap *s_bitmap_brand_bottom;
+static GBitmap *s_bitmap_brand_labels;
+static GBitmap *s_bitmap_brand_bg;
+static GBitmap *s_bitmap_toggle_label;
+static GBitmap *s_bitmap_toggle_enabled;
+static GBitmap *s_bitmap_toggle_battery;
+static GBitmap *s_bitmap_toggle_charge;
+static GBitmap *s_bitmap_toggle_pm;
 
 struct LayerData {
   MainWindow *window;

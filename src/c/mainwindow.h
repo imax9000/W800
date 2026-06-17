@@ -77,26 +77,3 @@ class MainWindow : public TapMonitor::Subscriber,
 
   bool bt_connected_;
 };
-
-// Canvas Bitmap Layer
-extern Layer *s_layer_background;
-extern Layer *s_layer_toggle;
-
-// Bitmap Layers
-extern BitmapLayer *s_layer_pm;
-
-// Bitmaps
-extern GBitmap *s_bitmap_sheet_branding;
-extern GBitmap *s_bitmap_sheet_toggles;
-
-extern GBitmap *s_bitmap_background;
-extern GBitmap *s_bitmap_brand_logo;
-extern GBitmap *s_bitmap_brand_top;
-extern GBitmap *s_bitmap_brand_bottom;
-extern GBitmap *s_bitmap_brand_labels;
-extern GBitmap *s_bitmap_brand_bg;
-extern GBitmap *s_bitmap_toggle_label;
-extern GBitmap *s_bitmap_toggle_enabled;
-extern GBitmap *s_bitmap_toggle_battery;
-extern GBitmap *s_bitmap_toggle_charge;
-extern GBitmap *s_bitmap_toggle_pm;
