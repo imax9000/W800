@@ -78,8 +78,6 @@ class MainWindow : public TapMonitor::Subscriber,
   bool bt_connected_;
 };
 
-extern bool tapTrigger;
-
 // Canvas Bitmap Layer
 extern Layer *s_layer_background;
 extern Layer *s_layer_toggle;

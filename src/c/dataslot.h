@@ -18,12 +18,13 @@ class DataSlot : public DataProvider::Subscriber,
 
   void SetLayer(BufferedTextLayer* layer);
   void SetUpdateCallback(UpdateCallback);
+  bool disabled() const;
   virtual void TapStateChanged(bool);
   virtual void SettingsChanged();
   virtual void DataChanged();
 
  private:
-  DataSource CurrentSource();
+  DataSource CurrentSource() const;
   void refreshLayer();
 
  private:

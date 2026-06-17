@@ -44,8 +44,6 @@ GBitmap *s_bitmap_toggle_battery;
 GBitmap *s_bitmap_toggle_charge;
 GBitmap *s_bitmap_toggle_pm;
 
-bool tapTrigger = false;
-
 struct LayerData {
   MainWindow *window;
   void (MainWindow::*proc)(Layer *, GContext *);
@@ -450,7 +448,6 @@ void MainWindow::OnLoad() {
 }
 
 void MainWindow::TapStateChanged(bool state) {
-  tapTrigger = state;
   auto cfg = settings_.SlotConfig(InfoSlot::BottomJoined);
   bool showJoined = false;
   if (state && cfg.Tap != DataSource::Disabled) showJoined = true;
@@ -605,10 +602,7 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
   }
 
   // If weather box is empty, draw the branding.
-  if ((!tapTrigger &&
-       settings_.data().weatherBoxTop == WeatherDataSource::Disabled) ||
-      (tapTrigger &&
-       settings_.data().weatherBoxTopTap == WeatherDataSource::Disabled)) {
+  if (top_branding_.disabled()) {
 #if defined(PBL_RECT)
     if (settings_.data().brandingTop != 0)
       graphics_draw_bitmap_in_rect(
@@ -641,10 +635,7 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
 
 // Bottom Branding
 #if defined(PBL_RECT)
-  if ((!tapTrigger &&
-       settings_.data().weatherBoxBottom == WeatherDataSource::Disabled) ||
-      (tapTrigger &&
-       settings_.data().weatherBoxBottomTap == WeatherDataSource::Disabled)) {
+  if (bottom_branding_.disabled()) {
     if (settings_.data().brandingBottom != 0)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_bottom,

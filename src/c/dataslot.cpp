@@ -157,11 +157,15 @@ void DataSlot::SettingsChanged() {
 
 void DataSlot::DataChanged() { refreshLayer(); }
 
-DataSource DataSlot::CurrentSource() {
+DataSource DataSlot::CurrentSource() const {
   if (tap_) {
     if (config_.Tap != DataSource::Disabled) return config_.Tap;
   }
   return config_.Normal;
+}
+
+bool DataSlot::disabled() const {
+  return CurrentSource() == DataSource::Disabled;
 }
 
 void DataSlot::refreshLayer() {
