@@ -16,14 +16,5 @@
 #define SCREENLEFT 22
 #endif
 
-// Static Buffers (One larger than max size to account for end char)
-extern char s_bufferWeatherTop[64];
-extern char s_bufferWeatherBottom[64];
-
-void handle_health(HealthEventType event, void *context);
-
-char *getSlotData(char *inBuf, bool tap);
-
-void init();
 void editTextLayer(TextLayer *layer, GRect location, GColor colour,
                    GColor background, GFont font, GTextAlignment alignment);
