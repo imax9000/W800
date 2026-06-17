@@ -55,8 +55,8 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
       tm_(tm),
       em_(em),
       vibes_(vibes),
-      top_branding_(InfoSlot::TopBranding, provider, settings, tm),
-      bottom_branding_(InfoSlot::BottomBranding, provider, settings, tm),
+      top_weatherbox_(InfoSlot::TopBranding, provider, settings, tm),
+      bottom_weatherbox_(InfoSlot::BottomBranding, provider, settings, tm),
       four_char_slot_(InfoSlot::FourChar, provider, settings, tm),
       top_left_slot_(InfoSlot::TopLeft, provider, settings, tm),
       top_right_slot_(InfoSlot::TopRight, provider, settings, tm),
@@ -87,8 +87,8 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
   handlers.unload = MainWindow::HandleUnload;
   window_set_window_handlers(window_, handlers);
 
-  top_branding_.SetLayer(&s_layer_weatherTop);
-  bottom_branding_.SetLayer(&s_layer_weatherBottom);
+  top_weatherbox_.SetLayer(&s_layer_weatherTop);
+  bottom_weatherbox_.SetLayer(&s_layer_weatherBottom);
   four_char_slot_.SetLayer(&s_layer_4char);
   top_left_slot_.SetLayer(&s_layer_infobar_left);
   top_right_slot_.SetLayer(&s_layer_infobar_right);
@@ -380,11 +380,12 @@ void MainWindow::OnLoad() {
   text_layer_set_overflow_mode(s_layer_weatherTop, GTextOverflowModeWordWrap);
   text_layer_set_overflow_mode(s_layer_weatherBottom,
                                GTextOverflowModeWordWrap);
-  top_branding_.SetUpdateCallback([](BufferedTextLayer *layer, DataSource src) {
-    vertical_alignment(layer, src,
-                       GRect(SCREENLEFT - 4, SCREENTOP - 29 - 4, 144, 28));
-  });
-  bottom_branding_.SetUpdateCallback(
+  top_weatherbox_.SetUpdateCallback(
+      [](BufferedTextLayer *layer, DataSource src) {
+        vertical_alignment(layer, src,
+                           GRect(SCREENLEFT - 4, SCREENTOP - 29 - 4, 144, 28));
+      });
+  bottom_weatherbox_.SetUpdateCallback(
       [](BufferedTextLayer *layer, DataSource src) {
         vertical_alignment(
             layer, src, GRect(SCREENLEFT - 4, SCREENTOP - 29 + 139, 144, 28));
@@ -602,7 +603,7 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
   }
 
   // If weather box is empty, draw the branding.
-  if (top_branding_.disabled()) {
+  if (top_weatherbox_.disabled()) {
 #if defined(PBL_RECT)
     if (settings_.data().brandingTop != 0)
       graphics_draw_bitmap_in_rect(
@@ -635,7 +636,7 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
 
 // Bottom Branding
 #if defined(PBL_RECT)
-  if (bottom_branding_.disabled()) {
+  if (bottom_weatherbox_.disabled()) {
     if (settings_.data().brandingBottom != 0)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_bottom,

@@ -46,8 +46,8 @@ class MainWindow : public TapMonitor::Subscriber,
   TapMonitor &tm_;
   EventMonitor &em_;
   Vibes &vibes_;
-  DataSlot top_branding_;
-  DataSlot bottom_branding_;
+  DataSlot top_weatherbox_;
+  DataSlot bottom_weatherbox_;
   DataSlot four_char_slot_;
   DataSlot top_left_slot_;
   DataSlot top_right_slot_;
