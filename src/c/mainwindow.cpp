@@ -20,8 +20,6 @@ const GSize kDisplay = {144, 168};
 
 const Rect kScreen(SCREENLEFT, SCREENTOP, kDisplay.w - 8, 110);
 
-static MainWindow *globalWindow = NULL;
-
 // Canvas Bitmap Layer
 Layer *s_layer_background;
 Layer *s_layer_toggle;
@@ -46,6 +44,11 @@ GBitmap *s_bitmap_toggle_charge;
 GBitmap *s_bitmap_toggle_pm;
 
 bool tapTrigger = false;
+
+struct LayerData {
+  MainWindow *window;
+  void (MainWindow::*proc)(Layer *, GContext *);
+};
 
 MainWindow::MainWindow(Settings &settings, DataProvider &provider,
                        TapMonitor &tm, EventMonitor &em)
@@ -202,13 +205,25 @@ void MainWindow::OnLoad() {
             (int)heap_bytes_used(), (int)heap_bytes_free());
 
   // Create background Layer
-  s_layer_background = layer_create(bounds);
-  layer_set_update_proc(s_layer_background, background_update_proc);
+  s_layer_background = layer_create_with_data(bounds, sizeof(LayerData));
+  {
+    auto data =
+        reinterpret_cast<LayerData *>(layer_get_data(s_layer_background));
+    data->window = this;
+    data->proc = &MainWindow::DrawBackgroundLayer;
+  }
+  layer_set_update_proc(s_layer_background, layer_update_proc);
   layer_add_child(window_get_root_layer(window_), s_layer_background);
 
   // Create Toggles Layer
-  s_layer_toggle = layer_create(GRect(SCREENLEFT + 85, SCREENTOP + 3, 55, 22));
-  layer_set_update_proc(s_layer_toggle, toggle_update_proc);
+  s_layer_toggle = layer_create_with_data(
+      GRect(SCREENLEFT + 85, SCREENTOP + 3, 55, 22), sizeof(LayerData));
+  {
+    auto data = reinterpret_cast<LayerData *>(layer_get_data(s_layer_toggle));
+    data->window = this;
+    data->proc = &MainWindow::DrawTogglesLayer;
+  }
+  layer_set_update_proc(s_layer_toggle, layer_update_proc);
   layer_add_child(window_get_root_layer(window_), s_layer_toggle);
 
   // Create AM/PM toggle Layers
@@ -410,6 +425,11 @@ void MainWindow::BTConnStateChanged(bool connected) {
   layer_mark_dirty(s_layer_toggle);
 }
 
+void MainWindow::layer_update_proc(Layer *layer, GContext *ctx) {
+  auto data = reinterpret_cast<LayerData *>(layer_get_data(layer));
+  (data->window->*(data->proc))(layer, ctx);
+}
+
 void MainWindow::OnUnload() {
   // Service unload
   tm_.Unsubscribe(this);
@@ -441,7 +461,7 @@ void MainWindow::OnUnload() {
 }
 
 // Builds the background layer
-void MainWindow::background_update_proc(Layer *layer, GContext *ctx) {
+void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
   DEBUG_LOG("background_update_proc");
 
   // Draw the BG bitmap
@@ -599,7 +619,7 @@ void MainWindow::background_update_proc(Layer *layer, GContext *ctx) {
 }
 
 // Builds the toggle layer
-void MainWindow::toggle_update_proc(Layer *layer, GContext *ctx) {
+void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
   DEBUG_LOG("toggle_update_proc");
 
   // Draw the labels
@@ -609,7 +629,7 @@ void MainWindow::toggle_update_proc(Layer *layer, GContext *ctx) {
             gbitmap_get_bounds(s_bitmap_toggle_label).size.h));
 
   // Battery
-  auto battery = globalWindow->em_.GetBatteryState();
+  auto battery = em_.GetBatteryState();
   if (conf.batteryStyle == 1) {
     // Full bar
     if (battery.level >= 1 || battery.status == BatteryState::Charging) {
@@ -644,9 +664,8 @@ void MainWindow::toggle_update_proc(Layer *layer, GContext *ctx) {
       snprintf(batBuf, sizeof(batBuf), "!!!");
     }
     graphics_context_set_text_color(ctx, conf.displayTextColor);
-    graphics_draw_text(ctx, batBuf, globalWindow->s_font_bat,
-                       GRect(26, -11, 16, 16), GTextOverflowModeWordWrap,
-                       GTextAlignmentRight, NULL);
+    graphics_draw_text(ctx, batBuf, s_font_bat, GRect(26, -11, 16, 16),
+                       GTextOverflowModeWordWrap, GTextAlignmentRight, NULL);
   } else {
     if (battery.level >= 1 || battery.status == BatteryState::Charging) {
       // Toggle button
@@ -668,7 +687,7 @@ void MainWindow::toggle_update_proc(Layer *layer, GContext *ctx) {
   }
 
   // BT
-  if (globalWindow->bt_connected_)
+  if (bt_connected_)
     graphics_draw_bitmap_in_rect(
         ctx, s_bitmap_toggle_enabled,
         GRect(28, 7, gbitmap_get_bounds(s_bitmap_toggle_enabled).size.w,

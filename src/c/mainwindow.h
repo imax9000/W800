@@ -29,8 +29,9 @@ class MainWindow : public TapMonitor::Subscriber,
   virtual void BTConnStateChanged(bool);
   virtual void TimeTick(struct tm *, TimeUnits);
 
-  static void toggle_update_proc(Layer *layer, GContext *ctx);
-  static void background_update_proc(Layer *layer, GContext *ctx);
+  static void layer_update_proc(Layer *layer, GContext *ctx);
+  void DrawTogglesLayer(Layer *layer, GContext *ctx);
+  void DrawBackgroundLayer(Layer *layer, GContext *ctx);
 
  private:
   void OnLoad();
