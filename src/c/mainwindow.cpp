@@ -1,6 +1,5 @@
 #include "mainwindow.h"
 
-#include "buffer.h"
 #include "buffered_text_layer.h"
 #include "dataprovider.h"
 #include "debug.h"
@@ -10,7 +9,6 @@
 #include "settings.h"
 #include "tapmonitor.h"
 #include "vibes.h"
-#include "weather.h"
 
 // Hardcode the old screen sizes for now.
 // Note that even on the round 180x180 screen most things were drawn

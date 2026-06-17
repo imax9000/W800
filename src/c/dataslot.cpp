@@ -3,7 +3,6 @@
 #include <memory>
 
 #include "debug.h"
-#include "global.h"
 #include "settings.h"
 
 #if DEBUG

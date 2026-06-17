@@ -1,7 +1,5 @@
 #include "vibes.h"
 
-#include "global.h"
-#include "pebble.h"
 #include "settings.h"
 
 static const uint32_t romanVibes[][7] = {

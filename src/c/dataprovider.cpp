@@ -3,7 +3,6 @@
 #include <bitset>
 
 #include "eventmonitor.h"
-#include "global.h"
 #include "settings.h"
 #include "weather.h"
 

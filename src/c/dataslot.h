@@ -2,7 +2,6 @@
 
 #include "buffered_text_layer.h"
 #include "dataprovider.h"
-#include "pebble.h"
 #include "settings.h"
 #include "tapmonitor.h"
 
