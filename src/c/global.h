@@ -25,7 +25,6 @@ void handle_health(HealthEventType event, void *context);
 char *getSlotData(char *inBuf, bool tap);
 
 void init();
-char *upcase(char *str);
 void editTextLayer(TextLayer *layer, GRect location, GColor colour,
                    GColor background, GFont font, GTextAlignment alignment);
 char *getDateString(bool four, unsigned char mode);

@@ -8,16 +8,6 @@
 char s_bufferWeatherTop[64];
 char s_bufferWeatherBottom[64];
 
-// Helper that makes a string ALL CAPS
-char *upcase(char *str) {
-  for (int i = 0; str[i] != 0; i++) {
-    if (str[i] >= 'a' && str[i] <= 'z') {
-      str[i] -= 0x20;
-    }
-  }
-  return str;
-}
-
 // Helper function to edit text layers
 void editTextLayer(TextLayer *layer, GRect location, GColor colour,
                    GColor background, GFont font, GTextAlignment alignment) {

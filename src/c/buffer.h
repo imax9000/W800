@@ -22,6 +22,16 @@ class BufferView {
     return ::strftime(data_, capacity_, fmt, t);
   }
 
+  BufferView &toupper() {
+    for (size_t i = 0; i < capacity_ && data_[i] != 0; i++) {
+      if (data_[i] >= 'a' && data_[i] <= 'z') {
+        data_[i] = data_[i] - 'a' + 'A';
+      }
+    }
+
+    return *this;
+  }
+
  private:
   char *data_;
   size_t capacity_;

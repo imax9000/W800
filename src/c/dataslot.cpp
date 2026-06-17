@@ -175,7 +175,7 @@ void DataSlot::refreshLayer() {
 
   provider_.GetData(src, buf, slot_);
   if (config_.UpperCase) {
-    upcase(buf.data());
+    buf.toupper();
   }
 
   DEBUG_LOG("DataSlot[%s,src=%s]::refreshLayer: text=\"%s\"", slotName(slot_),
