@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 
 #include "buffer.h"
+#include "buffered_text_layer.h"
 #include "dataprovider.h"
 #include "debug.h"
 #include "eventmonitor.h"
@@ -120,6 +121,40 @@ void MainWindow::HandleLoad(Window *w) {
 
 void MainWindow::HandleUnload(Window *w) {
   (reinterpret_cast<MainWindow *>(window_get_user_data(w)))->OnUnload();
+}
+
+// Helper function for vertical text alignment of weather boxes.
+void vertical_alignment(BufferedTextLayer *layer, DataSource src,
+                        GRect full_frame) {
+  int want_lines = 2;
+  const auto len = layer->text().strnlen();
+
+  // TODO: if len >= 22 && len < 32, the following switch statement will set
+  // want_lines anyway.
+  if (len < 22 && src == DataSource::Location) {
+    want_lines = 1;
+  }
+  if (len < 32) {
+    switch (src) {
+      case DataSource::Location:
+      case DataSource::Temperatures:
+      case DataSource::CurrentWeather:
+      case DataSource::ForecastWeather:
+      case DataSource::SunriseSunsetTimes:
+      case DataSource::LocationAndSunriseSunsetTimes:
+        want_lines = 1;
+      default:
+        break;
+    }
+  }
+
+  Rect frame = full_frame;
+  if (want_lines == 1) {
+    frame.size.h /= 2;
+    frame.origin.y +=
+        frame.size.h / 2;  // Move down by a *quarter* of the original height
+  }
+  layer_set_frame(*layer, frame);
 }
 
 void MainWindow::OnLoad() {
@@ -355,6 +390,15 @@ void MainWindow::OnLoad() {
   text_layer_set_overflow_mode(s_layer_weatherTop, GTextOverflowModeWordWrap);
   text_layer_set_overflow_mode(s_layer_weatherBottom,
                                GTextOverflowModeWordWrap);
+  top_branding_.SetUpdateCallback([](BufferedTextLayer *layer, DataSource src) {
+    vertical_alignment(layer, src,
+                       GRect(SCREENLEFT - 4, SCREENTOP - 29 - 4, 144, 28));
+  });
+  bottom_branding_.SetUpdateCallback(
+      [](BufferedTextLayer *layer, DataSource src) {
+        vertical_alignment(
+            layer, src, GRect(SCREENLEFT - 4, SCREENTOP - 29 + 139, 144, 28));
+      });
 
   DEBUG_LOG("Hiding Layers - heap used %d", (int)heap_bytes_used());
 

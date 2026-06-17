@@ -15,6 +15,7 @@ class BufferedTextLayer {
 
   void UpdateText(BufferView& buf);
   size_t size() const { return buf_size_; }
+  const BufferView text() const { return {buffer_, buf_size_}; };
 
  private:
   size_t buf_size_;

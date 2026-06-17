@@ -58,56 +58,6 @@ void WeatherData::reset(Settings &conf) {
   DEBUG_LOG("Weather: Weather Cleared.");
 }
 
-// Sets a Weather box Data
-void setWeatherData(TextLayer *layer, char *inBuf, unsigned char bufSize,
-                    bool tap, Settings &settings) {
-  DEBUG_LOG("setWeatherData");
-  auto conf = settings.data();
-  if ((tap && tapTrigger) || (!tap && !tapTrigger)) {
-    WeatherDataSource confValue = WeatherDataSource::Blank;
-    char unit[3];
-    strcpy(
-        unit,
-        (conf.weatherTempUnit == 1 || conf.weatherTempUnit == 2 ? "°" : "K"));
-    if (inBuf == s_bufferWeatherTop) {
-      confValue = tap ? conf.weatherBoxTopTap : conf.weatherBoxTop;
-    } else if (inBuf == s_bufferWeatherBottom) {
-      confValue = tap ? conf.weatherBoxBottomTap : conf.weatherBoxBottom;
-    }
-
-    text_layer_set_text(layer, inBuf);
-
-    GRect frame = layer_get_frame(text_layer_get_layer(layer));
-    if ((strlen(inBuf) < 22 && confValue == WeatherDataSource::Location) ||
-        strlen(inBuf) < 32) {
-      switch (confValue) {
-        case WeatherDataSource::Location:
-        case WeatherDataSource::Temperatures:
-        case WeatherDataSource::CurrentWeather:
-        case WeatherDataSource::ForecastWeather:
-        case WeatherDataSource::SunriseSunsetTimes:
-        case WeatherDataSource::LocationAndSunriseSunsetTimes:
-          layer_set_frame(
-              text_layer_get_layer(layer),
-              GRect(frame.origin.x, frame.origin.y + (frame.size.h - 14) / 2,
-                    frame.size.w, 14));
-          break;
-        default:
-          layer_set_frame(
-              text_layer_get_layer(layer),
-              GRect(frame.origin.x, frame.origin.y + (frame.size.h - 28) / 2,
-                    frame.size.w, 28));
-          break;
-      }
-    } else {
-      layer_set_frame(
-          text_layer_get_layer(layer),
-          GRect(frame.origin.x, frame.origin.y + (frame.size.h - 28) / 2,
-                frame.size.w, 28));
-    }
-  }
-}
-
 // Ask JS for a weather update
 void Weather::RequestUpdate() {
   if (settings_.data().enWeather) {

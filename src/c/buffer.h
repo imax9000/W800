@@ -21,6 +21,7 @@ class BufferView {
   size_t strftime(const char *fmt, const struct tm *t) {
     return ::strftime(data_, capacity_, fmt, t);
   }
+  size_t strnlen() const { return ::strnlen(data_, capacity_); }
 
   BufferView &toupper() {
     for (size_t i = 0; i < capacity_ && data_[i] != 0; i++) {

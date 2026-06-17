@@ -14,7 +14,10 @@ class DataSlot : public DataProvider::Subscriber,
            TapMonitor& tapMonitor);
   ~DataSlot();
 
+  typedef void (*UpdateCallback)(BufferedTextLayer*, DataSource);
+
   void SetLayer(BufferedTextLayer* layer);
+  void SetUpdateCallback(UpdateCallback);
   virtual void TapStateChanged(bool);
   virtual void SettingsChanged();
   virtual void DataChanged();
@@ -31,4 +34,5 @@ class DataSlot : public DataProvider::Subscriber,
   DataProvider& provider_;
   Settings& settings_;
   TapMonitor& tm_;
+  UpdateCallback update_callback_;
 };
