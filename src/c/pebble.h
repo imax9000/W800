@@ -35,3 +35,12 @@ class Wrap {
 };
 
 typedef Wrap<fonts_load_custom_font, fonts_unload_custom_font> Font;
+
+// Just to not have to cast int back to TimeUnits.
+inline TimeUnits operator|(TimeUnits a, TimeUnits b) {
+  return TimeUnits(int(a) | int(b));
+}
+inline TimeUnits& operator|=(TimeUnits& a, TimeUnits b) {
+  a = a | b;
+  return a;
+}

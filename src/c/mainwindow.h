@@ -12,7 +12,8 @@ class Weather;
 
 class MainWindow : public TapMonitor::Subscriber,
                    public EventMonitor::BatterySubscriber,
-                   public EventMonitor::BTConnSubscriber {
+                   public EventMonitor::BTConnSubscriber,
+                   public EventMonitor::TimeSubscriber {
  public:
   MainWindow(Settings &settings, DataProvider &provider, TapMonitor &tm,
              EventMonitor &em);
@@ -26,12 +27,10 @@ class MainWindow : public TapMonitor::Subscriber,
   virtual void TapStateChanged(bool);
   virtual void BatteryStateChanged(BatteryState);
   virtual void BTConnStateChanged(bool);
+  virtual void TimeTick(struct tm *, TimeUnits);
 
   static void toggle_update_proc(Layer *layer, GContext *ctx);
   static void background_update_proc(Layer *layer, GContext *ctx);
-  void update_time(struct tm *tick_time, TimeUnits units_changed,
-                   bool firstRun);
-  static void TickHandler(struct tm *, TimeUnits);
 
  private:
   void OnLoad();

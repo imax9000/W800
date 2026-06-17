@@ -103,6 +103,7 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
 MainWindow::~MainWindow() {
   em_.Unsubscribe(static_cast<EventMonitor::BatterySubscriber *>(this));
   em_.Unsubscribe(static_cast<EventMonitor::BTConnSubscriber *>(this));
+  em_.Unsubscribe(static_cast<EventMonitor::TimeSubscriber *>(this));
   if (window_ != NULL) {
     window_destroy(window_);
   }
@@ -381,13 +382,11 @@ void MainWindow::OnLoad() {
   DEBUG_LOG("Main Window Loaded - heap used %d", (int)heap_bytes_used());
 
   if (conf.mainTimeStyle == 3)
-    tick_timer_service_subscribe(SECOND_UNIT, MainWindow::TickHandler);
+    em_.Subscribe(this, SECOND_UNIT);
   else
-    tick_timer_service_subscribe(MINUTE_UNIT, MainWindow::TickHandler);
+    em_.Subscribe(this, MINUTE_UNIT);
 
-  time_t temp = time(NULL);
-  struct tm *tick_time = localtime(&temp);
-  update_time(tick_time, SECOND_UNIT, true);
+  TimeTick(em_.GetTime(), SECOND_UNIT | MINUTE_UNIT);
 }
 
 void MainWindow::TapStateChanged(bool state) {
@@ -418,13 +417,8 @@ void MainWindow::BTConnStateChanged(bool connected) {
   layer_mark_dirty(s_layer_toggle);
 }
 
-void MainWindow::TickHandler(struct tm *tick_time, TimeUnits units_changed) {
-  globalWindow->update_time(tick_time, units_changed, false);
-}
-
 void MainWindow::OnUnload() {
   // Service unload
-  tick_timer_service_unsubscribe();
   tm_.Unsubscribe(this);
 
   // Destroy TextLayer
@@ -700,24 +694,20 @@ void MainWindow::toggle_update_proc(Layer *layer, GContext *ctx) {
 }
 
 // Time update function
-void MainWindow::update_time(struct tm *tick_time, TimeUnits units_changed,
-                             bool firstRun) {
-  DEBUG_LOG("Time Tick - heap used %d, heap free %d", (int)heap_bytes_used(),
-            (int)heap_bytes_free());
-
+void MainWindow::TimeTick(struct tm *tick_time, TimeUnits units_changed) {
   // Hourly Vibration
   if (units_changed & HOUR_UNIT && !quiet_time_is_active() && conf.hourVibe) {
     Vibes::GetInstance().Do(Vibes::Pattern(conf.hourVibe));
   }
 
   // Time, Seconds
-  if (conf.mainTimeStyle == 3 && (units_changed & SECOND_UNIT || firstRun)) {
+  if (conf.mainTimeStyle == 3 && (units_changed & SECOND_UNIT)) {
     strftime(s_bufferSecond, sizeof(s_bufferSecond), "%S", tick_time);
     text_layer_set_text(s_layer_second, s_bufferSecond);
   }
 
   // Time, Minutes/Hours
-  if (units_changed & MINUTE_UNIT || firstRun) {
+  if (units_changed & MINUTE_UNIT) {
     strftime(s_bufferHour, sizeof(s_bufferHour),
              clock_is_24h_style() ? (conf.showZero ? "%H:%M" : "%k:%M")
                                   : (conf.showZero ? "%I:%M" : "%l:%M"),

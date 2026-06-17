@@ -63,11 +63,17 @@ class EventMonitor {
    public:
     virtual void BTConnStateChanged(bool) = 0;
   };
+  class TimeSubscriber {
+   public:
+    virtual void TimeTick(struct tm *, TimeUnits) = 0;
+  };
 
   void Subscribe(BatterySubscriber *);
   void Unsubscribe(BatterySubscriber *);
   void Subscribe(BTConnSubscriber *);
   void Unsubscribe(BTConnSubscriber *);
+  void Subscribe(TimeSubscriber *, TimeUnits);
+  void Unsubscribe(TimeSubscriber *);
 
   class HealthSubscriber {
    public:
@@ -82,20 +88,39 @@ class EventMonitor {
 #endif
 
   BatteryState GetBatteryState() const { return battery_state_; }
+  struct tm *GetTime() const;
 
  private:
   static void BatteryCallback(BatteryChargeState);
   static void BTCallback(bool);
   static void HealthCallback(HealthEventType, void *);
+  static void TickCallback(struct tm *, TimeUnits);
 
   void NotifyBattery(BatteryChargeState);
   void NotifyBT(bool);
   void NotifyHealth(HealthEventType);
+  void NotifyTime(struct tm *, TimeUnits);
+
+  struct TimeSubscription {
+    TimeSubscriber *subscriber;
+    TimeUnits units;
+
+    bool operator==(const TimeSubscription &other) const {
+      return subscriber == other.subscriber && units == other.units;
+    }
+    bool operator!=(const TimeSubscription &other) const {
+      return !operator==(other);
+    }
+  };
+  TimeUnits SmallestRequiredTimeUnit();
+  void UpdateTickSubscription();
 
  private:
   BatteryState battery_state_;
   Vector<BatterySubscriber *> battery_subscribers_;
   Vector<BTConnSubscriber *> bt_subscribers_;
+  Vector<TimeSubscription> time_subscribers_;
+  TimeUnits current_tick_rate_;
 
 #if defined(PBL_HEALTH)
   HealthMetrics health_metrics_;

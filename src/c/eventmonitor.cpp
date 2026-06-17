@@ -1,5 +1,7 @@
 #include "eventmonitor.h"
 
+#include <initializer_list>
+
 #include "debug.h"
 
 static bool already_constructed_ = false;
@@ -12,6 +14,7 @@ EventMonitor::EventMonitor() {
   }
   already_constructed_ = true;
   active_instance = this;
+  current_tick_rate_ = TimeUnits(0);
 }
 
 EventMonitor::~EventMonitor() {
@@ -26,6 +29,9 @@ EventMonitor::~EventMonitor() {
     health_service_events_unsubscribe();
   }
 #endif
+  if (current_tick_rate_ != 0) {
+    tick_timer_service_unsubscribe();
+  }
 }
 
 void EventMonitor::Subscribe(BatterySubscriber* sub) {
@@ -169,4 +175,70 @@ void EventMonitor::HealthCallback(HealthEventType event, void* p) {
     em->NotifyHealth(event);
   }
 #endif
+}
+
+void EventMonitor::Subscribe(TimeSubscriber* sub, TimeUnits units) {
+  time_subscribers_.push_back({sub, units});
+  UpdateTickSubscription();
+
+  // Emulate behaviour of tick_timer_service_subscribe().
+  sub->TimeTick(GetTime(), TimeUnits(0));
+}
+
+void EventMonitor::Unsubscribe(TimeSubscriber* sub) {
+  for (int i = time_subscribers_.size() - 1; i >= 0; i--) {
+    if (time_subscribers_[i].subscriber == sub) {
+      time_subscribers_.del(time_subscribers_[i]);
+    }
+  }
+  UpdateTickSubscription();
+}
+
+void EventMonitor::TickCallback(struct tm* t, TimeUnits units) {
+  if (active_instance != NULL) {
+    active_instance->NotifyTime(t, units);
+  }
+}
+
+void EventMonitor::NotifyTime(struct tm* t, TimeUnits units) {
+  DEBUG_LOG("Time Tick[0x%x] - heap used %d, heap free %d", int(units),
+            (int)heap_bytes_used(), (int)heap_bytes_free());
+  for (const auto& sub : time_subscribers_) {
+    if ((sub.units & units) != 0) {
+      sub.subscriber->TimeTick(t, units);
+    }
+  }
+}
+
+TimeUnits EventMonitor::SmallestRequiredTimeUnit() {
+  auto all = TimeUnits(0);
+  for (const auto& sub : time_subscribers_) {
+    all |= sub.units;
+  }
+  if (all == 0) return TimeUnits(0);
+
+  for (auto unit :
+       {SECOND_UNIT, MINUTE_UNIT, HOUR_UNIT, DAY_UNIT, MONTH_UNIT, YEAR_UNIT}) {
+    if ((all & unit) != 0) {
+      return unit;
+    }
+  }
+  return TimeUnits(0);
+}
+
+void EventMonitor::UpdateTickSubscription() {
+  auto required = SmallestRequiredTimeUnit();
+  if (current_tick_rate_ != required) {
+    if (required == 0) {
+      tick_timer_service_unsubscribe();
+    } else {
+      tick_timer_service_subscribe(required, EventMonitor::TickCallback);
+    }
+    current_tick_rate_ = required;
+  }
+}
+
+struct tm* EventMonitor::GetTime() const {
+  time_t temp = time(NULL);
+  return localtime(&temp);
 }

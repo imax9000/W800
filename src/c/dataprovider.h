@@ -23,7 +23,8 @@ typedef std::bitset<int(Trigger::MAX)> TriggerMask;
 class DataProvider : public Settings::Subscriber,
                      public Weather::Subscriber,
                      public EventMonitor::BatterySubscriber,
-                     public EventMonitor::HealthSubscriber {
+                     public EventMonitor::HealthSubscriber,
+                     public EventMonitor::TimeSubscriber {
  public:
   DataProvider(Settings& conf, Weather& weather, EventMonitor& em);
   ~DataProvider();
@@ -34,6 +35,7 @@ class DataProvider : public Settings::Subscriber,
   virtual void WeatherUpdated();
   virtual void BatteryStateChanged(BatteryState);
   virtual void HealthMetricsChanged(const HealthMetrics&);
+  virtual void TimeTick(struct tm*, TimeUnits);
 
   class Subscriber {
    public:

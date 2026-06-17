@@ -66,11 +66,13 @@ DataProvider::DataProvider(Settings& conf, Weather& weather, EventMonitor& em)
   weather_.Subscribe(this);
   em_.Subscribe(static_cast<EventMonitor::BatterySubscriber*>(this));
   em_.Subscribe(static_cast<EventMonitor::HealthSubscriber*>(this));
+  em_.Subscribe(this, DAY_UNIT);
 }
 
 DataProvider::~DataProvider() {
   em_.Unsubscribe(static_cast<EventMonitor::BatterySubscriber*>(this));
   em_.Unsubscribe(static_cast<EventMonitor::HealthSubscriber*>(this));
+  em_.Unsubscribe(static_cast<EventMonitor::TimeSubscriber*>(this));
   weather_.Unsubscribe(this);
 }
 
@@ -106,6 +108,10 @@ void DataProvider::BatteryStateChanged(BatteryState) {
 
 void DataProvider::HealthMetricsChanged(const HealthMetrics&) {
   NotifySubscribers(Trigger::Health);
+}
+
+void DataProvider::TimeTick(struct tm* t, TimeUnits units) {
+  NotifySubscribers(Trigger::Date);
 }
 
 void DataProvider::GetData(DataSource source, BufferView& buf, InfoSlot slot) {
