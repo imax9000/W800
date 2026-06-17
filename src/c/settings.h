@@ -281,23 +281,21 @@ struct ClaySettings {
   GColor displayBorderColor;
 };
 
-extern ClaySettings conf;
-
 class Settings {
  public:
   Settings();
-  const ClaySettings &data() const { return conf; }
-  status_t load() { return conf.load(); }
-  status_t save() { return conf.save(); }
+  const ClaySettings &data() const { return conf_; }
+  status_t load() { return conf_.load(); }
+  status_t save() { return conf_.save(); }
   bool ProcessMessage(Dict *dict) {
-    auto r = conf.ProcessMessage(dict);
+    auto r = conf_.ProcessMessage(dict);
     NotifySubscribers();
     return r;
   }
   InfoSlotConfig SlotConfig(InfoSlot slot) const {
-    return conf.SlotConfig(slot);
+    return conf_.SlotConfig(slot);
   }
-  char TemperatureUnit() const { return conf.TemperatureUnit(); }
+  char TemperatureUnit() const { return conf_.TemperatureUnit(); }
   uint32_t WeatherUpdateInterval() const;
 
   class Subscriber {
@@ -313,5 +311,5 @@ class Settings {
   void NotifySubscribers();
 
   Vector<Subscriber *> subscribers_;
-  ClaySettings &conf_;
+  ClaySettings conf_;
 };

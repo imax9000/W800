@@ -103,7 +103,7 @@ uint32_t ClaySettings::MessageKey::BrandingLabel;
 uint32_t ClaySettings::MessageKey::BrandingStyle;
 uint32_t ClaySettings::MessageKey::BatteryStyle;
 
-Settings::Settings() : conf_(conf) { InitMessageKeys(); }
+Settings::Settings() { InitMessageKeys(); }
 
 void Settings::InitMessageKeys() {
   if (ClaySettings::MessageKey::Color::Background != 0) return;
@@ -175,8 +175,6 @@ void Settings::InitMessageKeys() {
   ClaySettings::MessageKey::BatteryStyle = MESSAGE_KEY_bConf + 6;
 }
 
-ClaySettings conf;
-
 void ClaySettings::reset() {
   version = VERSION;
 
@@ -241,26 +239,26 @@ void ClaySettings::reset() {
 
 status_t ClaySettings::load() {
   // Load the default settings
-  conf.reset();
+  reset();
   // Read settings from persistent storage, if they exist
-  int ret = persist_read_data(SETTINGS_KEY, &conf, sizeof(conf));
+  int ret = persist_read_data(SETTINGS_KEY, this, sizeof(*this));
   DEBUG_LOG("Config: Persistent Settings Loaded (%d)", ret);
   if (ret == E_DOES_NOT_EXIST) {
     return ret;
   }
 
   // reset if the settings are not for the current version
-  if (conf.version != VERSION) {
+  if (version != VERSION) {
     APP_LOG(APP_LOG_LEVEL_INFO,
             "Config: Config from old version, clearing (sorry!)");
-    conf.reset();
+    reset();
     return E_ERROR;
   }
   return S_SUCCESS;
 }
 
 status_t ClaySettings::save() {
-  int ret = persist_write_data(SETTINGS_KEY, &conf, sizeof(conf));
+  int ret = persist_write_data(SETTINGS_KEY, this, sizeof(*this));
   DEBUG_LOG("Config: Persistent Settings Saved: (%d)", ret);
   if (ret < 0) {
     return ret;
@@ -282,10 +280,10 @@ char ClaySettings::TemperatureUnit() const {
 uint32_t Settings::WeatherUpdateInterval() const {
   if (conf_.weatherUpdateRate < 15) {
     // Hours
-    return conf.weatherUpdateRate * 3600;
+    return conf_.weatherUpdateRate * 3600;
   }
   // Otherwise, minutes.
-  return conf.weatherUpdateRate * 60;
+  return conf_.weatherUpdateRate * 60;
 }
 
 DataSource regularDataSource(RegularDataSource v) {
