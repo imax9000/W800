@@ -3,9 +3,11 @@
 #include "pebble.h"
 #include "vector.h"
 
+class Settings;
+
 class TapMonitor {
  public:
-  TapMonitor();
+  TapMonitor(Settings&);
   ~TapMonitor();
 
   TapMonitor(TapMonitor const&) = delete;
@@ -29,5 +31,6 @@ class TapMonitor {
   // Note: set to non-NULL only while a timer is running.
   AppTimer* timer_ = NULL;
 
+  Settings& settings_;
   Vector<Subscriber*> subscribers_;
 };

@@ -39,7 +39,7 @@ void Weather::InitMessageKeys() {
 }
 
 // Clear weather persistent weather data.
-void WeatherData::reset() {
+void WeatherData::reset(Settings &conf) {
   provider = 0;
   timeStamp = 0;
   strcpy(tempCur, "");
@@ -47,7 +47,7 @@ void WeatherData::reset() {
   strcpy(tempMax, "");
   strcpy(sunset, "");
   strcpy(sunrise, "");
-  strcpy(location, conf.enWeather ? "No data." : "Disabled.");
+  strcpy(location, conf.data().enWeather ? "No data." : "Disabled.");
   strcpy(condMain, "");
   strcpy(condDesc, "");
   strcpy(condForecast, "");
@@ -60,8 +60,9 @@ void WeatherData::reset() {
 
 // Sets a Weather box Data
 void setWeatherData(TextLayer *layer, char *inBuf, unsigned char bufSize,
-                    bool tap) {
+                    bool tap, Settings &settings) {
   DEBUG_LOG("setWeatherData");
+  auto conf = settings.data();
   if ((tap && tapTrigger) || (!tap && !tapTrigger)) {
     WeatherDataSource confValue = WeatherDataSource::Blank;
     char unit[3];
@@ -155,11 +156,11 @@ status_t WeatherData::load(Settings &conf) {
       // timeNow: [%lu], age: [%lu] seconds)", weather.provider,
       // conf.weatherProvider, weather.timeStamp, time(NULL),
       // time(NULL)-weather.timeStamp);
-      reset();
+      reset(conf);
     }
     return S_SUCCESS;
   } else {
-    reset();
+    reset(conf);
     return S_NO_ACTION_REQUIRED;
   }
 }

@@ -40,7 +40,7 @@ struct WeatherData {
 
   status_t load(Settings &conf);
   status_t save();
-  void reset();
+  void reset(Settings &conf);
 };
 
 class Weather : public AppMessage::ReadySubscriber,
@@ -52,7 +52,7 @@ class Weather : public AppMessage::ReadySubscriber,
   WeatherData &data() { return weather_; }
   status_t load() { return weather_.load(settings_); }
   status_t save() { return weather_.save(); }
-  void reset() { return weather_.reset(); }
+  void reset() { return weather_.reset(settings_); }
   void RequestUpdate();
   bool ProcessMessage(Dict *dict);
   bool stale() const;

@@ -31,7 +31,7 @@ int main(void) {
   auto conf = make_unique<Settings>();
   conf->load();
 
-  auto tm = make_unique<TapMonitor>();
+  auto tm = make_unique<TapMonitor>(*conf.get());
   auto em = make_unique<EventMonitor>();
 
   auto weather = make_unique<Weather>(*conf.get());

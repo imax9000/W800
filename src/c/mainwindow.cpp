@@ -125,7 +125,7 @@ void MainWindow::OnLoad() {
   DEBUG_LOG("Main Window Load - heap used %d, heap free %d",
             (int)heap_bytes_used(), (int)heap_bytes_free());
 
-  window_set_background_color(window_, conf.bgColor);
+  window_set_background_color(window_, settings_.data().bgColor);
 
   // Get information about the Window
   Layer *window_layer = window_get_root_layer(window_);
@@ -156,18 +156,25 @@ void MainWindow::OnLoad() {
 #endif
   s_bitmap_brand_logo = gbitmap_create_as_sub_bitmap(
       s_bitmap_sheet_branding,
-      GRect(0, (conf.brandingLogo > 0 ? (conf.brandingLogo - 1) * 16 : 0), 52,
-            16));
+      GRect(0,
+            (settings_.data().brandingLogo > 0
+                 ? (settings_.data().brandingLogo - 1) * 16
+                 : 0),
+            52, 16));
   s_bitmap_brand_top = gbitmap_create_as_sub_bitmap(
       s_bitmap_sheet_branding,
-      GRect(52, (conf.brandingTop > 0 ? (conf.brandingTop - 1) * 9 : 0), 76,
-            9));
+      GRect(52,
+            (settings_.data().brandingTop > 0
+                 ? (settings_.data().brandingTop - 1) * 9
+                 : 0),
+            76, 9));
   s_bitmap_brand_bottom = gbitmap_create_as_sub_bitmap(
       s_bitmap_sheet_branding,
-      GRect(
-          0,
-          (conf.brandingBottom > 0 ? ((conf.brandingBottom - 1) * 12) + 48 : 0),
-          128, 12));
+      GRect(0,
+            (settings_.data().brandingBottom > 0
+                 ? ((settings_.data().brandingBottom - 1) * 12) + 48
+                 : 0),
+            128, 12));
   s_bitmap_toggle_enabled =
       gbitmap_create_as_sub_bitmap(s_bitmap_sheet_toggles, GRect(46, 0, 17, 4));
   s_bitmap_toggle_battery =
@@ -176,7 +183,7 @@ void MainWindow::OnLoad() {
       gbitmap_create_as_sub_bitmap(s_bitmap_sheet_toggles, GRect(46, 8, 17, 4));
   s_bitmap_toggle_label = gbitmap_create_as_sub_bitmap(
       s_bitmap_sheet_toggles,
-      GRect((conf.toggleBold == true ? 23 : 0), 0, 23, 20));
+      GRect((settings_.data().toggleBold == true ? 23 : 0), 0, 23, 20));
   s_bitmap_toggle_pm =
       gbitmap_create_as_sub_bitmap(s_bitmap_sheet_toggles, GRect(46, 12, 6, 7));
 
@@ -184,22 +191,22 @@ void MainWindow::OnLoad() {
             (int)heap_bytes_used(), (int)heap_bytes_free());
 
   auto cornerPalette = gbitmap_get_palette(s_bitmap_background);
-  cornerPalette[0] = conf.displayBorderColor;
-  cornerPalette[1] = conf.bgColor;
-  cornerPalette[2] = conf.displayColor;
-  cornerPalette[3] = conf.displayColor;
+  cornerPalette[0] = settings_.data().displayBorderColor;
+  cornerPalette[1] = settings_.data().bgColor;
+  cornerPalette[2] = settings_.data().displayColor;
+  cornerPalette[3] = settings_.data().displayColor;
 
   auto brandingPalette = gbitmap_get_palette(s_bitmap_sheet_branding);
-  brandingPalette[0] = conf.bgBrandColor;
-  brandingPalette[1] = conf.bgColor;
+  brandingPalette[0] = settings_.data().bgBrandColor;
+  brandingPalette[1] = settings_.data().bgColor;
 
   auto brandingPalette2 = gbitmap_get_palette(s_bitmap_brand_labels);
-  brandingPalette2[0] = conf.bgBrandColor;
-  brandingPalette2[1] = conf.bgColor;
+  brandingPalette2[0] = settings_.data().bgBrandColor;
+  brandingPalette2[1] = settings_.data().bgColor;
 
   auto togglePalette = gbitmap_get_palette(s_bitmap_sheet_toggles);
-  togglePalette[0] = conf.displayTextColor;
-  togglePalette[1] = conf.displayColor;
+  togglePalette[0] = settings_.data().displayTextColor;
+  togglePalette[1] = settings_.data().displayColor;
 
   DEBUG_LOG("Creating layers - heap used %d, heap free %d",
             (int)heap_bytes_used(), (int)heap_bytes_free());
@@ -236,37 +243,40 @@ void MainWindow::OnLoad() {
   DEBUG_LOG("Configuring Layers - heap used %d", (int)heap_bytes_used());
 
   // Configure Main Time Layers
-  if (conf.mainTimeStyle == 1) {
+  if (settings_.data().mainTimeStyle == 1) {
     editTextLayer(
         s_layer_hour,
         GRect(kScreen.left() + 18, kScreen.top() + 48, kScreen.size.w - 36, 70),
-        conf.displayTextColor, GColorClear, s_font_hour, GTextAlignmentRight);
+        settings_.data().displayTextColor, GColorClear, s_font_hour,
+        GTextAlignmentRight);
     layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
                     GRect(kScreen.left() + 25, kScreen.top() + 55, 10, 11));
-  } else if (conf.mainTimeStyle == 2) {
+  } else if (settings_.data().mainTimeStyle == 2) {
     editTextLayer(
         s_layer_hour,
         GRect(kScreen.left() - 8, kScreen.top() + 45, kDisplay.w, 100),
-        conf.displayTextColor, GColorClear, s_font_hour_big,
+        settings_.data().displayTextColor, GColorClear, s_font_hour_big,
         GTextAlignmentRight);
     layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
                     GRect(SCREENLEFT + 12, SCREENTOP + 52, 10, 11));
-  } else if (conf.mainTimeStyle == 3) {
-    editTextLayer(
-        s_layer_hour, GRect(kScreen.left() + 3, kScreen.top() + 48, 100, 70),
-        conf.displayTextColor, GColorClear, s_font_hour, GTextAlignmentRight);
-    editTextLayer(
-        s_layer_second, GRect(SCREENLEFT + 96, SCREENTOP + 58, 40, 40),
-        conf.displayTextColor, GColorClear, s_font_second, GTextAlignmentRight);
+  } else if (settings_.data().mainTimeStyle == 3) {
+    editTextLayer(s_layer_hour,
+                  GRect(kScreen.left() + 3, kScreen.top() + 48, 100, 70),
+                  settings_.data().displayTextColor, GColorClear, s_font_hour,
+                  GTextAlignmentRight);
+    editTextLayer(s_layer_second,
+                  GRect(SCREENLEFT + 96, SCREENTOP + 58, 40, 40),
+                  settings_.data().displayTextColor, GColorClear, s_font_second,
+                  GTextAlignmentRight);
     layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
                     GRect(SCREENLEFT + 10, SCREENTOP + 55, 10, 11));
   }
 
   // Four Char Layer
-  if (conf.fourData != RegularDataSource::Disabled ||
-      conf.fourDataTap != RegularDataSource::Disabled)
+  if (settings_.data().fourData != RegularDataSource::Disabled ||
+      settings_.data().fourDataTap != RegularDataSource::Disabled)
     editTextLayer(s_layer_4char, Rect(kScreen.origin, 64, 20).Translate(9, 4),
-                  conf.displayTextColor, GColorClear, s_font_4char,
+                  settings_.data().displayTextColor, GColorClear, s_font_4char,
                   GTextAlignmentRight);
 
   // Top Infobar
@@ -282,22 +292,24 @@ void MainWindow::OnLoad() {
     auto right = left;
     right.origin.x = bar.origin.x + bar.size.w - right.size.w;
 
-    if (conf.infoLeftStyle == 1) left.origin.y++;
-    if (conf.infoRightStyle == 1) right.origin.y++;
+    if (settings_.data().infoLeftStyle == 1) left.origin.y++;
+    if (settings_.data().infoRightStyle == 1) right.origin.y++;
 
-    if (conf.infoLeftStyle != 0) {
-      GFont font =
-          (conf.infoLeftStyle == 1) ? s_font_infosmall : s_font_infobig;
+    if (settings_.data().infoLeftStyle != 0) {
+      GFont font = (settings_.data().infoLeftStyle == 1) ? s_font_infosmall
+                                                         : s_font_infobig;
 
-      editTextLayer(s_layer_infobar_left, left, conf.displayTextColor,
-                    GColorClear, font, GTextAlignmentCenter);
+      editTextLayer(s_layer_infobar_left, left,
+                    settings_.data().displayTextColor, GColorClear, font,
+                    GTextAlignmentCenter);
     }
-    if (conf.infoRightStyle != 0) {
-      GFont font =
-          (conf.infoRightStyle == 1) ? s_font_infosmall : s_font_infobig;
+    if (settings_.data().infoRightStyle != 0) {
+      GFont font = (settings_.data().infoRightStyle == 1) ? s_font_infosmall
+                                                          : s_font_infobig;
 
-      editTextLayer(s_layer_infobar_right, right, conf.displayTextColor,
-                    GColorClear, font, GTextAlignmentCenter);
+      editTextLayer(s_layer_infobar_right, right,
+                    settings_.data().displayTextColor, GColorClear, font,
+                    GTextAlignmentCenter);
     }
   }
 
@@ -307,7 +319,7 @@ void MainWindow::OnLoad() {
     const uint16_t hcrop = 10;
     auto bar = GRect(SCREENLEFT - 4 + hcrop, SCREENTOP + 90,
                      kDisplay.w - hcrop * 2, 20);
-    if (conf.bottomStyle == 1) bar.origin.y++;
+    if (settings_.data().bottomStyle == 1) bar.origin.y++;
     uint16_t halfWidth = (bar.size.w - kBottomSlotGap) / 2;
 
     auto left = bar;
@@ -316,24 +328,27 @@ void MainWindow::OnLoad() {
     auto right = left;
     right.origin.x = bar.origin.x + bar.size.w - right.size.w;
 
-    GFont font = (conf.bottomStyle == 1) ? s_font_infosmall : s_font_infobig;
+    GFont font =
+        (settings_.data().bottomStyle == 1) ? s_font_infosmall : s_font_infobig;
 
-    editTextLayer(s_layer_bottombar, bar, conf.displayTextColor, GColorClear,
-                  font, GTextAlignmentCenter);
-    editTextLayer(s_layer_bottombar_left, left, conf.displayTextColor,
+    editTextLayer(s_layer_bottombar, bar, settings_.data().displayTextColor,
                   GColorClear, font, GTextAlignmentCenter);
-    editTextLayer(s_layer_bottombar_right, right, conf.displayTextColor,
-                  GColorClear, font, GTextAlignmentCenter);
+    editTextLayer(s_layer_bottombar_left, left,
+                  settings_.data().displayTextColor, GColorClear, font,
+                  GTextAlignmentCenter);
+    editTextLayer(s_layer_bottombar_right, right,
+                  settings_.data().displayTextColor, GColorClear, font,
+                  GTextAlignmentCenter);
   }
 
   // Weather Box layer
   editTextLayer(
       s_layer_weatherTop, GRect(SCREENLEFT - 4, SCREENTOP - 29 - 4, 144, 28),
-      conf.bgTextColor, GColorClear, fonts_get_system_font(FONT_KEY_GOTHIC_14),
-      GTextAlignmentCenter);
+      settings_.data().bgTextColor, GColorClear,
+      fonts_get_system_font(FONT_KEY_GOTHIC_14), GTextAlignmentCenter);
   editTextLayer(s_layer_weatherBottom,
                 GRect(SCREENLEFT - 4, SCREENTOP - 29 + 139, 144, 28),
-                conf.bgTextColor, GColorClear,
+                settings_.data().bgTextColor, GColorClear,
                 fonts_get_system_font(FONT_KEY_GOTHIC_14),
                 GTextAlignmentCenter);
   text_layer_set_overflow_mode(s_layer_weatherTop, GTextOverflowModeWordWrap);
@@ -344,23 +359,23 @@ void MainWindow::OnLoad() {
 
   // Sets the layer hidden or visible based on config
   layer_set_hidden(text_layer_get_layer(s_layer_hour),
-                   conf.mainTimeStyle == 0 ? true : false);
+                   settings_.data().mainTimeStyle == 0 ? true : false);
   layer_set_hidden(text_layer_get_layer(s_layer_second),
-                   conf.mainTimeStyle != 3 ? true : false);
+                   settings_.data().mainTimeStyle != 3 ? true : false);
   layer_set_hidden(text_layer_get_layer(s_layer_4char),
-                   (conf.fourData == RegularDataSource::Disabled &&
-                    conf.fourDataTap == RegularDataSource::Disabled)
+                   (settings_.data().fourData == RegularDataSource::Disabled &&
+                    settings_.data().fourDataTap == RegularDataSource::Disabled)
                        ? true
                        : false);
   layer_set_hidden(text_layer_get_layer(s_layer_infobar_left),
-                   conf.infoLeftStyle == 0 ? true : false);
+                   settings_.data().infoLeftStyle == 0 ? true : false);
   layer_set_hidden(text_layer_get_layer(s_layer_infobar_right),
-                   conf.infoRightStyle == 0 ? true : false);
+                   settings_.data().infoRightStyle == 0 ? true : false);
   layer_set_hidden(text_layer_get_layer(s_layer_bottombar), true);
   layer_set_hidden(text_layer_get_layer(s_layer_bottombar_left),
-                   conf.bottomStyle == 0 ? true : false);
+                   settings_.data().bottomStyle == 0 ? true : false);
   layer_set_hidden(text_layer_get_layer(s_layer_bottombar_right),
-                   conf.bottomStyle == 0 ? true : false);
+                   settings_.data().bottomStyle == 0 ? true : false);
 
   // Marks bg and toggle layer dirty to force a redraw
   layer_mark_dirty(s_layer_background);
@@ -389,7 +404,7 @@ void MainWindow::OnLoad() {
 
   DEBUG_LOG("Main Window Loaded - heap used %d", (int)heap_bytes_used());
 
-  if (conf.mainTimeStyle == 3)
+  if (settings_.data().mainTimeStyle == 3)
     em_.Subscribe(this, SECOND_UNIT);
   else
     em_.Subscribe(this, MINUTE_UNIT);
@@ -467,19 +482,19 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
   // Draw the BG bitmap
   // graphics_context_set_compositing_mode(ctx, GCompOpAssign);
 
-  // graphics_context_set_fill_color(ctx, conf.bgColor);
+  // graphics_context_set_fill_color(ctx, settings_.data().bgColor);
   // graphics_fill_rect(ctx, GRect(0, 0, 180, 180), 0, 0);
 
   // Draw the display box
-  graphics_context_set_fill_color(ctx, conf.displayColor);
+  graphics_context_set_fill_color(ctx, settings_.data().displayColor);
   graphics_fill_rect(ctx, kScreen.Grow(3), 0, GCornerNone);
-  graphics_context_set_fill_color(ctx, conf.displayBorderColor);
+  graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
   graphics_fill_rect(ctx, kScreen.Grow(2), 0, GCornerNone);
-  graphics_context_set_fill_color(ctx, conf.displayColor);
+  graphics_context_set_fill_color(ctx, settings_.data().displayColor);
   graphics_fill_rect(ctx, kScreen, 0, GCornerNone);
 
   // Draw the corners
-  graphics_context_set_fill_color(ctx, conf.bgColor);
+  graphics_context_set_fill_color(ctx, settings_.data().bgColor);
 #if defined(PBL_RECT)
   const Rect corners = kScreen.Grow(4);
 
@@ -508,15 +523,15 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
 #endif
 
   // Show the W800 border...
-  if (conf.brandingStyle == 1) {
+  if (settings_.data().brandingStyle == 1) {
     graphics_draw_bitmap_in_rect(
         ctx, s_bitmap_brand_bg,
         GRect(SCREENLEFT + 3, SCREENTOP + 3,
               gbitmap_get_bounds(s_bitmap_brand_bg).size.w,
               gbitmap_get_bounds(s_bitmap_brand_bg).size.h));
-  } else if (conf.brandingStyle == 2) {
+  } else if (settings_.data().brandingStyle == 2) {
     // ..or draw the UI Lines for W86
-    graphics_context_set_fill_color(ctx, conf.displayBorderColor);
+    graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
     graphics_fill_rect(ctx, GRect(SCREENLEFT, SCREENTOP + 25, 75, 2), 0,
                        GCornerNone);
     graphics_fill_rect(ctx, GRect(SCREENLEFT + 75, SCREENTOP + 25, 1, 1), 0,
@@ -525,9 +540,10 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
                        GCornerNone);
   }
 
-  if (conf.brandingStyle != 0 && conf.brandingStyle != 3) {
+  if (settings_.data().brandingStyle != 0 &&
+      settings_.data().brandingStyle != 3) {
     // Draw Toggle line
-    graphics_context_set_fill_color(ctx, conf.displayBorderColor);
+    graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
     graphics_fill_rect(
         ctx,
         GRect(SCREENLEFT + 79, SCREENTOP + 26, PBL_IF_RECT_ELSE(57, 68), 1), 0,
@@ -538,10 +554,11 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
         GCornerNone);
   }
 
-  if (conf.brandingStyle != 0 && conf.brandingStyle != 2 &&
-      conf.brandingStyle != 4) {
+  if (settings_.data().brandingStyle != 0 &&
+      settings_.data().brandingStyle != 2 &&
+      settings_.data().brandingStyle != 4) {
     // Draw Bottom Line
-    graphics_context_set_fill_color(ctx, conf.displayBorderColor);
+    graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
     graphics_fill_rect(
         ctx,
         GRect(PBL_IF_RECT_ELSE(kScreen.left(), SCREENLEFT - 8),
@@ -551,29 +568,31 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
   }
 
   // If weather box is empty, draw the branding.
-  if ((!tapTrigger && conf.weatherBoxTop == WeatherDataSource::Disabled) ||
-      (tapTrigger && conf.weatherBoxTopTap == WeatherDataSource::Disabled)) {
+  if ((!tapTrigger &&
+       settings_.data().weatherBoxTop == WeatherDataSource::Disabled) ||
+      (tapTrigger &&
+       settings_.data().weatherBoxTopTap == WeatherDataSource::Disabled)) {
 #if defined(PBL_RECT)
-    if (conf.brandingTop != 0)
+    if (settings_.data().brandingTop != 0)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_top,
           GRect(SCREENLEFT + 56, SCREENTOP - 20,
                 gbitmap_get_bounds(s_bitmap_brand_top).size.w,
                 gbitmap_get_bounds(s_bitmap_brand_top).size.h));
-    if (conf.brandingLogo != 0)
+    if (settings_.data().brandingLogo != 0)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_logo,
           GRect(SCREENLEFT + 4, SCREENTOP - 23,
                 gbitmap_get_bounds(s_bitmap_brand_logo).size.w,
                 gbitmap_get_bounds(s_bitmap_brand_logo).size.h));
 #else
-    if (conf.brandingLogo != 0)
+    if (settings_.data().brandingLogo != 0)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_logo,
           GRect(90 - (gbitmap_get_bounds(s_bitmap_brand_logo).size.w / 2), 9,
                 gbitmap_get_bounds(s_bitmap_brand_logo).size.w,
                 gbitmap_get_bounds(s_bitmap_brand_logo).size.h));
-    if (conf.brandingTop != 0)
+    if (settings_.data().brandingTop != 0)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_top,
           GRect(90 - (gbitmap_get_bounds(s_bitmap_brand_top).size.w / 2),
@@ -585,9 +604,11 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
 
 // Bottom Branding
 #if defined(PBL_RECT)
-  if ((!tapTrigger && conf.weatherBoxBottom == WeatherDataSource::Disabled) ||
-      (tapTrigger && conf.weatherBoxBottomTap == WeatherDataSource::Disabled)) {
-    if (conf.brandingBottom != 0)
+  if ((!tapTrigger &&
+       settings_.data().weatherBoxBottom == WeatherDataSource::Disabled) ||
+      (tapTrigger &&
+       settings_.data().weatherBoxBottomTap == WeatherDataSource::Disabled)) {
+    if (settings_.data().brandingBottom != 0)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_bottom,
           GRect(SCREENLEFT + 4, SCREENTOP + 121,
@@ -598,7 +619,7 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
 
 // NExt/Prev/Light labels
 #if defined(PBL_RECT)
-  if (conf.brandingLabel != 0) {
+  if (settings_.data().brandingLabel != 0) {
     graphics_draw_bitmap_in_rect(
         ctx, s_bitmap_brand_labels,
         GRect(SCREENLEFT - 9, SCREENTOP - 50,
@@ -630,11 +651,11 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
 
   // Battery
   auto battery = em_.GetBatteryState();
-  if (conf.batteryStyle == 1) {
+  if (settings_.data().batteryStyle == 1) {
     // Full bar
     if (battery.level >= 1 || battery.status == BatteryState::Charging) {
-      graphics_context_set_fill_color(ctx, conf.displayTextColor);
-      graphics_context_set_stroke_color(ctx, conf.displayTextColor);
+      graphics_context_set_fill_color(ctx, settings_.data().displayTextColor);
+      graphics_context_set_stroke_color(ctx, settings_.data().displayTextColor);
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_toggle_charge,
           GRect(28, 0, gbitmap_get_bounds(s_bitmap_toggle_charge).size.w,
@@ -653,7 +674,7 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
             GCornerNone);
       }
     }
-  } else if (conf.batteryStyle == 2) {
+  } else if (settings_.data().batteryStyle == 2) {
     // Text
     char batBuf[8];
     if (battery.level >= 1 || battery.status == BatteryState::Charging) {
@@ -663,14 +684,14 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
     } else {
       snprintf(batBuf, sizeof(batBuf), "!!!");
     }
-    graphics_context_set_text_color(ctx, conf.displayTextColor);
+    graphics_context_set_text_color(ctx, settings_.data().displayTextColor);
     graphics_draw_text(ctx, batBuf, s_font_bat, GRect(26, -11, 16, 16),
                        GTextOverflowModeWordWrap, GTextAlignmentRight, NULL);
   } else {
     if (battery.level >= 1 || battery.status == BatteryState::Charging) {
       // Toggle button
-      graphics_context_set_fill_color(ctx, conf.displayTextColor);
-      graphics_context_set_stroke_color(ctx, conf.displayTextColor);
+      graphics_context_set_fill_color(ctx, settings_.data().displayTextColor);
+      graphics_context_set_stroke_color(ctx, settings_.data().displayTextColor);
       graphics_draw_bitmap_in_rect(
           ctx,
           (battery.status == BatteryState::Charging ? s_bitmap_toggle_charge
@@ -718,22 +739,23 @@ static inline const char *TimeFormat(bool show_zero) {
 // Time update function
 void MainWindow::TimeTick(struct tm *tick_time, TimeUnits units_changed) {
   // Hourly Vibration
-  if (units_changed & HOUR_UNIT && !quiet_time_is_active() && conf.hourVibe) {
-    Vibes::GetInstance().Do(Vibes::Pattern(conf.hourVibe));
+  if (units_changed & HOUR_UNIT && !quiet_time_is_active() &&
+      settings_.data().hourVibe) {
+    Vibes::GetInstance().Do(Vibes::Pattern(settings_.data().hourVibe));
   }
 
   char tmp[8] = {0};
   auto buf = BufferView(tmp, sizeof(tmp));
 
   // Time, Seconds
-  if (conf.mainTimeStyle == 3 && (units_changed & SECOND_UNIT)) {
+  if (settings_.data().mainTimeStyle == 3 && (units_changed & SECOND_UNIT)) {
     buf.strftime("%S", tick_time);
     s_layer_second.UpdateText(buf);
   }
 
   // Time, Minutes/Hours
   if (units_changed & MINUTE_UNIT) {
-    buf.strftime(TimeFormat(conf.showZero), tick_time);
+    buf.strftime(TimeFormat(settings_.data().showZero), tick_time);
     s_layer_hour.UpdateText(buf);
 
     bool pm_hidden = true;

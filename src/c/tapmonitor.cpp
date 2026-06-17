@@ -6,7 +6,7 @@
 static bool already_constructed_ = false;
 static TapMonitor* active_instance = NULL;
 
-TapMonitor::TapMonitor() {
+TapMonitor::TapMonitor(Settings& settings) : settings_(settings) {
   if (already_constructed_) {
     APP_LOG(APP_LOG_LEVEL_ERROR,
             "One instance of TapMonitor was already created before");
@@ -32,7 +32,7 @@ void TapMonitor::TapCallback(AccelAxisType axis, int32_t direction) {
 }
 
 void TapMonitor::HandleTap(AccelAxisType axis, int32_t direction) {
-  if (conf.tapDuration <= 0) {
+  if (settings_.data().tapDuration <= 0) {
     return;
   }
   if (Vibes::GetInstance().InvokedRecently()) {
@@ -44,7 +44,7 @@ void TapMonitor::HandleTap(AccelAxisType axis, int32_t direction) {
     return;
   }
   NotifySubscribers(true);
-  timer_ = app_timer_register(conf.tapDuration * 1000,
+  timer_ = app_timer_register(settings_.data().tapDuration * 1000,
                               TapMonitor::HandleTimeout, this);
 }
 
