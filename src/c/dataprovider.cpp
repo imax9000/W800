@@ -236,13 +236,13 @@ void DataProvider::GetData(DataSource source, BufferView& buf, InfoSlot slot) {
       snprintf(buf.data(), buf.capacity(), "%5.5s", weather_.data().sunset);
       return;
     case DataSource::DayOfMonth:
-      buf.strftime("%d", timestamp);
+      settings_.data().dateStyle.FormatDay(buf, timestamp);
       return;
     case DataSource::WeekNumber:
       buf.strftime("%U", timestamp);
       return;
     case DataSource::MonthNumber:
-      buf.strftime("%m", timestamp);
+      settings_.data().dateStyle.FormatMonth(buf, timestamp);
       return;
 
     case DataSource::Location:
