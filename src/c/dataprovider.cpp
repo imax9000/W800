@@ -130,7 +130,8 @@ void DataProvider::GetData(DataSource source, BufferView& buf, InfoSlot slot) {
       buf.strftime("%b", timestamp);
       return;
     case DataSource::Date:
-      buf = getDateString(slot == InfoSlot::FourChar, 0);
+      settings_.data().dateStyle.FormatDate(buf, timestamp,
+                                            buf.capacity() <= 5);
       return;
     case DataSource::Year:
       buf.strftime("%Y", timestamp);

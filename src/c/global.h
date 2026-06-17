@@ -27,4 +27,3 @@ char *getSlotData(char *inBuf, bool tap);
 void init();
 void editTextLayer(TextLayer *layer, GRect location, GColor colour,
                    GColor background, GFont font, GTextAlignment alignment);
-char *getDateString(bool four, unsigned char mode);

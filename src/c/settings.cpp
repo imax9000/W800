@@ -8,6 +8,56 @@
 #include "global.h"
 #include "vibes.h"
 
+// This should've been strftime(3) format strings, but Pebble's implementation
+// has no way to produce space-padded month number.
+static const char kDateFormat[][14] = {
+    [0] = "",
+    [DateStyle::MonthDay] = "%2d-%2d",
+    [DateStyle::MonthPaddedDay] = "%2d-%02d",
+    [DateStyle::PaddedMonthDay] = "%02d-%2d",
+    [DateStyle::PaddedMonthPaddedDay] = "%02d-%02d",
+    [DateStyle::DayMonth] = "%2d-%2d",
+    [DateStyle::DayPaddedMonth] = "%2d-%02d",
+    [DateStyle::PaddedDayMonth] = "%02d-%2d",
+    [DateStyle::PaddedDayPaddedMonth] = "%02d-%02d",
+};
+static const size_t kNumDateFormats =
+    sizeof(kDateFormat) / sizeof(kDateFormat[0]);
+
+static const char kShortDateFormat[kNumDateFormats][13] = {
+    [0] = "",
+    [DateStyle::MonthDay] = "%2d%2d",
+    [DateStyle::MonthPaddedDay] = "%2d%02d",
+    [DateStyle::PaddedMonthDay] = "%02d%2d",
+    [DateStyle::PaddedMonthPaddedDay] = "%02d%02d",
+    [DateStyle::DayMonth] = "%2d%2d",
+    [DateStyle::DayPaddedMonth] = "%2d%02d",
+    [DateStyle::PaddedDayMonth] = "%02d%2d",
+    [DateStyle::PaddedDayPaddedMonth] = "%02d%02d",
+};
+static const char kDayFormat[kNumDateFormats][5] = {
+    [0] = "",
+    [DateStyle::MonthDay] = "%2d",
+    [DateStyle::MonthPaddedDay] = "%02d",
+    [DateStyle::PaddedMonthDay] = "%2d",
+    [DateStyle::PaddedMonthPaddedDay] = "%02d",
+    [DateStyle::DayMonth] = "%2d",
+    [DateStyle::DayPaddedMonth] = "%2d",
+    [DateStyle::PaddedDayMonth] = "%02d",
+    [DateStyle::PaddedDayPaddedMonth] = "%02d",
+};
+static const char kMonthFormat[kNumDateFormats][5] = {
+    [0] = "",
+    [DateStyle::MonthDay] = "%2d",
+    [DateStyle::MonthPaddedDay] = "%2d",
+    [DateStyle::PaddedMonthDay] = "%02d",
+    [DateStyle::PaddedMonthPaddedDay] = "%02d",
+    [DateStyle::DayMonth] = "%2d",
+    [DateStyle::DayPaddedMonth] = "%02d",
+    [DateStyle::PaddedDayMonth] = "%2d",
+    [DateStyle::PaddedDayPaddedMonth] = "%02d",
+};
+
 uint32_t ClaySettings::MessageKey::Color::Background;
 uint32_t ClaySettings::MessageKey::Color::BackgroundText;
 uint32_t ClaySettings::MessageKey::Color::Display;
@@ -146,7 +196,7 @@ void ClaySettings::reset() {
   tapDuration = 3;
   showZero = true;
   mainTimeStyle = 2;
-  dateStyle = 2;
+  dateStyle = DateStyle::MonthPaddedDay;
   brandingStyle = 1;
   brandingLogo = 1;
   brandingTop = 1;
@@ -322,34 +372,68 @@ DataSource weatherDataSource(WeatherDataSource v) {
   return DataSource::Disabled;
 }
 
+DateStyle::Value ClaySettings::DateStyleIfNeeded(DataSource a,
+                                                 DataSource b) const {
+  for (auto s : {a, b}) {
+    switch (s) {
+      case DataSource::Date:
+      case DataSource::DayOfMonth:
+      case DataSource::MonthNumber:
+        return dateStyle.value;
+      default:
+        break;
+    }
+  }
+  return DateStyle::Value(0);
+}
+
 InfoSlotConfig ClaySettings::SlotConfig(InfoSlot slot) const {
   switch (slot) {
-    case InfoSlot::TopBranding:
-      return {weatherDataSource(weatherBoxTop),
-              weatherDataSource(weatherBoxTopTap), false,
-              InfoSlotConfig::StyleSmaller};
-    case InfoSlot::BottomBranding:
-      return {weatherDataSource(weatherBoxBottom),
-              weatherDataSource(weatherBoxBottomTap), false,
-              InfoSlotConfig::StyleSmaller};
-    case InfoSlot::TopLeft:
-      return {regularDataSource(infoLeftData),
-              regularDataSource(infoLeftDataTap), true, infoLeftStyle};
-    case InfoSlot::TopRight:
-      return {regularDataSource(infoRightData),
-              regularDataSource(infoRightDataTap), true, infoRightStyle};
-    case InfoSlot::BottomLeft:
-      return {regularDataSource(bottomLeftData),
-              regularDataSource(bottomLeftDataTap), true, bottomStyle};
-    case InfoSlot::BottomRight:
-      return {regularDataSource(bottomRightData),
-              regularDataSource(bottomRightDataTap), true, bottomStyle};
-    case InfoSlot::FourChar:
-      return {regularDataSource(fourData), regularDataSource(fourDataTap),
-              fourCaps, InfoSlotConfig::StyleLarger};
+    case InfoSlot::TopBranding: {
+      const auto normal = weatherDataSource(weatherBoxTop);
+      const auto tap = weatherDataSource(weatherBoxTopTap);
+      const auto ds = DateStyleIfNeeded(normal, tap);
+      return {normal, tap, false, InfoSlotConfig::StyleSmaller, ds};
+    }
+    case InfoSlot::BottomBranding: {
+      const auto normal = weatherDataSource(weatherBoxBottom);
+      const auto tap = weatherDataSource(weatherBoxBottomTap);
+      const auto ds = DateStyleIfNeeded(normal, tap);
+      return {normal, tap, false, InfoSlotConfig::StyleSmaller, ds};
+    }
+    case InfoSlot::TopLeft: {
+      const auto normal = regularDataSource(infoLeftData);
+      const auto tap = regularDataSource(infoLeftDataTap);
+      const auto ds = DateStyleIfNeeded(normal, tap);
+      return {normal, tap, true, infoLeftStyle, ds};
+    }
+    case InfoSlot::TopRight: {
+      const auto normal = regularDataSource(infoRightData);
+      const auto tap = regularDataSource(infoRightDataTap);
+      const auto ds = DateStyleIfNeeded(normal, tap);
+      return {normal, tap, true, infoRightStyle, ds};
+    }
+    case InfoSlot::BottomLeft: {
+      const auto normal = regularDataSource(bottomLeftData);
+      const auto tap = regularDataSource(bottomLeftDataTap);
+      const auto ds = DateStyleIfNeeded(normal, tap);
+      return {normal, tap, true, bottomStyle, ds};
+    }
+    case InfoSlot::BottomRight: {
+      const auto normal = regularDataSource(bottomRightData);
+      const auto tap = regularDataSource(bottomRightDataTap);
+      const auto ds = DateStyleIfNeeded(normal, tap);
+      return {normal, tap, true, bottomStyle, ds};
+    }
+    case InfoSlot::FourChar: {
+      const auto normal = regularDataSource(fourData);
+      const auto tap = regularDataSource(fourDataTap);
+      const auto ds = DateStyleIfNeeded(normal, tap);
+      return {normal, tap, fourCaps, InfoSlotConfig::StyleLarger, ds};
+    }
     case InfoSlot::BottomJoined: {
       InfoSlotConfig r = {DataSource::Disabled, DataSource::Disabled, true,
-                          bottomStyle};
+                          bottomStyle, DateStyle::Value(0)};
       if (bottomLeftData == bottomRightData &&
           (bottomLeftData == RegularDataSource::CurrentConditions ||
            bottomLeftData == RegularDataSource::ForecastConditions)) {
@@ -360,6 +444,7 @@ InfoSlotConfig ClaySettings::SlotConfig(InfoSlot slot) const {
            bottomLeftDataTap == RegularDataSource::ForecastConditions)) {
         r.Tap = regularDataSource(bottomLeftDataTap);
       }
+      r.GlobalDateStyle = DateStyleIfNeeded(r.Normal, r.Tap);
       return r;
     }
   }
@@ -462,7 +547,7 @@ bool ClaySettings::ProcessMessage(Dict* dict) {
       }
     } else if (kv.Key() == MessageKey::DateStyle) {
       if (auto v = kv.ToUint()) {
-        dateStyle = v.value();
+        dateStyle = DateStyle::Value(v.value());
       }
     } else if (kv.Key() == MessageKey::FourCharSlot.DataSource) {
       if (auto v = kv.ToUint()) {
@@ -563,5 +648,40 @@ void Settings::Unsubscribe(Subscriber* sub) { subscribers_.del(sub); }
 void Settings::NotifySubscribers() {
   for (const auto& sub : subscribers_) {
     sub->SettingsChanged();
+  }
+}
+
+void DateStyle::FormatDate(BufferView& buf, struct tm* ts, bool shorter) const {
+  if (value > 0 && value < kNumDateFormats) {
+    const char* fmt = kDateFormat[value];
+    if (shorter) fmt = kShortDateFormat[value];
+    switch (value) {
+      case MonthDay:
+      case MonthPaddedDay:
+      case PaddedMonthDay:
+      case PaddedMonthPaddedDay:
+        snprintf(buf.data(), buf.capacity(), fmt, ts->tm_mon + 1, ts->tm_mday);
+        break;
+      case DayMonth:
+      case DayPaddedMonth:
+      case PaddedDayMonth:
+      case PaddedDayPaddedMonth:
+        snprintf(buf.data(), buf.capacity(), fmt, ts->tm_mday, ts->tm_mon + 1);
+        break;
+    }
+  }
+}
+
+void DateStyle::FormatDay(BufferView& buf, struct tm* ts) const {
+  if (value > 0 && value < kNumDateFormats) {
+    const char* fmt = kDayFormat[value];
+    snprintf(buf.data(), buf.capacity(), fmt, ts->tm_mday);
+  }
+}
+
+void DateStyle::FormatMonth(BufferView& buf, struct tm* ts) const {
+  if (value > 0 && value < kNumDateFormats) {
+    const char* fmt = kMonthFormat[value];
+    snprintf(buf.data(), buf.capacity(), fmt, ts->tm_mon + 1);
   }
 }

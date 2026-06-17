@@ -2,6 +2,7 @@
 
 #include <cstdint>
 
+#include "buffer.h"
 #include "dict.h"
 #include "pebble.h"
 #include "vector.h"
@@ -106,6 +107,27 @@ enum class DataSource : unsigned char {
   Blank = 255,
 };
 
+struct DateStyle {
+  enum Value : unsigned char {
+    MonthDay = 1,
+    MonthPaddedDay = 2,
+    PaddedMonthDay = 3,
+    PaddedMonthPaddedDay = 4,
+    DayMonth = 5,
+    DayPaddedMonth = 6,
+    PaddedDayMonth = 7,
+    PaddedDayPaddedMonth = 8,
+  };
+
+  DateStyle() : value(Value(0)) {}
+  DateStyle(Value v) : value(v) {}
+  void FormatDate(BufferView &buf, struct tm *ts, bool shorter) const;
+  void FormatDay(BufferView &buf, struct tm *ts) const;
+  void FormatMonth(BufferView &buf, struct tm *ts) const;
+
+  Value value;
+};
+
 struct InfoSlotConfig {
   enum StyleType : unsigned char {
     StyleHidden = 0,
@@ -118,9 +140,13 @@ struct InfoSlotConfig {
   bool UpperCase;
   StyleType Style;
 
+  // not used directly, but present to detect when it changes
+  DateStyle::Value GlobalDateStyle;
+
   bool operator==(const InfoSlotConfig &other) const {
     return Normal == other.Normal && Tap == other.Tap &&
-           UpperCase == other.UpperCase && Style == other.Style;
+           UpperCase == other.UpperCase && Style == other.Style &&
+           GlobalDateStyle == other.GlobalDateStyle;
   }
   bool operator!=(const InfoSlotConfig &other) const {
     return !operator==(other);
@@ -138,6 +164,10 @@ struct ClaySettings {
   InfoSlotConfig SlotConfig(InfoSlot) const;
   char TemperatureUnit() const;
 
+ private:
+  DateStyle::Value DateStyleIfNeeded(DataSource a, DataSource b) const;
+
+ public:
   struct MessageKey {
     struct Color {
       static uint32_t Background;
@@ -202,7 +232,7 @@ struct ClaySettings {
   unsigned char vibeStrength;
 
   unsigned char mainTimeStyle;
-  unsigned char dateStyle;
+  DateStyle dateStyle;
 
   InfoSlotConfig::StyleType infoLeftStyle;
   InfoSlotConfig::StyleType infoRightStyle;
