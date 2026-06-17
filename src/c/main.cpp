@@ -42,7 +42,6 @@ int main(void) {
             (int)heap_bytes_used(), (int)heap_bytes_free());
   auto window = make_unique<MainWindow>(*conf.get(), *provider.get(), *tm.get(),
                                         *em.get());
-  globalWindow = window.get();
 
   DEBUG_LOG("Opening App Message - heap used %d, heap free %d",
             (int)heap_bytes_used(), (int)heap_bytes_free());
@@ -59,7 +58,6 @@ int main(void) {
             (int)heap_bytes_free());
 
   app_event_loop();
-  globalWindow = NULL;
 
   msg->Unsubscribe(weather.get());
 }

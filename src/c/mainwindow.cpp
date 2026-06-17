@@ -20,7 +20,7 @@ const GSize kDisplay = {144, 168};
 
 const Rect kScreen(SCREENLEFT, SCREENTOP, kDisplay.w - 8, 110);
 
-MainWindow *globalWindow = NULL;
+static MainWindow *globalWindow = NULL;
 
 // Canvas Bitmap Layer
 Layer *s_layer_background;
