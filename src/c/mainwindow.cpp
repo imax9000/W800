@@ -280,30 +280,27 @@ void MainWindow::OnLoad() {
 
   // Configure Main Time Layers
   if (settings_.data().mainTimeStyle == 1) {
-    editTextLayer(
-        s_layer_hour,
+    s_layer_hour.Configure(
         GRect(kScreen.left() + 18, kScreen.top() + 48, kScreen.size.w - 36, 70),
         settings_.data().displayTextColor, GColorClear, s_font_hour,
         GTextAlignmentRight);
     layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
                     GRect(kScreen.left() + 25, kScreen.top() + 55, 10, 11));
   } else if (settings_.data().mainTimeStyle == 2) {
-    editTextLayer(
-        s_layer_hour,
+    s_layer_hour.Configure(
         GRect(kScreen.left() - 8, kScreen.top() + 45, kDisplay.w, 100),
         settings_.data().displayTextColor, GColorClear, s_font_hour_big,
         GTextAlignmentRight);
     layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
                     GRect(SCREENLEFT + 12, SCREENTOP + 52, 10, 11));
   } else if (settings_.data().mainTimeStyle == 3) {
-    editTextLayer(s_layer_hour,
-                  GRect(kScreen.left() + 3, kScreen.top() + 48, 100, 70),
-                  settings_.data().displayTextColor, GColorClear, s_font_hour,
-                  GTextAlignmentRight);
-    editTextLayer(s_layer_second,
-                  GRect(SCREENLEFT + 96, SCREENTOP + 58, 40, 40),
-                  settings_.data().displayTextColor, GColorClear, s_font_second,
-                  GTextAlignmentRight);
+    s_layer_hour.Configure(
+        GRect(kScreen.left() + 3, kScreen.top() + 48, 100, 70),
+        settings_.data().displayTextColor, GColorClear, s_font_hour,
+        GTextAlignmentRight);
+    s_layer_second.Configure(GRect(SCREENLEFT + 96, SCREENTOP + 58, 40, 40),
+                             settings_.data().displayTextColor, GColorClear,
+                             s_font_second, GTextAlignmentRight);
     layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
                     GRect(SCREENLEFT + 10, SCREENTOP + 55, 10, 11));
   }
@@ -311,9 +308,9 @@ void MainWindow::OnLoad() {
   // Four Char Layer
   if (settings_.data().fourData != RegularDataSource::Disabled ||
       settings_.data().fourDataTap != RegularDataSource::Disabled)
-    editTextLayer(s_layer_4char, Rect(kScreen.origin, 64, 20).Translate(9, 4),
-                  settings_.data().displayTextColor, GColorClear, s_font_4char,
-                  GTextAlignmentRight);
+    s_layer_4char.Configure(Rect(kScreen.origin, 64, 20).Translate(9, 4),
+                            settings_.data().displayTextColor, GColorClear,
+                            s_font_4char, GTextAlignmentRight);
 
   // Top Infobar
   {
@@ -335,17 +332,15 @@ void MainWindow::OnLoad() {
       GFont font = (settings_.data().infoLeftStyle == 1) ? s_font_infosmall
                                                          : s_font_infobig;
 
-      editTextLayer(s_layer_infobar_left, left,
-                    settings_.data().displayTextColor, GColorClear, font,
-                    GTextAlignmentCenter);
+      s_layer_infobar_left.Configure(left, settings_.data().displayTextColor,
+                                     GColorClear, font, GTextAlignmentCenter);
     }
     if (settings_.data().infoRightStyle != 0) {
       GFont font = (settings_.data().infoRightStyle == 1) ? s_font_infosmall
                                                           : s_font_infobig;
 
-      editTextLayer(s_layer_infobar_right, right,
-                    settings_.data().displayTextColor, GColorClear, font,
-                    GTextAlignmentCenter);
+      s_layer_infobar_right.Configure(right, settings_.data().displayTextColor,
+                                      GColorClear, font, GTextAlignmentCenter);
     }
   }
 
@@ -367,26 +362,23 @@ void MainWindow::OnLoad() {
     GFont font =
         (settings_.data().bottomStyle == 1) ? s_font_infosmall : s_font_infobig;
 
-    editTextLayer(s_layer_bottombar, bar, settings_.data().displayTextColor,
-                  GColorClear, font, GTextAlignmentCenter);
-    editTextLayer(s_layer_bottombar_left, left,
-                  settings_.data().displayTextColor, GColorClear, font,
-                  GTextAlignmentCenter);
-    editTextLayer(s_layer_bottombar_right, right,
-                  settings_.data().displayTextColor, GColorClear, font,
-                  GTextAlignmentCenter);
+    s_layer_bottombar.Configure(bar, settings_.data().displayTextColor,
+                                GColorClear, font, GTextAlignmentCenter);
+    s_layer_bottombar_left.Configure(left, settings_.data().displayTextColor,
+                                     GColorClear, font, GTextAlignmentCenter);
+    s_layer_bottombar_right.Configure(right, settings_.data().displayTextColor,
+                                      GColorClear, font, GTextAlignmentCenter);
   }
 
   // Weather Box layer
-  editTextLayer(
-      s_layer_weatherTop, GRect(SCREENLEFT - 4, SCREENTOP - 29 - 4, 144, 28),
+  s_layer_weatherTop.Configure(
+      GRect(SCREENLEFT - 4, SCREENTOP - 29 - 4, 144, 28),
       settings_.data().bgTextColor, GColorClear,
       fonts_get_system_font(FONT_KEY_GOTHIC_14), GTextAlignmentCenter);
-  editTextLayer(s_layer_weatherBottom,
-                GRect(SCREENLEFT - 4, SCREENTOP - 29 + 139, 144, 28),
-                settings_.data().bgTextColor, GColorClear,
-                fonts_get_system_font(FONT_KEY_GOTHIC_14),
-                GTextAlignmentCenter);
+  s_layer_weatherBottom.Configure(
+      GRect(SCREENLEFT - 4, SCREENTOP - 29 + 139, 144, 28),
+      settings_.data().bgTextColor, GColorClear,
+      fonts_get_system_font(FONT_KEY_GOTHIC_14), GTextAlignmentCenter);
   text_layer_set_overflow_mode(s_layer_weatherTop, GTextOverflowModeWordWrap);
   text_layer_set_overflow_mode(s_layer_weatherBottom,
                                GTextOverflowModeWordWrap);

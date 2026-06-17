@@ -15,6 +15,3 @@
 #define SCREENTOP 35
 #define SCREENLEFT 22
 #endif
-
-void editTextLayer(TextLayer *layer, GRect location, GColor colour,
-                   GColor background, GFont font, GTextAlignment alignment);

@@ -39,3 +39,14 @@ void BufferedTextLayer::UpdateText(BufferView& buf) {
 
   layer_mark_dirty(text_layer_get_layer(layer_));
 }
+
+BufferedTextLayer& BufferedTextLayer::Configure(GRect location, GColor colour,
+                                                GColor background, GFont font,
+                                                GTextAlignment alignment) {
+  layer_set_frame(text_layer_get_layer(layer_), location);
+  text_layer_set_text_color(layer_, colour);
+  text_layer_set_background_color(layer_, background);
+  text_layer_set_font(layer_, font);
+  text_layer_set_text_alignment(layer_, alignment);
+  return *this;
+}
