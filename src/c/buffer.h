@@ -18,6 +18,10 @@ class BufferView {
     return *this;
   }
 
+  size_t strftime(const char *fmt, const struct tm *t) {
+    return ::strftime(data_, capacity_, fmt, t);
+  }
+
  private:
   char *data_;
   size_t capacity_;

@@ -124,16 +124,16 @@ void DataProvider::GetData(DataSource source, BufferView& buf, InfoSlot slot) {
       return;
 
     case DataSource::DayOfWeek:
-      strftime(buf.data(), buf.capacity(), "%a", timestamp);
+      buf.strftime("%a", timestamp);
       return;
     case DataSource::MonthName:
-      strftime(buf.data(), buf.capacity(), "%b", timestamp);
+      buf.strftime("%b", timestamp);
       return;
     case DataSource::Date:
       buf = getDateString(slot == InfoSlot::FourChar, 0);
       return;
     case DataSource::Year:
-      strftime(buf.data(), buf.capacity(), "%Y", timestamp);
+      buf.strftime("%Y", timestamp);
       return;
 
     case DataSource::BatteryLevel: {
@@ -235,13 +235,13 @@ void DataProvider::GetData(DataSource source, BufferView& buf, InfoSlot slot) {
       snprintf(buf.data(), buf.capacity(), "%5.5s", weather_.data().sunset);
       return;
     case DataSource::DayOfMonth:
-      strftime(buf.data(), buf.capacity(), "%d", timestamp);
+      buf.strftime("%d", timestamp);
       return;
     case DataSource::WeekNumber:
-      strftime(buf.data(), buf.capacity(), "%U", timestamp);
+      buf.strftime("%U", timestamp);
       return;
     case DataSource::MonthNumber:
-      strftime(buf.data(), buf.capacity(), "%m", timestamp);
+      buf.strftime("%m", timestamp);
       return;
 
     case DataSource::Location:

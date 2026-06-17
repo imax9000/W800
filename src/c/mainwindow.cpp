@@ -708,13 +708,13 @@ void MainWindow::TimeTick(struct tm *tick_time, TimeUnits units_changed) {
 
   // Time, Seconds
   if (conf.mainTimeStyle == 3 && (units_changed & SECOND_UNIT)) {
-    strftime(buf.data(), buf.capacity(), "%S", tick_time);
+    buf.strftime("%S", tick_time);
     s_layer_second.UpdateText(buf);
   }
 
   // Time, Minutes/Hours
   if (units_changed & MINUTE_UNIT) {
-    strftime(buf.data(), buf.capacity(), TimeFormat(conf.showZero), tick_time);
+    buf.strftime(TimeFormat(conf.showZero), tick_time);
     s_layer_hour.UpdateText(buf);
 
     bool pm_hidden = true;
