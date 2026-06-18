@@ -483,24 +483,27 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
   // Draw the corners
   graphics_context_set_fill_color(ctx, settings_.data().bgColor);
 #if defined(PBL_RECT)
-  // TODO: remove and draw rounded rectangles in the code above
   const Rect corners = kScreen.Grow(4);
+  const Rect tile = Rect(10, 10, 10, 10);
+  const Rect texture = Rect(0, 0, 20, 20);
 
-  gbitmap_set_bounds(s_bitmap_background, GRect(10, 10, 10, 10));
+  gbitmap_set_bounds(s_bitmap_background,
+                     tile.Align(texture, GAlignBottomRight));
   graphics_draw_bitmap_in_rect(ctx, s_bitmap_background,
-                               GRect(corners.left(), corners.top(), 10, 10));
-  gbitmap_set_bounds(s_bitmap_background, GRect(0, 10, 10, 10));
-  graphics_draw_bitmap_in_rect(
-      ctx, s_bitmap_background,
-      GRect(corners.right() - 10, corners.top(), 10, 10));
-  gbitmap_set_bounds(s_bitmap_background, GRect(10, 0, 10, 10));
-  graphics_draw_bitmap_in_rect(
-      ctx, s_bitmap_background,
-      GRect(corners.left(), corners.bottom() - 10, 10, 10));
-  gbitmap_set_bounds(s_bitmap_background, GRect(0, 0, 10, 10));
-  graphics_draw_bitmap_in_rect(
-      ctx, s_bitmap_background,
-      GRect(corners.right() - 10, corners.bottom() - 10, 10, 10));
+                               tile.Align(corners, GAlignTopLeft));
+
+  gbitmap_set_bounds(s_bitmap_background,
+                     tile.Align(texture, GAlignBottomLeft));
+  graphics_draw_bitmap_in_rect(ctx, s_bitmap_background,
+                               tile.Align(corners, GAlignTopRight));
+
+  gbitmap_set_bounds(s_bitmap_background, tile.Align(texture, GAlignTopRight));
+  graphics_draw_bitmap_in_rect(ctx, s_bitmap_background,
+                               tile.Align(corners, GAlignBottomLeft));
+
+  gbitmap_set_bounds(s_bitmap_background, tile.Align(texture, GAlignTopLeft));
+  graphics_draw_bitmap_in_rect(ctx, s_bitmap_background,
+                               tile.Align(corners, GAlignBottomRight));
 #else
   graphics_draw_rotated_bitmap(ctx, s_bitmap_background, GPoint(0, 0),
                                DEG_TO_TRIGANGLE(90),
@@ -512,7 +515,6 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
 
   // Show the W800 border...
   if (settings_.data().brandingStyle == DisplayStyle::W800) {
-    // TODO: replace with a rounded rectangle
     graphics_draw_bitmap_in_rect(
         ctx, s_bitmap_brand_bg,
         Rect(SCREENLEFT + 3, SCREENTOP + 3,
