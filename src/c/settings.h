@@ -87,7 +87,7 @@ struct ClaySettings {
   Vibes::Pattern hourVibe;
   unsigned char vibeStrength;
 
-  unsigned char mainTimeStyle;
+  MainTimeStyle mainTimeStyle;
   DateStyle dateStyle;
 
   InfoSlotConfig::StyleType infoLeftStyle;

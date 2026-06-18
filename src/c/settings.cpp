@@ -143,7 +143,7 @@ void ClaySettings::reset() {
   enWeather = true;
   tapDuration = 3;
   showZero = true;
-  mainTimeStyle = 2;
+  mainTimeStyle = MainTimeStyle::Larger;
   dateStyle = DateStyle::MonthPaddedDay;
   brandingStyle = 1;
   brandingLogo = 1;
@@ -491,7 +491,7 @@ bool ClaySettings::ProcessMessage(Dict* dict) {
       }
     } else if (kv.Key() == MessageKey::MainTimeStyle) {
       if (auto v = kv.ToUint()) {
-        mainTimeStyle = v.value();
+        mainTimeStyle = MainTimeStyle::Value(v.value());
       }
     } else if (kv.Key() == MessageKey::DateStyle) {
       if (auto v = kv.ToUint()) {

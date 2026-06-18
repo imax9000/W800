@@ -102,6 +102,22 @@ enum class DataSource : unsigned char {
   Blank = 255,
 };
 
+struct MainTimeStyle {
+  enum Value : unsigned char {
+    Smaller = 1,
+    Larger = 2,
+    SmallerWithSeconds = 3,
+  };
+
+  MainTimeStyle() : value(Value(0)) {}
+  MainTimeStyle(Value v) : value(v) {}
+  operator Value() const {return value;}
+
+  bool WantSeconds() const { return value == SmallerWithSeconds; }
+
+  Value value;
+};
+
 struct DateStyle {
   enum Value : unsigned char {
     MonthDay = 1,

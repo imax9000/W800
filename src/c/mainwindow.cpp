@@ -228,21 +228,22 @@ void MainWindow::OnLoad() {
   DEBUG_LOG("Configuring Layers - heap used %d", (int)heap_bytes_used());
 
   // Configure Main Time Layers
-  if (settings_.data().mainTimeStyle == 1) {
+  if (settings_.data().mainTimeStyle == MainTimeStyle::Smaller) {
     s_layer_hour.Configure(
         GRect(kScreen.left() + 18, kScreen.top() + 48, kScreen.size.w - 36, 70),
         settings_.data().displayTextColor, GColorClear, s_font_hour,
         GTextAlignmentRight);
     layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
                     GRect(kScreen.left() + 25, kScreen.top() + 55, 10, 11));
-  } else if (settings_.data().mainTimeStyle == 2) {
+  } else if (settings_.data().mainTimeStyle == MainTimeStyle::Larger) {
     s_layer_hour.Configure(
         GRect(kScreen.left() - 8, kScreen.top() + 45, kDisplay.w, 100),
         settings_.data().displayTextColor, GColorClear, s_font_hour_big,
         GTextAlignmentRight);
     layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
                     GRect(SCREENLEFT + 12, SCREENTOP + 52, 10, 11));
-  } else if (settings_.data().mainTimeStyle == 3) {
+  } else if (settings_.data().mainTimeStyle ==
+             MainTimeStyle::SmallerWithSeconds) {
     s_layer_hour.Configure(
         GRect(kScreen.left() + 3, kScreen.top() + 48, 100, 70),
         settings_.data().displayTextColor, GColorClear, s_font_hour,
@@ -345,24 +346,23 @@ void MainWindow::OnLoad() {
   DEBUG_LOG("Hiding Layers - heap used %d", (int)heap_bytes_used());
 
   // Sets the layer hidden or visible based on config
-  layer_set_hidden(text_layer_get_layer(s_layer_hour),
-                   settings_.data().mainTimeStyle == 0 ? true : false);
   layer_set_hidden(text_layer_get_layer(s_layer_second),
-                   settings_.data().mainTimeStyle != 3 ? true : false);
-  layer_set_hidden(text_layer_get_layer(s_layer_4char),
-                   (settings_.data().fourData == RegularDataSource::Disabled &&
-                    settings_.data().fourDataTap == RegularDataSource::Disabled)
-                       ? true
-                       : false);
-  layer_set_hidden(text_layer_get_layer(s_layer_infobar_left),
-                   settings_.data().infoLeftStyle == 0 ? true : false);
-  layer_set_hidden(text_layer_get_layer(s_layer_infobar_right),
-                   settings_.data().infoRightStyle == 0 ? true : false);
+                   !settings_.data().mainTimeStyle.WantSeconds());
+  layer_set_hidden(
+      text_layer_get_layer(s_layer_4char),
+      (settings_.data().fourData == RegularDataSource::Disabled &&
+       settings_.data().fourDataTap == RegularDataSource::Disabled));
+  layer_set_hidden(
+      text_layer_get_layer(s_layer_infobar_left),
+      settings_.data().infoLeftStyle == InfoSlotConfig::StyleHidden);
+  layer_set_hidden(
+      text_layer_get_layer(s_layer_infobar_right),
+      settings_.data().infoRightStyle == InfoSlotConfig::StyleHidden);
   layer_set_hidden(text_layer_get_layer(s_layer_bottombar), true);
   layer_set_hidden(text_layer_get_layer(s_layer_bottombar_left),
-                   settings_.data().bottomStyle == 0 ? true : false);
+                   settings_.data().bottomStyle == InfoSlotConfig::StyleHidden);
   layer_set_hidden(text_layer_get_layer(s_layer_bottombar_right),
-                   settings_.data().bottomStyle == 0 ? true : false);
+                   settings_.data().bottomStyle == InfoSlotConfig::StyleHidden);
 
   // Marks bg and toggle layer dirty to force a redraw
   layer_mark_dirty(s_layer_background);
@@ -393,7 +393,7 @@ void MainWindow::OnLoad() {
 
   DEBUG_LOG("Main Window Loaded - heap used %d", (int)heap_bytes_used());
 
-  if (settings_.data().mainTimeStyle == 3)
+  if (settings_.data().mainTimeStyle.WantSeconds())
     em_.Subscribe(this, SECOND_UNIT);
   else
     em_.Subscribe(this, MINUTE_UNIT);
@@ -404,11 +404,13 @@ void MainWindow::OnLoad() {
 void MainWindow::TapStateChanged(bool state) {
   auto cfg = settings_.SlotConfig(InfoSlot::BottomJoined);
   bool showJoined = false;
-  if (state && cfg.Tap != DataSource::Disabled) showJoined = true;
-  if (!state && cfg.Normal != DataSource::Disabled) showJoined = true;
-  layer_set_hidden(text_layer_get_layer(s_layer_bottombar), !showJoined);
-  layer_set_hidden(text_layer_get_layer(s_layer_bottombar_left), showJoined);
-  layer_set_hidden(text_layer_get_layer(s_layer_bottombar_right), showJoined);
+  if (cfg.Style != InfoSlotConfig::StyleHidden) {
+    if (state && cfg.Tap != DataSource::Disabled) showJoined = true;
+    if (!state && cfg.Normal != DataSource::Disabled) showJoined = true;
+    layer_set_hidden(text_layer_get_layer(s_layer_bottombar), !showJoined);
+    layer_set_hidden(text_layer_get_layer(s_layer_bottombar_left), showJoined);
+    layer_set_hidden(text_layer_get_layer(s_layer_bottombar_right), showJoined);
+  }
 }
 
 void MainWindow::BatteryStateChanged(BatteryState) {
@@ -704,7 +706,8 @@ void MainWindow::TimeTick(struct tm *tick_time, TimeUnits units_changed) {
   auto buf = BufferView(tmp, sizeof(tmp));
 
   // Time, Seconds
-  if (settings_.data().mainTimeStyle == 3 && (units_changed & SECOND_UNIT)) {
+  if (settings_.data().mainTimeStyle.WantSeconds() &&
+      (units_changed & SECOND_UNIT)) {
     buf.strftime("%S", tick_time);
     s_layer_second.UpdateText(buf);
   }
