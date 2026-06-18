@@ -63,6 +63,13 @@ class Rect : public GRect {
   }
   constexpr Rect SetWidth(int32_t w) const { return Rect(origin, w, size.h); }
   constexpr Rect SetHeight(int32_t h) const { return Rect(origin, size.w, h); }
+  constexpr Rect MoveTo(GPoint p) const { return Rect(p, size); }
+
+  Rect Align(const Rect &inside_of, GAlign align, bool clip = true) const {
+    Rect r = *this;
+    grect_align(&r, &inside_of, align, clip);
+    return r;
+  }
 
   constexpr Rect Inset(GEdgeInsets insets) const {
     auto w = size.w - insets.left - insets.right;

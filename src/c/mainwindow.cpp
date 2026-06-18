@@ -91,6 +91,9 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
           s_bitmap_sheet_toggles,
           GRect((settings_.data().toggleBold == true ? 23 : 0), 0, 23, 20)),
       s_bitmap_toggle_pm(s_bitmap_sheet_toggles, GRect(46, 12, 6, 7)),
+      label_light(s_bitmap_brand_labels, Rect(5, 22, 5, 22)),
+      label_next(s_bitmap_brand_labels, Rect(0, 0, 5, 22)),
+      label_prev(s_bitmap_brand_labels, Rect(0, 22, 5, 22)),
       s_layer_pm(GRect(SCREENLEFT + 13, SCREENTOP + 55, 10, 11)),
       s_layer_background(Rect(0, 0, kDisplay).Dump("s_layer_background"),
                          sizeof(LayerData)),
@@ -601,26 +604,22 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
 
 // NExt/Prev/Light labels
 #if defined(PBL_RECT)
-  // TODO: split s_bitmap_brand_labels into sub-bitmaps for each label
   if (settings_.data().brandingLabel) {
-    graphics_draw_bitmap_in_rect(
-        ctx, s_bitmap_brand_labels,
-        Rect(SCREENLEFT - 9, SCREENTOP - 50,
-             gbitmap_get_bounds(s_bitmap_brand_labels).size.w,
-             gbitmap_get_bounds(s_bitmap_brand_labels).size.h)
-            .Dump("s_bitmap_brand_labels"));
-    graphics_draw_bitmap_in_rect(
-        ctx, s_bitmap_brand_labels,
-        Rect(SCREENLEFT + 135, SCREENTOP - 49,
-             gbitmap_get_bounds(s_bitmap_brand_labels).size.w,
-             gbitmap_get_bounds(s_bitmap_brand_labels).size.h)
-            .Dump("s_bitmap_brand_labels"));
-    graphics_draw_bitmap_in_rect(
-        ctx, s_bitmap_brand_labels,
-        Rect(SCREENLEFT + 135, SCREENTOP + 117,
-             gbitmap_get_bounds(s_bitmap_brand_labels).size.w,
-             gbitmap_get_bounds(s_bitmap_brand_labels).size.h)
-            .Dump("s_bitmap_brand_labels"));
+    const Rect bounds = layer_get_bounds(layer);
+    graphics_draw_bitmap_in_rect(ctx, label_light,
+                                 Rect(gbitmap_get_bounds(label_light))
+                                     .Align(bounds, GAlignTopLeft)
+                                     .Translate(0, 1)
+                                     .Dump("label_light"));
+    graphics_draw_bitmap_in_rect(ctx, label_prev,
+                                 Rect(gbitmap_get_bounds(label_prev))
+                                     .Align(bounds, GAlignTopRight)
+                                     .Translate(0, 2)
+                                     .Dump("label_prev"));
+    graphics_draw_bitmap_in_rect(ctx, label_next,
+                                 Rect(gbitmap_get_bounds(label_prev))
+                                     .Align(bounds, GAlignBottomRight)
+                                     .Dump("label_next"));
   }
 #endif
 }

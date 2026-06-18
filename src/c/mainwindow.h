@@ -90,6 +90,10 @@ class MainWindow : public TapMonitor::Subscriber,
   SubBitmap s_bitmap_toggle_label;
   SubBitmap s_bitmap_toggle_pm;
 
+  SubBitmap label_light;
+  SubBitmap label_next;
+  SubBitmap label_prev;
+
   BitmapLayerWrapper s_layer_pm;
 
   LayerWithData s_layer_background;
