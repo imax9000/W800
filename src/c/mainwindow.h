@@ -34,6 +34,7 @@ class MainWindow : public TapMonitor::Subscriber,
   void DrawTogglesLayer(Layer *layer, GContext *ctx);
   void DrawBackgroundLayer(Layer *layer, GContext *ctx);
   void DrawScreenLayer(Layer *layer, GContext *ctx);
+  void ConfigureScreenLayer();
 
  private:
   void OnLoad();

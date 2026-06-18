@@ -257,6 +257,59 @@ void MainWindow::OnLoad() {
 
   DEBUG_LOG("Configuring Layers - heap used %d", (int)heap_bytes_used());
 
+  ConfigureScreenLayer();
+
+  // Weather Box layer
+  s_layer_weatherTop.Configure(
+      kTopSection.CropBottom(1).GrowTop(4).Dump("s_layer_weatherTop"),
+      settings_.data().bgTextColor, GColorClear,
+      fonts_get_system_font(FONT_KEY_GOTHIC_14), GTextAlignmentCenter);
+  s_layer_weatherBottom.Configure(
+      kBottomSection.CropBottom(1).GrowTop(4).Dump("s_layer_weatherBottom"),
+      settings_.data().bgTextColor, GColorClear,
+      fonts_get_system_font(FONT_KEY_GOTHIC_14), GTextAlignmentCenter);
+  text_layer_set_overflow_mode(s_layer_weatherTop, GTextOverflowModeWordWrap);
+  text_layer_set_overflow_mode(s_layer_weatherBottom,
+                               GTextOverflowModeWordWrap);
+  top_weatherbox_.SetUpdateCallback(
+      [](BufferedTextLayer *layer, DataSource src) {
+        vertical_alignment(layer, src,
+                           GRect(SCREENLEFT - 4, SCREENTOP - 29 - 4, 144, 28));
+      });
+  bottom_weatherbox_.SetUpdateCallback(
+      [](BufferedTextLayer *layer, DataSource src) {
+        vertical_alignment(
+            layer, src, GRect(SCREENLEFT - 4, SCREENTOP - 29 + 139, 144, 28));
+      });
+
+  // Marks bg and toggle layer dirty to force a redraw
+  layer_mark_dirty(s_layer_background);
+  layer_mark_dirty(s_layer_toggle);
+
+  DEBUG_LOG("Adding layers to window - heap used %d", (int)heap_bytes_used());
+
+  Layer *window_layer = window_get_root_layer(window_);
+
+  // Add text layers
+  layer_add_child(window_layer, text_layer_get_layer(s_layer_weatherTop));
+  layer_add_child(window_layer, text_layer_get_layer(s_layer_weatherBottom));
+
+  DEBUG_LOG("Handlers - heap used %d", (int)heap_bytes_used());
+
+  // TAp handler
+  tm_.Subscribe(this);
+
+  DEBUG_LOG("Main Window Loaded - heap used %d", (int)heap_bytes_used());
+
+  if (settings_.data().mainTimeStyle.WantSeconds())
+    em_.Subscribe(this, SECOND_UNIT);
+  else
+    em_.Subscribe(this, MINUTE_UNIT);
+
+  TimeTick(em_.GetTime(), SECOND_UNIT | MINUTE_UNIT);
+}
+
+void MainWindow::ConfigureScreenLayer() {
   // Configure Main Time Layers
   if (settings_.data().mainTimeStyle == MainTimeStyle::Smaller) {
     s_layer_hour.Configure(
@@ -371,29 +424,6 @@ void MainWindow::OnLoad() {
                                       GColorClear, font, GTextAlignmentCenter);
   }
 
-  // Weather Box layer
-  s_layer_weatherTop.Configure(
-      kTopSection.CropBottom(1).GrowTop(4).Dump("s_layer_weatherTop"),
-      settings_.data().bgTextColor, GColorClear,
-      fonts_get_system_font(FONT_KEY_GOTHIC_14), GTextAlignmentCenter);
-  s_layer_weatherBottom.Configure(
-      kBottomSection.CropBottom(1).GrowTop(4).Dump("s_layer_weatherBottom"),
-      settings_.data().bgTextColor, GColorClear,
-      fonts_get_system_font(FONT_KEY_GOTHIC_14), GTextAlignmentCenter);
-  text_layer_set_overflow_mode(s_layer_weatherTop, GTextOverflowModeWordWrap);
-  text_layer_set_overflow_mode(s_layer_weatherBottom,
-                               GTextOverflowModeWordWrap);
-  top_weatherbox_.SetUpdateCallback(
-      [](BufferedTextLayer *layer, DataSource src) {
-        vertical_alignment(layer, src,
-                           GRect(SCREENLEFT - 4, SCREENTOP - 29 - 4, 144, 28));
-      });
-  bottom_weatherbox_.SetUpdateCallback(
-      [](BufferedTextLayer *layer, DataSource src) {
-        vertical_alignment(
-            layer, src, GRect(SCREENLEFT - 4, SCREENTOP - 29 + 139, 144, 28));
-      });
-
   DEBUG_LOG("Hiding Layers - heap used %d", (int)heap_bytes_used());
 
   // Sets the layer hidden or visible based on config
@@ -415,14 +445,6 @@ void MainWindow::OnLoad() {
   layer_set_hidden(text_layer_get_layer(s_layer_bottombar_right),
                    settings_.data().bottomStyle == InfoSlotConfig::StyleHidden);
 
-  // Marks bg and toggle layer dirty to force a redraw
-  layer_mark_dirty(s_layer_background);
-  layer_mark_dirty(s_layer_toggle);
-
-  DEBUG_LOG("Adding layers to window - heap used %d", (int)heap_bytes_used());
-
-  Layer *window_layer = window_get_root_layer(window_);
-
   // Add text layers
   layer_add_child(layer_screen_, text_layer_get_layer(s_layer_hour));
   layer_add_child(layer_screen_, text_layer_get_layer(s_layer_second));
@@ -433,23 +455,6 @@ void MainWindow::OnLoad() {
   layer_add_child(layer_screen_, text_layer_get_layer(s_layer_bottombar));
   layer_add_child(layer_screen_, text_layer_get_layer(s_layer_bottombar_left));
   layer_add_child(layer_screen_, text_layer_get_layer(s_layer_bottombar_right));
-
-  layer_add_child(window_layer, text_layer_get_layer(s_layer_weatherTop));
-  layer_add_child(window_layer, text_layer_get_layer(s_layer_weatherBottom));
-
-  DEBUG_LOG("Handlers - heap used %d", (int)heap_bytes_used());
-
-  // TAp handler
-  tm_.Subscribe(this);
-
-  DEBUG_LOG("Main Window Loaded - heap used %d", (int)heap_bytes_used());
-
-  if (settings_.data().mainTimeStyle.WantSeconds())
-    em_.Subscribe(this, SECOND_UNIT);
-  else
-    em_.Subscribe(this, MINUTE_UNIT);
-
-  TimeTick(em_.GetTime(), SECOND_UNIT | MINUTE_UNIT);
 }
 
 void MainWindow::TapStateChanged(bool state) {
