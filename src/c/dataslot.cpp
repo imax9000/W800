@@ -2,6 +2,7 @@
 
 #include <memory>
 
+#include "c/settings_defs.h"
 #include "debug.h"
 #include "settings.h"
 
@@ -112,11 +113,13 @@ DataSlot::DataSlot(InfoSlot slot, DataProvider& provider, Settings& settings,
   settings_.Subscribe(this);
   config_ = settings_.SlotConfig(slot_);
   tm_.Subscribe(this);
-  if (config_.Normal != DataSource::Disabled) {
-    provider_.Subscribe(this, config_.Normal);
-  }
-  if (config_.Tap != config_.Normal && config_.Tap != DataSource::Disabled) {
-    provider_.Subscribe(this, config_.Tap);
+  if (config_.Style != InfoSlotConfig::StyleHidden) {
+    if (config_.Normal != DataSource::Disabled) {
+      provider_.Subscribe(this, config_.Normal);
+    }
+    if (config_.Tap != config_.Normal && config_.Tap != DataSource::Disabled) {
+      provider_.Subscribe(this, config_.Tap);
+    }
   }
 }
 
@@ -143,11 +146,14 @@ void DataSlot::SettingsChanged() {
             int(config_changed));
   if (config_changed) {
     provider_.Unsubscribe(this);
-    if (config_.Normal != DataSource::Disabled) {
-      provider_.Subscribe(this, config_.Normal);
-    }
-    if (config_.Tap != config_.Normal && config_.Tap != DataSource::Disabled) {
-      provider_.Subscribe(this, config_.Tap);
+    if (config_.Style != InfoSlotConfig::StyleHidden) {
+      if (config_.Normal != DataSource::Disabled) {
+        provider_.Subscribe(this, config_.Normal);
+      }
+      if (config_.Tap != config_.Normal &&
+          config_.Tap != DataSource::Disabled) {
+        provider_.Subscribe(this, config_.Tap);
+      }
     }
   }
 
@@ -157,6 +163,9 @@ void DataSlot::SettingsChanged() {
 void DataSlot::DataChanged() { refreshLayer(); }
 
 DataSource DataSlot::CurrentSource() const {
+  if (config_.Style == InfoSlotConfig::StyleHidden) {
+    return DataSource::Disabled;
+  }
   if (tap_) {
     if (config_.Tap != DataSource::Disabled) return config_.Tap;
   }
