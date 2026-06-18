@@ -567,32 +567,28 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
     if (settings_.data().brandingTop != TopSlogan::None)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_top,
-          Rect(SCREENLEFT + 56, SCREENTOP - 20,
-               gbitmap_get_bounds(s_bitmap_brand_top).size.w,
-               gbitmap_get_bounds(s_bitmap_brand_top).size.h)
+          kScreen.NewWithSize(gbitmap_get_bounds(s_bitmap_brand_top).size)
+              .Translate(56, -20)
               .Dump("s_bitmap_brand_top"));
     if (settings_.data().brandingLogo != TopLogo::None)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_logo,
-          Rect(SCREENLEFT + 4, SCREENTOP - 23,
-               gbitmap_get_bounds(s_bitmap_brand_logo).size.w,
-               gbitmap_get_bounds(s_bitmap_brand_logo).size.h)
+          kScreen.NewWithSize(gbitmap_get_bounds(s_bitmap_brand_logo).size)
+              .Translate(4, -23)
               .Dump("s_bitmap_brand_logo"));
 #else
     if (settings_.data().brandingLogo != TopLogo::None)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_logo,
-          Rect(90 - (gbitmap_get_bounds(s_bitmap_brand_logo).size.w / 2), 9,
-               gbitmap_get_bounds(s_bitmap_brand_logo).size.w,
-               gbitmap_get_bounds(s_bitmap_brand_logo).size.h)
+          Rect(gbitmap_get_bounds(s_bitmap_brand_logo))
+              .Align(Rect(0, 9, PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT),
+                     GAlignTop)
               .Dump("s_bitmap_brand_logo"));
     if (settings_.data().brandingTop != TopSlogan::None)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_top,
-          Rect(90 - (gbitmap_get_bounds(s_bitmap_brand_top).size.w / 2),
-               168 - gbitmap_get_bounds(s_bitmap_brand_top).size.h,
-               gbitmap_get_bounds(s_bitmap_brand_top).size.w,
-               gbitmap_get_bounds(s_bitmap_brand_top).size.h)
+          Rect(gbitmap_get_bounds(s_bitmap_brand_top))
+              .Align(Rect(0, 0, PBL_DISPLAY_WIDTH, 168), GAlignBottom)
               .Dump("s_bitmap_brand_top"));
 #endif
   }
@@ -603,9 +599,8 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
     if (settings_.data().brandingBottom != BottomSlogan::None)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_bottom,
-          Rect(SCREENLEFT + 4, SCREENTOP + 121,
-               gbitmap_get_bounds(s_bitmap_brand_bottom).size.w,
-               gbitmap_get_bounds(s_bitmap_brand_bottom).size.h)
+          kScreen.NewWithSize(gbitmap_get_bounds(s_bitmap_brand_bottom).size)
+              .Translate(4, 121)
               .Dump("s_bitmap_brand_bottom"));
   }
 #endif
