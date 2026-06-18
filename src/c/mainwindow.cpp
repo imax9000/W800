@@ -523,11 +523,14 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
   } else if (settings_.data().brandingStyle == DisplayStyle::W96H) {
     // ..or draw the UI Lines for W86
     graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
-    graphics_fill_rect(ctx, GRect(SCREENLEFT, SCREENTOP + 25, 75, 2), 0,
+    graphics_fill_rect(ctx,
+                       Rect(SCREENLEFT, SCREENTOP + 25, 75, 2).Dump("line1"), 0,
                        GCornerNone);
-    graphics_fill_rect(ctx, GRect(SCREENLEFT + 75, SCREENTOP + 25, 1, 1), 0,
-                       GCornerNone);
-    graphics_fill_rect(ctx, GRect(SCREENLEFT + 76, SCREENTOP, 1, 25), 0,
+    graphics_fill_rect(
+        ctx, Rect(SCREENLEFT + 75, SCREENTOP + 25, 1, 1).Dump("line2"), 0,
+        GCornerNone);
+    graphics_fill_rect(ctx,
+                       Rect(SCREENLEFT + 76, SCREENTOP, 1, 25).Dump("line3"), 0,
                        GCornerNone);
   }
 
@@ -536,12 +539,14 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
     graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
     graphics_fill_rect(
         ctx,
-        GRect(SCREENLEFT + 79, SCREENTOP + 26, PBL_IF_RECT_ELSE(57, 68), 1), 0,
-        GCornerNone);
+        Rect(SCREENLEFT + 79, SCREENTOP + 26, PBL_IF_RECT_ELSE(57, 68), 1)
+            .Dump("toggle_line1"),
+        0, GCornerNone);
     graphics_fill_rect(
         ctx,
-        GRect(SCREENLEFT + 80, SCREENTOP + 25, PBL_IF_RECT_ELSE(56, 68), 1), 0,
-        GCornerNone);
+        Rect(SCREENLEFT + 80, SCREENTOP + 25, PBL_IF_RECT_ELSE(56, 68), 1)
+            .Dump("toggle_line2"),
+        0, GCornerNone);
   }
 
   if (settings_.data().brandingStyle.WantBottomDivider()) {
@@ -549,9 +554,10 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
     graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
     graphics_fill_rect(
         ctx,
-        GRect(PBL_IF_RECT_ELSE(kScreen.left(), SCREENLEFT - 8),
-              kScreen.top() + 90,
-              PBL_IF_RECT_ELSE(kScreen.right(), 180 - (SCREENLEFT - 9) * 2), 2),
+        Rect(PBL_IF_RECT_ELSE(kScreen.left(), SCREENLEFT - 8),
+             kScreen.top() + 90,
+             PBL_IF_RECT_ELSE(kScreen.right(), 180 - (SCREENLEFT - 9) * 2), 2)
+            .Dump("bottom_line"),
         0, GCornerNone);
   }
 
@@ -657,12 +663,14 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
       if (battery.status != BatteryState::Charging) {
         graphics_fill_rect(
             ctx,
-            GRect(31, 0, (battery.level == 10 ? 13 : battery.level + 2), 1), 0,
-            GCornerNone);
+            Rect(31, 0, (battery.level == 10 ? 13 : battery.level + 2), 1)
+                .Dump("battery1"),
+            0, GCornerNone);
         graphics_fill_rect(
             ctx,
-            GRect(29, 3, (battery.level == 10 ? 13 : battery.level + 2), 1), 0,
-            GCornerNone);
+            Rect(29, 3, (battery.level == 10 ? 13 : battery.level + 2), 1)
+                .Dump("battery2"),
+            0, GCornerNone);
       }
     }
   } else if (settings_.data().batteryStyle == BatteryStyle::Numbers) {
@@ -676,7 +684,8 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
       snprintf(batBuf, sizeof(batBuf), "!!!");
     }
     graphics_context_set_text_color(ctx, settings_.data().displayTextColor);
-    graphics_draw_text(ctx, batBuf, s_font_bat, GRect(26, -11, 16, 16),
+    graphics_draw_text(ctx, batBuf, s_font_bat,
+                       Rect(26, -11, 16, 16).Dump("battery_text"),
                        GTextOverflowModeWordWrap, GTextAlignmentRight, NULL);
   } else {
     if (battery.level >= 1 || battery.status == BatteryState::Charging) {
@@ -691,10 +700,14 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
                gbitmap_get_bounds(s_bitmap_toggle_charge).size.h)
               .Dump("s_bitmap_toggle_charge"));
       graphics_fill_rect(
-          ctx, GRect(30, 1, (battery.level == 10 ? 13 : battery.level + 2), 1),
+          ctx,
+          Rect(30, 1, (battery.level == 10 ? 13 : battery.level + 2), 1)
+              .Dump("battery1"),
           0, GCornerNone);
       graphics_fill_rect(
-          ctx, GRect(29, 2, (battery.level == 10 ? 13 : battery.level + 2), 1),
+          ctx,
+          Rect(29, 2, (battery.level == 10 ? 13 : battery.level + 2), 1)
+              .Dump("battery2"),
           0, GCornerNone);
     }
   }
