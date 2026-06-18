@@ -474,34 +474,15 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
 
   // Draw the display box
   graphics_context_set_fill_color(ctx, settings_.data().displayColor);
-  graphics_fill_rect(ctx, kScreen.Grow(3), 0, GCornerNone);
+  graphics_fill_rect(ctx, kScreen.Grow(3), 9, GCornersAll);
   graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
-  graphics_fill_rect(ctx, kScreen.Grow(2), 0, GCornerNone);
+  graphics_fill_rect(ctx, kScreen.Grow(2), 9, GCornersAll);
   graphics_context_set_fill_color(ctx, settings_.data().displayColor);
-  graphics_fill_rect(ctx, kScreen, 0, GCornerNone);
+  graphics_fill_rect(ctx, kScreen, 7, GCornersAll);
 
   // Draw the corners
   graphics_context_set_fill_color(ctx, settings_.data().bgColor);
-#if defined(PBL_RECT)
-  // TODO: remove and draw rounded rectangles in the code above
-  const Rect corners = kScreen.Grow(4);
-
-  gbitmap_set_bounds(s_bitmap_background, GRect(10, 10, 10, 10));
-  graphics_draw_bitmap_in_rect(ctx, s_bitmap_background,
-                               GRect(corners.left(), corners.top(), 10, 10));
-  gbitmap_set_bounds(s_bitmap_background, GRect(0, 10, 10, 10));
-  graphics_draw_bitmap_in_rect(
-      ctx, s_bitmap_background,
-      GRect(corners.right() - 10, corners.top(), 10, 10));
-  gbitmap_set_bounds(s_bitmap_background, GRect(10, 0, 10, 10));
-  graphics_draw_bitmap_in_rect(
-      ctx, s_bitmap_background,
-      GRect(corners.left(), corners.bottom() - 10, 10, 10));
-  gbitmap_set_bounds(s_bitmap_background, GRect(0, 0, 10, 10));
-  graphics_draw_bitmap_in_rect(
-      ctx, s_bitmap_background,
-      GRect(corners.right() - 10, corners.bottom() - 10, 10, 10));
-#else
+#if !defined(PBL_RECT)
   graphics_draw_rotated_bitmap(ctx, s_bitmap_background, GPoint(0, 0),
                                DEG_TO_TRIGANGLE(90),
                                GPoint(SCREENLEFT + 154, SCREENTOP - 9));
