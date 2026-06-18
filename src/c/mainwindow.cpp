@@ -95,7 +95,8 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
       label_next(s_bitmap_brand_labels, Rect(0, 0, 5, 22)),
       label_prev(s_bitmap_brand_labels, Rect(0, 22, 5, 22)),
       s_layer_pm(GRect(SCREENLEFT + 13, SCREENTOP + 55, 10, 11)),
-      s_layer_background(Rect(0, 0, kDisplay).Dump("s_layer_background"),
+      s_layer_background(Rect(0, 0, PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT)
+                             .Dump("s_layer_background"),
                          sizeof(LayerData)),
       s_layer_toggle(
           Rect(SCREENLEFT + 85, SCREENTOP + 3, 55, 22).Dump("s_layer_toggle"),
