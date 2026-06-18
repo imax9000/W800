@@ -479,6 +479,7 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
   // Draw the corners
   graphics_context_set_fill_color(ctx, settings_.data().bgColor);
 #if defined(PBL_RECT)
+  // TODO: remove and draw rounded rectangles in the code above
   const Rect corners = kScreen.Grow(4);
 
   gbitmap_set_bounds(s_bitmap_background, GRect(10, 10, 10, 10));
@@ -507,6 +508,7 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
 
   // Show the W800 border...
   if (settings_.data().brandingStyle == DisplayStyle::W800) {
+    // TODO: replace with a rounded rectangle
     graphics_draw_bitmap_in_rect(
         ctx, s_bitmap_brand_bg,
         Rect(SCREENLEFT + 3, SCREENTOP + 3,
@@ -599,6 +601,7 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
 
 // NExt/Prev/Light labels
 #if defined(PBL_RECT)
+  // TODO: split s_bitmap_brand_labels into sub-bitmaps for each label
   if (settings_.data().brandingLabel) {
     graphics_draw_bitmap_in_rect(
         ctx, s_bitmap_brand_labels,
