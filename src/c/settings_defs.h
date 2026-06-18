@@ -111,7 +111,7 @@ struct MainTimeStyle {
 
   MainTimeStyle() : value(Value(0)) {}
   MainTimeStyle(Value v) : value(v) {}
-  operator Value() const {return value;}
+  operator Value() const { return value; }
 
   bool WantSeconds() const { return value == SmallerWithSeconds; }
 
@@ -162,4 +162,52 @@ struct InfoSlotConfig {
   bool operator!=(const InfoSlotConfig &other) const {
     return !operator==(other);
   }
+};
+
+enum class TopLogo : unsigned char {
+  None = 0,
+  Pebble = 1,
+  PebbleBold = 2,
+  Casio = 3,
+};
+
+enum class TopSlogan : unsigned char {
+  None = 0,
+  SevenDayBattery = 1,
+  Smartwatch = 2,
+  AlarmChrono = 3,
+  NotAniWatch = 4,
+  WaterResist = 5,
+};
+
+enum class BottomSlogan : unsigned char {
+  None = 0,
+  WaterResistBold = 1,
+  WaterResist = 2,
+  SevenDayBattery = 3,
+};
+
+struct DisplayStyle {
+  enum Value : unsigned char {
+    Clean = 0,
+    W800 = 1,
+    W96H = 2,
+    OnlyBottomDivider = 3,
+    OnlyToggleDivider = 4,
+    BothDividers = 5,
+  };
+
+  DisplayStyle() : value(Value(0)) {}
+  DisplayStyle(Value v) : value(v) {}
+  operator Value() const { return value; }
+
+  bool WantToggleDivider() const {
+    return value == W800 || value == W96H || value == OnlyToggleDivider ||
+           value == BothDividers;
+  }
+  bool WantBottomDivider() const {
+    return value == W800 || value == OnlyBottomDivider || value == BothDividers;
+  }
+
+  Value value;
 };

@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 
 #include "buffered_text_layer.h"
+#include "c/settings_defs.h"
 #include "dataprovider.h"
 #include "debug.h"
 #include "eventmonitor.h"
@@ -62,23 +63,25 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
       s_bitmap_brand_bg(
           s_bitmap_background,
           PBL_IF_RECT_ELSE(GRect(20, 0, 74, 24), GRect(0, 23, 74, 24))),
-      s_bitmap_brand_logo(s_bitmap_sheet_branding,
-                          GRect(0,
-                                (settings_.data().brandingLogo > 0
-                                     ? (settings_.data().brandingLogo - 1) * 16
-                                     : 0),
-                                52, 16)),
-      s_bitmap_brand_top(s_bitmap_sheet_branding,
-                         GRect(52,
-                               (settings_.data().brandingTop > 0
-                                    ? (settings_.data().brandingTop - 1) * 9
-                                    : 0),
-                               76, 9)),
+      s_bitmap_brand_logo(
+          s_bitmap_sheet_branding,
+          GRect(0,
+                (settings_.data().brandingLogo != TopLogo::None
+                     ? (int(settings_.data().brandingLogo) - 1) * 16
+                     : 0),
+                52, 16)),
+      s_bitmap_brand_top(
+          s_bitmap_sheet_branding,
+          GRect(52,
+                (settings_.data().brandingTop != TopSlogan::None
+                     ? (int(settings_.data().brandingTop) - 1) * 9
+                     : 0),
+                76, 9)),
       s_bitmap_brand_bottom(
           s_bitmap_sheet_branding,
           GRect(0,
-                (settings_.data().brandingBottom > 0
-                     ? ((settings_.data().brandingBottom - 1) * 12) + 48
+                (settings_.data().brandingBottom != BottomSlogan::None
+                     ? ((int(settings_.data().brandingBottom) - 1) * 12) + 48
                      : 0),
                 128, 12)),
       s_bitmap_toggle_enabled(s_bitmap_sheet_toggles, GRect(46, 0, 17, 4)),
@@ -488,13 +491,13 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
 #endif
 
   // Show the W800 border...
-  if (settings_.data().brandingStyle == 1) {
+  if (settings_.data().brandingStyle == DisplayStyle::W800) {
     graphics_draw_bitmap_in_rect(
         ctx, s_bitmap_brand_bg,
         GRect(SCREENLEFT + 3, SCREENTOP + 3,
               gbitmap_get_bounds(s_bitmap_brand_bg).size.w,
               gbitmap_get_bounds(s_bitmap_brand_bg).size.h));
-  } else if (settings_.data().brandingStyle == 2) {
+  } else if (settings_.data().brandingStyle == DisplayStyle::W96H) {
     // ..or draw the UI Lines for W86
     graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
     graphics_fill_rect(ctx, GRect(SCREENLEFT, SCREENTOP + 25, 75, 2), 0,
@@ -505,8 +508,7 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
                        GCornerNone);
   }
 
-  if (settings_.data().brandingStyle != 0 &&
-      settings_.data().brandingStyle != 3) {
+  if (settings_.data().brandingStyle.WantToggleDivider()) {
     // Draw Toggle line
     graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
     graphics_fill_rect(
@@ -519,9 +521,7 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
         GCornerNone);
   }
 
-  if (settings_.data().brandingStyle != 0 &&
-      settings_.data().brandingStyle != 2 &&
-      settings_.data().brandingStyle != 4) {
+  if (settings_.data().brandingStyle.WantBottomDivider()) {
     // Draw Bottom Line
     graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
     graphics_fill_rect(
@@ -535,26 +535,26 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
   // If weather box is empty, draw the branding.
   if (top_weatherbox_.disabled()) {
 #if defined(PBL_RECT)
-    if (settings_.data().brandingTop != 0)
+    if (settings_.data().brandingTop != TopSlogan::None)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_top,
           GRect(SCREENLEFT + 56, SCREENTOP - 20,
                 gbitmap_get_bounds(s_bitmap_brand_top).size.w,
                 gbitmap_get_bounds(s_bitmap_brand_top).size.h));
-    if (settings_.data().brandingLogo != 0)
+    if (settings_.data().brandingLogo != TopLogo::None)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_logo,
           GRect(SCREENLEFT + 4, SCREENTOP - 23,
                 gbitmap_get_bounds(s_bitmap_brand_logo).size.w,
                 gbitmap_get_bounds(s_bitmap_brand_logo).size.h));
 #else
-    if (settings_.data().brandingLogo != 0)
+    if (settings_.data().brandingLogo != TopLogo::None)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_logo,
           GRect(90 - (gbitmap_get_bounds(s_bitmap_brand_logo).size.w / 2), 9,
                 gbitmap_get_bounds(s_bitmap_brand_logo).size.w,
                 gbitmap_get_bounds(s_bitmap_brand_logo).size.h));
-    if (settings_.data().brandingTop != 0)
+    if (settings_.data().brandingTop != TopSlogan::None)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_top,
           GRect(90 - (gbitmap_get_bounds(s_bitmap_brand_top).size.w / 2),
@@ -567,7 +567,7 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
 // Bottom Branding
 #if defined(PBL_RECT)
   if (bottom_weatherbox_.disabled()) {
-    if (settings_.data().brandingBottom != 0)
+    if (settings_.data().brandingBottom != BottomSlogan::None)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_bottom,
           GRect(SCREENLEFT + 4, SCREENTOP + 121,

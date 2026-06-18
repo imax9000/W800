@@ -4,6 +4,7 @@
 
 #include <cstdint>
 
+#include "c/settings_defs.h"
 #include "debug.h"
 #include "global.h"
 #include "vibes.h"
@@ -145,10 +146,10 @@ void ClaySettings::reset() {
   showZero = true;
   mainTimeStyle = MainTimeStyle::Larger;
   dateStyle = DateStyle::MonthPaddedDay;
-  brandingStyle = 1;
-  brandingLogo = 1;
-  brandingTop = 1;
-  brandingBottom = 2;
+  brandingStyle = DisplayStyle::W800;
+  brandingLogo = TopLogo::Pebble;
+  brandingTop = TopSlogan::SevenDayBattery;
+  brandingBottom = BottomSlogan::WaterResist;
   toggleBold = 1;
   brandingLabel = 1;
   fourCaps = 1;
@@ -555,15 +556,15 @@ bool ClaySettings::ProcessMessage(Dict* dict) {
       }
     } else if (kv.Key() == MessageKey::BrandingLogo) {
       if (auto v = kv.ToUint()) {
-        brandingLogo = v.value();
+        brandingLogo = TopLogo(v.value());
       }
     } else if (kv.Key() == MessageKey::BrandingTop) {
       if (auto v = kv.ToUint()) {
-        brandingTop = v.value();
+        brandingTop = TopSlogan(v.value());
       }
     } else if (kv.Key() == MessageKey::BrandingBottom) {
       if (auto v = kv.ToUint()) {
-        brandingBottom = v.value();
+        brandingBottom = BottomSlogan(v.value());
       }
     } else if (kv.Key() == MessageKey::ToggleBold) {
       if (auto v = kv.IntValue()) {
@@ -575,7 +576,7 @@ bool ClaySettings::ProcessMessage(Dict* dict) {
       }
     } else if (kv.Key() == MessageKey::BrandingStyle) {
       if (auto v = kv.ToUint()) {
-        brandingStyle = v.value();
+        brandingStyle = DisplayStyle::Value(v.value());
       }
     } else if (kv.Key() == MessageKey::BatteryStyle) {
       if (auto v = kv.ToUint()) {

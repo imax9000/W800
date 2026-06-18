@@ -103,10 +103,10 @@ struct ClaySettings {
   RegularDataSource bottomLeftDataTap;
   RegularDataSource bottomRightDataTap;
 
-  unsigned char brandingStyle;
-  unsigned char brandingLogo;
-  unsigned char brandingTop;
-  unsigned char brandingBottom;
+  DisplayStyle brandingStyle;
+  TopLogo brandingLogo;
+  TopSlogan brandingTop;
+  BottomSlogan brandingBottom;
   unsigned char brandingLabel;
   bool toggleBold;
 
