@@ -177,7 +177,7 @@ void ClaySettings::reset() {
   memset(locationString, 0, sizeof(locationString));
   memset(wuKeyString, 0, sizeof(wuKeyString));
   memset(owmKeyString, 0, sizeof(owmKeyString));
-  batteryStyle = 0;
+  batteryStyle = BatteryStyle::ToggleBar;
 
 #if !defined(PBL_HEALTH)
   enHealth = false;
@@ -580,7 +580,7 @@ bool ClaySettings::ProcessMessage(Dict* dict) {
       }
     } else if (kv.Key() == MessageKey::BatteryStyle) {
       if (auto v = kv.ToUint()) {
-        batteryStyle = v.value();
+        batteryStyle = BatteryStyle(v.value());
       }
     }
   }

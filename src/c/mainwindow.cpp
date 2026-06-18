@@ -610,7 +610,7 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
 
   // Battery
   auto battery = em_.GetBatteryState();
-  if (settings_.data().batteryStyle == 1) {
+  if (settings_.data().batteryStyle == BatteryStyle::FullHeightBar) {
     // Full bar
     if (battery.level >= 1 || battery.status == BatteryState::Charging) {
       graphics_context_set_fill_color(ctx, settings_.data().displayTextColor);
@@ -633,7 +633,7 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
             GCornerNone);
       }
     }
-  } else if (settings_.data().batteryStyle == 2) {
+  } else if (settings_.data().batteryStyle == BatteryStyle::Numbers) {
     // Text
     char batBuf[8];
     if (battery.level >= 1 || battery.status == BatteryState::Charging) {

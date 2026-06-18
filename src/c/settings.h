@@ -114,7 +114,7 @@ struct ClaySettings {
   RegularDataSource fourDataTap;
   bool fourCaps;
   unsigned char toggleLabelStyle;
-  unsigned char batteryStyle;
+  BatteryStyle batteryStyle;
 
   WeatherDataSource weatherBoxTop;
   WeatherDataSource weatherBoxBottom;

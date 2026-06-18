@@ -211,3 +211,9 @@ struct DisplayStyle {
 
   Value value;
 };
+
+enum class BatteryStyle {
+  ToggleBar = 0,
+  FullHeightBar = 1,
+  Numbers = 2,
+};
