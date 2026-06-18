@@ -517,9 +517,8 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
   if (settings_.data().brandingStyle == DisplayStyle::W800) {
     graphics_draw_bitmap_in_rect(
         ctx, s_bitmap_brand_bg,
-        Rect(SCREENLEFT + 3, SCREENTOP + 3,
-             gbitmap_get_bounds(s_bitmap_brand_bg).size.w,
-             gbitmap_get_bounds(s_bitmap_brand_bg).size.h)
+        kScreen.NewWithSize(gbitmap_get_bounds(s_bitmap_brand_bg).size)
+            .Translate(3, 3)
             .Dump("s_bitmap_brand_bg"));
   } else if (settings_.data().brandingStyle == DisplayStyle::W96H) {
     // ..or draw the UI Lines for W86
