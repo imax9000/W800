@@ -444,6 +444,8 @@ void MainWindow::ConfigureScreenLayer() {
                    settings_.data().bottomStyle == InfoSlotConfig::StyleHidden);
   layer_set_hidden(text_layer_get_layer(s_layer_bottombar_right),
                    settings_.data().bottomStyle == InfoSlotConfig::StyleHidden);
+  TapStateChanged(false);  // makes either joined or two separate bottom slots
+                           // visible, depending on the settings.
 
   // Add text layers
   layer_add_child(layer_screen_, text_layer_get_layer(s_layer_hour));
