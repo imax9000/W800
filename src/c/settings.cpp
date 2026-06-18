@@ -139,7 +139,7 @@ void ClaySettings::reset() {
   btDCVibe = Vibes::None;
   btConVibe = Vibes::None;
   hourVibe = Vibes::None;
-  vibeStrength = 3;
+  vibeStrength = 4;
   enHealth = true;
   enWeather = true;
   tapDuration = 3;
@@ -173,7 +173,7 @@ void ClaySettings::reset() {
   weatherBoxBottom = WeatherDataSource::Disabled;
   weatherBoxTopTap = WeatherDataSource::LocationAndCurrentWeather;
   weatherBoxBottomTap = WeatherDataSource::TempsAndSunriseSunsetTimes;
-  weatherDayNight = 15;
+  weatherDayNight = 20;
   memset(locationString, 0, sizeof(locationString));
   memset(wuKeyString, 0, sizeof(wuKeyString));
   memset(owmKeyString, 0, sizeof(owmKeyString));
