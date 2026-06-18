@@ -556,7 +556,7 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
         ctx,
         Rect(PBL_IF_RECT_ELSE(kScreen.left(), SCREENLEFT - 8),
              kScreen.top() + 90,
-             PBL_IF_RECT_ELSE(kScreen.right(), 180 - (SCREENLEFT - 9) * 2), 2)
+             PBL_IF_RECT_ELSE(kScreen.size.w, 180 - (SCREENLEFT - 9) * 2), 2)
             .Dump("bottom_line"),
         0, GCornerNone);
   }
