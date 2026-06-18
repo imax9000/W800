@@ -92,9 +92,11 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
           GRect((settings_.data().toggleBold == true ? 23 : 0), 0, 23, 20)),
       s_bitmap_toggle_pm(s_bitmap_sheet_toggles, GRect(46, 12, 6, 7)),
       s_layer_pm(GRect(SCREENLEFT + 13, SCREENTOP + 55, 10, 11)),
-      s_layer_background(Rect(0, 0, kDisplay), sizeof(LayerData)),
-      s_layer_toggle(GRect(SCREENLEFT + 85, SCREENTOP + 3, 55, 22),
-                     sizeof(LayerData)) {
+      s_layer_background(Rect(0, 0, kDisplay).Dump("s_layer_background"),
+                         sizeof(LayerData)),
+      s_layer_toggle(
+          Rect(SCREENLEFT + 85, SCREENTOP + 3, 55, 22).Dump("s_layer_toggle"),
+          sizeof(LayerData)) {
   window_ = window_create();
   window_set_user_data(window_, reinterpret_cast<void *>(this));
   WindowHandlers handlers = {};
@@ -233,29 +235,35 @@ void MainWindow::OnLoad() {
   // Configure Main Time Layers
   if (settings_.data().mainTimeStyle == MainTimeStyle::Smaller) {
     s_layer_hour.Configure(
-        GRect(kScreen.left() + 18, kScreen.top() + 48, kScreen.size.w - 36, 70),
+        Rect(kScreen.left() + 18, kScreen.top() + 48, kScreen.size.w - 36, 70)
+            .Dump("s_layer_hour"),
         settings_.data().displayTextColor, GColorClear, s_font_hour,
         GTextAlignmentRight);
     layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
-                    GRect(kScreen.left() + 25, kScreen.top() + 55, 10, 11));
+                    Rect(kScreen.left() + 25, kScreen.top() + 55, 10, 11)
+                        .Dump("s_layer_pm"));
   } else if (settings_.data().mainTimeStyle == MainTimeStyle::Larger) {
     s_layer_hour.Configure(
-        GRect(kScreen.left() - 8, kScreen.top() + 45, kDisplay.w, 100),
+        Rect(kScreen.left() - 8, kScreen.top() + 45, kDisplay.w, 100)
+            .Dump("s_layer_hour"),
         settings_.data().displayTextColor, GColorClear, s_font_hour_big,
         GTextAlignmentRight);
-    layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
-                    GRect(SCREENLEFT + 12, SCREENTOP + 52, 10, 11));
+    layer_set_frame(
+        bitmap_layer_get_layer(s_layer_pm),
+        Rect(SCREENLEFT + 12, SCREENTOP + 52, 10, 11).Dump("s_layer_pm"));
   } else if (settings_.data().mainTimeStyle ==
              MainTimeStyle::SmallerWithSeconds) {
-    s_layer_hour.Configure(
-        GRect(kScreen.left() + 3, kScreen.top() + 48, 100, 70),
-        settings_.data().displayTextColor, GColorClear, s_font_hour,
+    s_layer_hour.Configure(Rect(kScreen.left() + 3, kScreen.top() + 48, 100, 70)
+                               .Dump("s_layer_hour"),
+                           settings_.data().displayTextColor, GColorClear,
+                           s_font_hour, GTextAlignmentRight);
+    s_layer_second.Configure(
+        Rect(SCREENLEFT + 96, SCREENTOP + 58, 40, 40).Dump("s_layer_second"),
+        settings_.data().displayTextColor, GColorClear, s_font_second,
         GTextAlignmentRight);
-    s_layer_second.Configure(GRect(SCREENLEFT + 96, SCREENTOP + 58, 40, 40),
-                             settings_.data().displayTextColor, GColorClear,
-                             s_font_second, GTextAlignmentRight);
-    layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
-                    GRect(SCREENLEFT + 10, SCREENTOP + 55, 10, 11));
+    layer_set_frame(
+        bitmap_layer_get_layer(s_layer_pm),
+        Rect(SCREENLEFT + 10, SCREENTOP + 55, 10, 11).Dump("s_layer_pm"));
   }
 
   // Four Char Layer
@@ -268,8 +276,8 @@ void MainWindow::OnLoad() {
   // Top Infobar
   {
     const uint16_t hcrop = 5;
-    auto bar = GRect(SCREENLEFT - 4 + hcrop, SCREENTOP + 25,
-                     kDisplay.w - hcrop * 2, 20);
+    auto bar = Rect(SCREENLEFT - 4 + hcrop, SCREENTOP + 25,
+                    kDisplay.w - hcrop * 2, 20);
     auto halfWidth = bar.size.w / 2;
 
     auto left = bar;
@@ -285,14 +293,16 @@ void MainWindow::OnLoad() {
       GFont font = (settings_.data().infoLeftStyle == 1) ? s_font_infosmall
                                                          : s_font_infobig;
 
-      s_layer_infobar_left.Configure(left, settings_.data().displayTextColor,
+      s_layer_infobar_left.Configure(left.Dump("s_layer_infobar_left"),
+                                     settings_.data().displayTextColor,
                                      GColorClear, font, GTextAlignmentCenter);
     }
     if (settings_.data().infoRightStyle != 0) {
       GFont font = (settings_.data().infoRightStyle == 1) ? s_font_infosmall
                                                           : s_font_infobig;
 
-      s_layer_infobar_right.Configure(right, settings_.data().displayTextColor,
+      s_layer_infobar_right.Configure(right.Dump("s_layer_infobar_right"),
+                                      settings_.data().displayTextColor,
                                       GColorClear, font, GTextAlignmentCenter);
     }
   }
@@ -301,8 +311,8 @@ void MainWindow::OnLoad() {
   {
     const int kBottomSlotGap = 0;
     const uint16_t hcrop = 10;
-    auto bar = GRect(SCREENLEFT - 4 + hcrop, SCREENTOP + 90,
-                     kDisplay.w - hcrop * 2, 20);
+    auto bar = Rect(SCREENLEFT - 4 + hcrop, SCREENTOP + 90,
+                    kDisplay.w - hcrop * 2, 20);
     if (settings_.data().bottomStyle == 1) bar.origin.y++;
     uint16_t halfWidth = (bar.size.w - kBottomSlotGap) / 2;
 
@@ -315,21 +325,26 @@ void MainWindow::OnLoad() {
     GFont font =
         (settings_.data().bottomStyle == 1) ? s_font_infosmall : s_font_infobig;
 
-    s_layer_bottombar.Configure(bar, settings_.data().displayTextColor,
-                                GColorClear, font, GTextAlignmentCenter);
-    s_layer_bottombar_left.Configure(left, settings_.data().displayTextColor,
+    s_layer_bottombar.Configure(bar.Dump("s_layer_bottombar"),
+                                settings_.data().displayTextColor, GColorClear,
+                                font, GTextAlignmentCenter);
+    s_layer_bottombar_left.Configure(left.Dump("s_layer_bottombar_left"),
+                                     settings_.data().displayTextColor,
                                      GColorClear, font, GTextAlignmentCenter);
-    s_layer_bottombar_right.Configure(right, settings_.data().displayTextColor,
+    s_layer_bottombar_right.Configure(right.Dump("s_layer_bottombar_right"),
+                                      settings_.data().displayTextColor,
                                       GColorClear, font, GTextAlignmentCenter);
   }
 
   // Weather Box layer
-  s_layer_weatherTop.Configure(
-      GRect(SCREENLEFT - 4, SCREENTOP - 29 - 4, 144, 28),
-      settings_.data().bgTextColor, GColorClear,
-      fonts_get_system_font(FONT_KEY_GOTHIC_14), GTextAlignmentCenter);
+  s_layer_weatherTop.Configure(Rect(SCREENLEFT - 4, SCREENTOP - 29 - 4, 144, 28)
+                                   .Dump("s_layer_weatherTop"),
+                               settings_.data().bgTextColor, GColorClear,
+                               fonts_get_system_font(FONT_KEY_GOTHIC_14),
+                               GTextAlignmentCenter);
   s_layer_weatherBottom.Configure(
-      GRect(SCREENLEFT - 4, SCREENTOP - 29 + 139, 144, 28),
+      Rect(SCREENLEFT - 4, SCREENTOP - 29 + 139, 144, 28)
+          .Dump("s_layer_weatherBottom"),
       settings_.data().bgTextColor, GColorClear,
       fonts_get_system_font(FONT_KEY_GOTHIC_14), GTextAlignmentCenter);
   text_layer_set_overflow_mode(s_layer_weatherTop, GTextOverflowModeWordWrap);
@@ -494,9 +509,10 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
   if (settings_.data().brandingStyle == DisplayStyle::W800) {
     graphics_draw_bitmap_in_rect(
         ctx, s_bitmap_brand_bg,
-        GRect(SCREENLEFT + 3, SCREENTOP + 3,
-              gbitmap_get_bounds(s_bitmap_brand_bg).size.w,
-              gbitmap_get_bounds(s_bitmap_brand_bg).size.h));
+        Rect(SCREENLEFT + 3, SCREENTOP + 3,
+             gbitmap_get_bounds(s_bitmap_brand_bg).size.w,
+             gbitmap_get_bounds(s_bitmap_brand_bg).size.h)
+            .Dump("s_bitmap_brand_bg"));
   } else if (settings_.data().brandingStyle == DisplayStyle::W96H) {
     // ..or draw the UI Lines for W86
     graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
@@ -538,29 +554,33 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
     if (settings_.data().brandingTop != TopSlogan::None)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_top,
-          GRect(SCREENLEFT + 56, SCREENTOP - 20,
-                gbitmap_get_bounds(s_bitmap_brand_top).size.w,
-                gbitmap_get_bounds(s_bitmap_brand_top).size.h));
+          Rect(SCREENLEFT + 56, SCREENTOP - 20,
+               gbitmap_get_bounds(s_bitmap_brand_top).size.w,
+               gbitmap_get_bounds(s_bitmap_brand_top).size.h)
+              .Dump("s_bitmap_brand_top"));
     if (settings_.data().brandingLogo != TopLogo::None)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_logo,
-          GRect(SCREENLEFT + 4, SCREENTOP - 23,
-                gbitmap_get_bounds(s_bitmap_brand_logo).size.w,
-                gbitmap_get_bounds(s_bitmap_brand_logo).size.h));
+          Rect(SCREENLEFT + 4, SCREENTOP - 23,
+               gbitmap_get_bounds(s_bitmap_brand_logo).size.w,
+               gbitmap_get_bounds(s_bitmap_brand_logo).size.h)
+              .Dump("s_bitmap_brand_logo"));
 #else
     if (settings_.data().brandingLogo != TopLogo::None)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_logo,
-          GRect(90 - (gbitmap_get_bounds(s_bitmap_brand_logo).size.w / 2), 9,
-                gbitmap_get_bounds(s_bitmap_brand_logo).size.w,
-                gbitmap_get_bounds(s_bitmap_brand_logo).size.h));
+          Rect(90 - (gbitmap_get_bounds(s_bitmap_brand_logo).size.w / 2), 9,
+               gbitmap_get_bounds(s_bitmap_brand_logo).size.w,
+               gbitmap_get_bounds(s_bitmap_brand_logo).size.h)
+              .Dump("s_bitmap_brand_logo"));
     if (settings_.data().brandingTop != TopSlogan::None)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_top,
-          GRect(90 - (gbitmap_get_bounds(s_bitmap_brand_top).size.w / 2),
-                168 - gbitmap_get_bounds(s_bitmap_brand_top).size.h,
-                gbitmap_get_bounds(s_bitmap_brand_top).size.w,
-                gbitmap_get_bounds(s_bitmap_brand_top).size.h));
+          Rect(90 - (gbitmap_get_bounds(s_bitmap_brand_top).size.w / 2),
+               168 - gbitmap_get_bounds(s_bitmap_brand_top).size.h,
+               gbitmap_get_bounds(s_bitmap_brand_top).size.w,
+               gbitmap_get_bounds(s_bitmap_brand_top).size.h)
+              .Dump("s_bitmap_brand_top"));
 #endif
   }
 
@@ -570,9 +590,10 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
     if (settings_.data().brandingBottom != BottomSlogan::None)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_bottom,
-          GRect(SCREENLEFT + 4, SCREENTOP + 121,
-                gbitmap_get_bounds(s_bitmap_brand_bottom).size.w,
-                gbitmap_get_bounds(s_bitmap_brand_bottom).size.h));
+          Rect(SCREENLEFT + 4, SCREENTOP + 121,
+               gbitmap_get_bounds(s_bitmap_brand_bottom).size.w,
+               gbitmap_get_bounds(s_bitmap_brand_bottom).size.h)
+              .Dump("s_bitmap_brand_bottom"));
   }
 #endif
 
@@ -581,19 +602,22 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
   if (settings_.data().brandingLabel) {
     graphics_draw_bitmap_in_rect(
         ctx, s_bitmap_brand_labels,
-        GRect(SCREENLEFT - 9, SCREENTOP - 50,
-              gbitmap_get_bounds(s_bitmap_brand_labels).size.w,
-              gbitmap_get_bounds(s_bitmap_brand_labels).size.h));
+        Rect(SCREENLEFT - 9, SCREENTOP - 50,
+             gbitmap_get_bounds(s_bitmap_brand_labels).size.w,
+             gbitmap_get_bounds(s_bitmap_brand_labels).size.h)
+            .Dump("s_bitmap_brand_labels"));
     graphics_draw_bitmap_in_rect(
         ctx, s_bitmap_brand_labels,
-        GRect(SCREENLEFT + 135, SCREENTOP - 49,
-              gbitmap_get_bounds(s_bitmap_brand_labels).size.w,
-              gbitmap_get_bounds(s_bitmap_brand_labels).size.h));
+        Rect(SCREENLEFT + 135, SCREENTOP - 49,
+             gbitmap_get_bounds(s_bitmap_brand_labels).size.w,
+             gbitmap_get_bounds(s_bitmap_brand_labels).size.h)
+            .Dump("s_bitmap_brand_labels"));
     graphics_draw_bitmap_in_rect(
         ctx, s_bitmap_brand_labels,
-        GRect(SCREENLEFT + 135, SCREENTOP + 117,
-              gbitmap_get_bounds(s_bitmap_brand_labels).size.w,
-              gbitmap_get_bounds(s_bitmap_brand_labels).size.h));
+        Rect(SCREENLEFT + 135, SCREENTOP + 117,
+             gbitmap_get_bounds(s_bitmap_brand_labels).size.w,
+             gbitmap_get_bounds(s_bitmap_brand_labels).size.h)
+            .Dump("s_bitmap_brand_labels"));
   }
 #endif
 }
@@ -605,8 +629,9 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
   // Draw the labels
   graphics_draw_bitmap_in_rect(
       ctx, s_bitmap_toggle_label,
-      GRect(0, 0, gbitmap_get_bounds(s_bitmap_toggle_label).size.w,
-            gbitmap_get_bounds(s_bitmap_toggle_label).size.h));
+      Rect(0, 0, gbitmap_get_bounds(s_bitmap_toggle_label).size.w,
+           gbitmap_get_bounds(s_bitmap_toggle_label).size.h)
+          .Dump("s_bitmap_toggle_label"));
 
   // Battery
   auto battery = em_.GetBatteryState();
@@ -617,10 +642,13 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
       graphics_context_set_stroke_color(ctx, settings_.data().displayTextColor);
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_toggle_charge,
-          GRect(28, 0, gbitmap_get_bounds(s_bitmap_toggle_charge).size.w,
-                gbitmap_get_bounds(s_bitmap_toggle_charge).size.h));
+          Rect(28, 0, gbitmap_get_bounds(s_bitmap_toggle_charge).size.w,
+               gbitmap_get_bounds(s_bitmap_toggle_charge).size.h)
+              .Dump("s_bitmap_toggle_charge"));
       graphics_fill_rect(
-          ctx, GRect(30, 1, (battery.level == 10 ? 13 : battery.level + 2), 2),
+          ctx,
+          Rect(30, 1, (battery.level == 10 ? 13 : battery.level + 2), 2)
+              .Dump("battery level"),
           0, GCornerNone);
       if (battery.status != BatteryState::Charging) {
         graphics_fill_rect(
@@ -655,8 +683,9 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
           ctx,
           (battery.status == BatteryState::Charging ? s_bitmap_toggle_charge
                                                     : s_bitmap_toggle_battery),
-          GRect(28, 0, gbitmap_get_bounds(s_bitmap_toggle_charge).size.w,
-                gbitmap_get_bounds(s_bitmap_toggle_charge).size.h));
+          Rect(28, 0, gbitmap_get_bounds(s_bitmap_toggle_charge).size.w,
+               gbitmap_get_bounds(s_bitmap_toggle_charge).size.h)
+              .Dump("s_bitmap_toggle_charge"));
       graphics_fill_rect(
           ctx, GRect(30, 1, (battery.level == 10 ? 13 : battery.level + 2), 1),
           0, GCornerNone);
@@ -670,15 +699,17 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
   if (bt_connected_)
     graphics_draw_bitmap_in_rect(
         ctx, s_bitmap_toggle_enabled,
-        GRect(28, 7, gbitmap_get_bounds(s_bitmap_toggle_enabled).size.w,
-              gbitmap_get_bounds(s_bitmap_toggle_enabled).size.h));
+        Rect(28, 7, gbitmap_get_bounds(s_bitmap_toggle_enabled).size.w,
+             gbitmap_get_bounds(s_bitmap_toggle_enabled).size.h)
+            .Dump("bluetooth"));
 
   // QT
   if (quiet_time_is_active())
     graphics_draw_bitmap_in_rect(
         ctx, s_bitmap_toggle_enabled,
-        GRect(28, 14, gbitmap_get_bounds(s_bitmap_toggle_enabled).size.w,
-              gbitmap_get_bounds(s_bitmap_toggle_enabled).size.h));
+        Rect(28, 14, gbitmap_get_bounds(s_bitmap_toggle_enabled).size.w,
+             gbitmap_get_bounds(s_bitmap_toggle_enabled).size.h)
+            .Dump("quiet time"));
 }
 
 static inline const char *TimeFormat(bool show_zero) {
