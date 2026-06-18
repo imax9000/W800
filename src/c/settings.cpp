@@ -151,8 +151,8 @@ void ClaySettings::reset() {
   brandingTop = TopSlogan::SevenDayBattery;
   brandingBottom = BottomSlogan::WaterResist;
   toggleBold = 1;
-  brandingLabel = 1;
-  fourCaps = 1;
+  brandingLabel = true;
+  fourCaps = true;
   fourData = RegularDataSource::DayOfWeek;
   fourDataTap = RegularDataSource::WeatherCurrentTemperature;
   infoLeftStyle = InfoSlotConfig::StyleSmaller;

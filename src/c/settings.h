@@ -107,12 +107,12 @@ struct ClaySettings {
   TopLogo brandingLogo;
   TopSlogan brandingTop;
   BottomSlogan brandingBottom;
-  unsigned char brandingLabel;
+  bool brandingLabel;
   bool toggleBold;
 
   RegularDataSource fourData;
   RegularDataSource fourDataTap;
-  unsigned char fourCaps;
+  bool fourCaps;
   unsigned char toggleLabelStyle;
   unsigned char batteryStyle;
 

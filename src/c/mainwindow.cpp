@@ -578,7 +578,7 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
 
 // NExt/Prev/Light labels
 #if defined(PBL_RECT)
-  if (settings_.data().brandingLabel != 0) {
+  if (settings_.data().brandingLabel) {
     graphics_draw_bitmap_in_rect(
         ctx, s_bitmap_brand_labels,
         GRect(SCREENLEFT - 9, SCREENTOP - 50,
