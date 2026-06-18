@@ -75,5 +75,25 @@ class MainWindow : public TapMonitor::Subscriber,
   Font s_font_infosmall;
   Font s_font_bat;
 
+  Bitmap s_bitmap_background;
+  Bitmap s_bitmap_sheet_branding;
+  Bitmap s_bitmap_sheet_toggles;
+  Bitmap s_bitmap_brand_labels;
+
+  SubBitmap s_bitmap_brand_bg;
+  SubBitmap s_bitmap_brand_logo;
+  SubBitmap s_bitmap_brand_top;
+  SubBitmap s_bitmap_brand_bottom;
+  SubBitmap s_bitmap_toggle_enabled;
+  SubBitmap s_bitmap_toggle_battery;
+  SubBitmap s_bitmap_toggle_charge;
+  SubBitmap s_bitmap_toggle_label;
+  SubBitmap s_bitmap_toggle_pm;
+
+  BitmapLayerWrapper s_layer_pm;
+
+  LayerWithData s_layer_background;
+  LayerWithData s_layer_toggle;
+
   bool bt_connected_;
 };

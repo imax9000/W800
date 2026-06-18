@@ -19,29 +19,6 @@ const GSize kDisplay = {144, 168};
 
 const Rect kScreen(SCREENLEFT, SCREENTOP, kDisplay.w - 8, 110);
 
-// Canvas Bitmap Layer
-static Layer *s_layer_background;
-static Layer *s_layer_toggle;
-
-// Bitmap Layers
-static BitmapLayer *s_layer_pm;
-
-// Bitmaps
-static GBitmap *s_bitmap_sheet_branding;
-static GBitmap *s_bitmap_sheet_toggles;
-
-static GBitmap *s_bitmap_background;
-static GBitmap *s_bitmap_brand_logo;
-static GBitmap *s_bitmap_brand_top;
-static GBitmap *s_bitmap_brand_bottom;
-static GBitmap *s_bitmap_brand_labels;
-static GBitmap *s_bitmap_brand_bg;
-static GBitmap *s_bitmap_toggle_label;
-static GBitmap *s_bitmap_toggle_enabled;
-static GBitmap *s_bitmap_toggle_battery;
-static GBitmap *s_bitmap_toggle_charge;
-static GBitmap *s_bitmap_toggle_pm;
-
 struct LayerData {
   MainWindow *window;
   void (MainWindow::*proc)(Layer *, GContext *);
@@ -77,7 +54,44 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
       s_font_4char(resource_get_handle(RESOURCE_ID_FONT_FOURCHAR_16)),
       s_font_infobig(resource_get_handle(RESOURCE_ID_FONT_INFO_BIG_16)),
       s_font_infosmall(resource_get_handle(RESOURCE_ID_FONT_INFO_SMALL_16)),
-      s_font_bat(resource_get_handle(RESOURCE_ID_FONT_BAT_16)) {
+      s_font_bat(resource_get_handle(RESOURCE_ID_FONT_BAT_16)),
+      s_bitmap_background(RESOURCE_ID_IMAGE_BG_TINY),
+      s_bitmap_sheet_branding(RESOURCE_ID_IMAGE_SHEET_BRANDING),
+      s_bitmap_sheet_toggles(RESOURCE_ID_IMAGE_SHEET_TOGGLES),
+      s_bitmap_brand_labels(RESOURCE_ID_IMAGE_BUTTON_LABELS),
+      s_bitmap_brand_bg(
+          s_bitmap_background,
+          PBL_IF_RECT_ELSE(GRect(20, 0, 74, 24), GRect(0, 23, 74, 24))),
+      s_bitmap_brand_logo(s_bitmap_sheet_branding,
+                          GRect(0,
+                                (settings_.data().brandingLogo > 0
+                                     ? (settings_.data().brandingLogo - 1) * 16
+                                     : 0),
+                                52, 16)),
+      s_bitmap_brand_top(s_bitmap_sheet_branding,
+                         GRect(52,
+                               (settings_.data().brandingTop > 0
+                                    ? (settings_.data().brandingTop - 1) * 9
+                                    : 0),
+                               76, 9)),
+      s_bitmap_brand_bottom(
+          s_bitmap_sheet_branding,
+          GRect(0,
+                (settings_.data().brandingBottom > 0
+                     ? ((settings_.data().brandingBottom - 1) * 12) + 48
+                     : 0),
+                128, 12)),
+      s_bitmap_toggle_enabled(s_bitmap_sheet_toggles, GRect(46, 0, 17, 4)),
+      s_bitmap_toggle_battery(s_bitmap_sheet_toggles, GRect(46, 4, 17, 4)),
+      s_bitmap_toggle_charge(s_bitmap_sheet_toggles, GRect(46, 8, 17, 4)),
+      s_bitmap_toggle_label(
+          s_bitmap_sheet_toggles,
+          GRect((settings_.data().toggleBold == true ? 23 : 0), 0, 23, 20)),
+      s_bitmap_toggle_pm(s_bitmap_sheet_toggles, GRect(46, 12, 6, 7)),
+      s_layer_pm(GRect(SCREENLEFT + 13, SCREENTOP + 55, 10, 11)),
+      s_layer_background(Rect(0, 0, kDisplay), sizeof(LayerData)),
+      s_layer_toggle(GRect(SCREENLEFT + 85, SCREENTOP + 3, 55, 22),
+                     sizeof(LayerData)) {
   window_ = window_create();
   window_set_user_data(window_, reinterpret_cast<void *>(this));
   WindowHandlers handlers = {};
@@ -159,65 +173,9 @@ void MainWindow::OnLoad() {
 
   window_set_background_color(window_, settings_.data().bgColor);
 
-  // Get information about the Window
-  Layer *window_layer = window_get_root_layer(window_);
-  GRect bounds = layer_get_bounds(window_layer);
-
-  DEBUG_LOG("Load Bitmap Sheets - heap used %d, heap free %d",
-            (int)heap_bytes_used(), (int)heap_bytes_free());
-
-  // Load Bitmaps
-  s_bitmap_background = gbitmap_create_with_resource(RESOURCE_ID_IMAGE_BG_TINY);
-  s_bitmap_sheet_branding =
-      gbitmap_create_with_resource(RESOURCE_ID_IMAGE_SHEET_BRANDING);
-  s_bitmap_sheet_toggles =
-      gbitmap_create_with_resource(RESOURCE_ID_IMAGE_SHEET_TOGGLES);
-  s_bitmap_brand_labels =
-      gbitmap_create_with_resource(RESOURCE_ID_IMAGE_BUTTON_LABELS);
-
-  DEBUG_LOG("Creating bitmaps - heap used %d, heap free %d",
-            (int)heap_bytes_used(), (int)heap_bytes_free());
-
-#if defined(PBL_RECT)
-  s_bitmap_brand_bg =
-      gbitmap_create_as_sub_bitmap(s_bitmap_background, GRect(20, 0, 74, 24));
-#else
-  s_bitmap_brand_bg =
-      gbitmap_create_as_sub_bitmap(s_bitmap_background, GRect(0, 23, 74, 24));
+#if !defined(PBL_RECT)
   gbitmap_set_bounds(s_bitmap_background, GRect(0, 0, 128, 23));
 #endif
-  s_bitmap_brand_logo = gbitmap_create_as_sub_bitmap(
-      s_bitmap_sheet_branding,
-      GRect(0,
-            (settings_.data().brandingLogo > 0
-                 ? (settings_.data().brandingLogo - 1) * 16
-                 : 0),
-            52, 16));
-  s_bitmap_brand_top = gbitmap_create_as_sub_bitmap(
-      s_bitmap_sheet_branding,
-      GRect(52,
-            (settings_.data().brandingTop > 0
-                 ? (settings_.data().brandingTop - 1) * 9
-                 : 0),
-            76, 9));
-  s_bitmap_brand_bottom = gbitmap_create_as_sub_bitmap(
-      s_bitmap_sheet_branding,
-      GRect(0,
-            (settings_.data().brandingBottom > 0
-                 ? ((settings_.data().brandingBottom - 1) * 12) + 48
-                 : 0),
-            128, 12));
-  s_bitmap_toggle_enabled =
-      gbitmap_create_as_sub_bitmap(s_bitmap_sheet_toggles, GRect(46, 0, 17, 4));
-  s_bitmap_toggle_battery =
-      gbitmap_create_as_sub_bitmap(s_bitmap_sheet_toggles, GRect(46, 4, 17, 4));
-  s_bitmap_toggle_charge =
-      gbitmap_create_as_sub_bitmap(s_bitmap_sheet_toggles, GRect(46, 8, 17, 4));
-  s_bitmap_toggle_label = gbitmap_create_as_sub_bitmap(
-      s_bitmap_sheet_toggles,
-      GRect((settings_.data().toggleBold == true ? 23 : 0), 0, 23, 20));
-  s_bitmap_toggle_pm =
-      gbitmap_create_as_sub_bitmap(s_bitmap_sheet_toggles, GRect(46, 12, 6, 7));
 
   DEBUG_LOG("Setting Bitmap Palettes - heap used %d, heap free %d",
             (int)heap_bytes_used(), (int)heap_bytes_free());
@@ -244,7 +202,6 @@ void MainWindow::OnLoad() {
             (int)heap_bytes_used(), (int)heap_bytes_free());
 
   // Create background Layer
-  s_layer_background = layer_create_with_data(bounds, sizeof(LayerData));
   {
     auto data =
         reinterpret_cast<LayerData *>(layer_get_data(s_layer_background));
@@ -255,8 +212,6 @@ void MainWindow::OnLoad() {
   layer_add_child(window_get_root_layer(window_), s_layer_background);
 
   // Create Toggles Layer
-  s_layer_toggle = layer_create_with_data(
-      GRect(SCREENLEFT + 85, SCREENTOP + 3, 55, 22), sizeof(LayerData));
   {
     auto data = reinterpret_cast<LayerData *>(layer_get_data(s_layer_toggle));
     data->window = this;
@@ -266,8 +221,6 @@ void MainWindow::OnLoad() {
   layer_add_child(window_get_root_layer(window_), s_layer_toggle);
 
   // Create AM/PM toggle Layers
-  s_layer_pm =
-      bitmap_layer_create(GRect(SCREENLEFT + 13, SCREENTOP + 55, 10, 11));
   bitmap_layer_set_compositing_mode(s_layer_pm, GCompOpSet);
   bitmap_layer_set_bitmap(s_layer_pm, s_bitmap_toggle_pm);
   layer_set_hidden(bitmap_layer_get_layer(s_layer_pm), true);
@@ -417,6 +370,8 @@ void MainWindow::OnLoad() {
 
   DEBUG_LOG("Adding layers to window - heap used %d", (int)heap_bytes_used());
 
+  Layer *window_layer = window_get_root_layer(window_);
+
   // Add text layers
   layer_add_child(window_layer, text_layer_get_layer(s_layer_hour));
   layer_add_child(window_layer, text_layer_get_layer(s_layer_second));
@@ -481,31 +436,6 @@ void MainWindow::layer_update_proc(Layer *layer, GContext *ctx) {
 void MainWindow::OnUnload() {
   // Service unload
   tm_.Unsubscribe(this);
-
-  // Destroy canvas BG layer
-  layer_destroy(s_layer_background);
-  layer_destroy(s_layer_toggle);
-
-  // Destroy GBitmap
-  gbitmap_destroy(s_bitmap_brand_bg);
-
-  gbitmap_destroy(s_bitmap_brand_logo);
-  gbitmap_destroy(s_bitmap_brand_top);
-  gbitmap_destroy(s_bitmap_brand_bottom);
-  gbitmap_destroy(s_bitmap_toggle_label);
-  gbitmap_destroy(s_bitmap_toggle_battery);
-  gbitmap_destroy(s_bitmap_toggle_enabled);
-  gbitmap_destroy(s_bitmap_brand_labels);
-
-  gbitmap_destroy(s_bitmap_toggle_charge);
-  gbitmap_destroy(s_bitmap_toggle_pm);
-
-  gbitmap_destroy(s_bitmap_background);
-  gbitmap_destroy(s_bitmap_sheet_branding);
-  gbitmap_destroy(s_bitmap_sheet_toggles);
-
-  // Destroy BitmapLayer
-  bitmap_layer_destroy(s_layer_pm);
 }
 
 // Builds the background layer
