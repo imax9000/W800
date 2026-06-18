@@ -18,6 +18,16 @@
 const GSize kDisplay = {144, 168};
 // const GSize kDisplay = {PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT};
 
+#ifdef PBL_RECT
+static const Rect kWorkArea = Rect(0, 0, kDisplay);
+#elif defined(PBL_ROUND)
+static const Rect kWorkArea =
+    Rect(0, 0, PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT).Inset(GEdgeInsets(6, 18));
+#endif
+
+const auto [kTopSection, kScreenArea, kBottomSection] =
+    kWorkArea.VSplit<25, -1, 25>();
+
 const Rect kScreen(SCREENLEFT, SCREENTOP, kDisplay.w - 8, 110);
 
 struct LayerData {
@@ -98,9 +108,11 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
       s_layer_background(Rect(0, 0, PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT)
                              .Dump("s_layer_background"),
                          sizeof(LayerData)),
-      s_layer_toggle(
-          Rect(SCREENLEFT + 85, SCREENTOP + 3, 55, 22).Dump("s_layer_toggle"),
-          sizeof(LayerData)) {
+      layer_screen_(kScreenArea.Dump("layer_screen"), sizeof(LayerData)),
+      s_layer_toggle(Rect(SCREENLEFT + 85, SCREENTOP + 3, 55, 22)
+                         .RelativeTo(kScreenArea)
+                         .Dump("s_layer_toggle"),
+                     sizeof(LayerData)) {
   window_ = window_create();
   window_set_user_data(window_, reinterpret_cast<void *>(this));
   WindowHandlers handlers = {};
@@ -220,6 +232,15 @@ void MainWindow::OnLoad() {
   layer_set_update_proc(s_layer_background, layer_update_proc);
   layer_add_child(window_get_root_layer(window_), s_layer_background);
 
+  // Create screen layer
+  {
+    auto data = reinterpret_cast<LayerData *>(layer_get_data(layer_screen_));
+    data->window = this;
+    data->proc = &MainWindow::DrawScreenLayer;
+  }
+  layer_set_update_proc(layer_screen_, layer_update_proc);
+  layer_add_child(s_layer_background, layer_screen_);
+
   // Create Toggles Layer
   {
     auto data = reinterpret_cast<LayerData *>(layer_get_data(s_layer_toggle));
@@ -227,7 +248,7 @@ void MainWindow::OnLoad() {
     data->proc = &MainWindow::DrawTogglesLayer;
   }
   layer_set_update_proc(s_layer_toggle, layer_update_proc);
-  layer_add_child(window_get_root_layer(window_), s_layer_toggle);
+  layer_add_child(layer_screen_, s_layer_toggle);
 
   // Create AM/PM toggle Layers
   bitmap_layer_set_compositing_mode(s_layer_pm, GCompOpSet);
@@ -240,48 +261,57 @@ void MainWindow::OnLoad() {
   if (settings_.data().mainTimeStyle == MainTimeStyle::Smaller) {
     s_layer_hour.Configure(
         Rect(kScreen.left() + 18, kScreen.top() + 48, kScreen.size.w - 36, 70)
+            .RelativeTo(kScreenArea)
             .Dump("s_layer_hour"),
         settings_.data().displayTextColor, GColorClear, s_font_hour,
         GTextAlignmentRight);
     layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
                     Rect(kScreen.left() + 25, kScreen.top() + 55, 10, 11)
+                        .RelativeTo(kScreenArea)
                         .Dump("s_layer_pm"));
   } else if (settings_.data().mainTimeStyle == MainTimeStyle::Larger) {
     s_layer_hour.Configure(
         Rect(kScreen.left() - 8, kScreen.top() + 45, kDisplay.w, 100)
+            .RelativeTo(kScreenArea)
             .Dump("s_layer_hour"),
         settings_.data().displayTextColor, GColorClear, s_font_hour_big,
         GTextAlignmentRight);
-    layer_set_frame(
-        bitmap_layer_get_layer(s_layer_pm),
-        Rect(SCREENLEFT + 12, SCREENTOP + 52, 10, 11).Dump("s_layer_pm"));
+    layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
+                    Rect(SCREENLEFT + 12, SCREENTOP + 52, 10, 11)
+                        .RelativeTo(kScreenArea)
+                        .Dump("s_layer_pm"));
   } else if (settings_.data().mainTimeStyle ==
              MainTimeStyle::SmallerWithSeconds) {
     s_layer_hour.Configure(Rect(kScreen.left() + 3, kScreen.top() + 48, 100, 70)
+                               .RelativeTo(kScreenArea)
                                .Dump("s_layer_hour"),
                            settings_.data().displayTextColor, GColorClear,
                            s_font_hour, GTextAlignmentRight);
-    s_layer_second.Configure(
-        Rect(SCREENLEFT + 96, SCREENTOP + 58, 40, 40).Dump("s_layer_second"),
-        settings_.data().displayTextColor, GColorClear, s_font_second,
-        GTextAlignmentRight);
-    layer_set_frame(
-        bitmap_layer_get_layer(s_layer_pm),
-        Rect(SCREENLEFT + 10, SCREENTOP + 55, 10, 11).Dump("s_layer_pm"));
+    s_layer_second.Configure(Rect(SCREENLEFT + 96, SCREENTOP + 58, 40, 40)
+                                 .RelativeTo(kScreenArea)
+                                 .Dump("s_layer_second"),
+                             settings_.data().displayTextColor, GColorClear,
+                             s_font_second, GTextAlignmentRight);
+    layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
+                    Rect(SCREENLEFT + 10, SCREENTOP + 55, 10, 11)
+                        .RelativeTo(kScreenArea)
+                        .Dump("s_layer_pm"));
   }
 
   // Four Char Layer
   if (settings_.data().fourData != RegularDataSource::Disabled ||
       settings_.data().fourDataTap != RegularDataSource::Disabled)
-    s_layer_4char.Configure(Rect(kScreen.origin, 64, 20).Translate(9, 4),
-                            settings_.data().displayTextColor, GColorClear,
-                            s_font_4char, GTextAlignmentRight);
+    s_layer_4char.Configure(
+        Rect(kScreen.origin, 64, 20).Translate(9, 4).RelativeTo(kScreenArea),
+        settings_.data().displayTextColor, GColorClear, s_font_4char,
+        GTextAlignmentRight);
 
   // Top Infobar
   {
     const uint16_t hcrop = 5;
-    auto bar = Rect(SCREENLEFT - 4 + hcrop, SCREENTOP + 25,
-                    kDisplay.w - hcrop * 2, 20);
+    auto bar =
+        Rect(SCREENLEFT - 4 + hcrop, SCREENTOP + 25, kDisplay.w - hcrop * 2, 20)
+            .RelativeTo(kScreenArea);
     auto halfWidth = bar.size.w / 2;
 
     auto left = bar;
@@ -315,8 +345,9 @@ void MainWindow::OnLoad() {
   {
     const int kBottomSlotGap = 0;
     const uint16_t hcrop = 10;
-    auto bar = Rect(SCREENLEFT - 4 + hcrop, SCREENTOP + 90,
-                    kDisplay.w - hcrop * 2, 20);
+    auto bar =
+        Rect(SCREENLEFT - 4 + hcrop, SCREENTOP + 90, kDisplay.w - hcrop * 2, 20)
+            .RelativeTo(kScreenArea);
     if (settings_.data().bottomStyle == 1) bar.origin.y++;
     uint16_t halfWidth = (bar.size.w - kBottomSlotGap) / 2;
 
@@ -341,14 +372,12 @@ void MainWindow::OnLoad() {
   }
 
   // Weather Box layer
-  s_layer_weatherTop.Configure(Rect(SCREENLEFT - 4, SCREENTOP - 29 - 4, 144, 28)
-                                   .Dump("s_layer_weatherTop"),
-                               settings_.data().bgTextColor, GColorClear,
-                               fonts_get_system_font(FONT_KEY_GOTHIC_14),
-                               GTextAlignmentCenter);
+  s_layer_weatherTop.Configure(
+      kTopSection.CropBottom(1).GrowTop(4).Dump("s_layer_weatherTop"),
+      settings_.data().bgTextColor, GColorClear,
+      fonts_get_system_font(FONT_KEY_GOTHIC_14), GTextAlignmentCenter);
   s_layer_weatherBottom.Configure(
-      Rect(SCREENLEFT - 4, SCREENTOP - 29 + 139, 144, 28)
-          .Dump("s_layer_weatherBottom"),
+      kBottomSection.CropBottom(1).GrowTop(4).Dump("s_layer_weatherBottom"),
       settings_.data().bgTextColor, GColorClear,
       fonts_get_system_font(FONT_KEY_GOTHIC_14), GTextAlignmentCenter);
   text_layer_set_overflow_mode(s_layer_weatherTop, GTextOverflowModeWordWrap);
@@ -395,15 +424,15 @@ void MainWindow::OnLoad() {
   Layer *window_layer = window_get_root_layer(window_);
 
   // Add text layers
-  layer_add_child(window_layer, text_layer_get_layer(s_layer_hour));
-  layer_add_child(window_layer, text_layer_get_layer(s_layer_second));
-  layer_add_child(window_layer, bitmap_layer_get_layer(s_layer_pm));
-  layer_add_child(window_layer, text_layer_get_layer(s_layer_4char));
-  layer_add_child(window_layer, text_layer_get_layer(s_layer_infobar_left));
-  layer_add_child(window_layer, text_layer_get_layer(s_layer_infobar_right));
-  layer_add_child(window_layer, text_layer_get_layer(s_layer_bottombar));
-  layer_add_child(window_layer, text_layer_get_layer(s_layer_bottombar_left));
-  layer_add_child(window_layer, text_layer_get_layer(s_layer_bottombar_right));
+  layer_add_child(layer_screen_, text_layer_get_layer(s_layer_hour));
+  layer_add_child(layer_screen_, text_layer_get_layer(s_layer_second));
+  layer_add_child(layer_screen_, bitmap_layer_get_layer(s_layer_pm));
+  layer_add_child(layer_screen_, text_layer_get_layer(s_layer_4char));
+  layer_add_child(layer_screen_, text_layer_get_layer(s_layer_infobar_left));
+  layer_add_child(layer_screen_, text_layer_get_layer(s_layer_infobar_right));
+  layer_add_child(layer_screen_, text_layer_get_layer(s_layer_bottombar));
+  layer_add_child(layer_screen_, text_layer_get_layer(s_layer_bottombar_left));
+  layer_add_child(layer_screen_, text_layer_get_layer(s_layer_bottombar_right));
 
   layer_add_child(window_layer, text_layer_get_layer(s_layer_weatherTop));
   layer_add_child(window_layer, text_layer_get_layer(s_layer_weatherBottom));
@@ -472,95 +501,6 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
   // graphics_context_set_fill_color(ctx, settings_.data().bgColor);
   // graphics_fill_rect(ctx, GRect(0, 0, 180, 180), 0, 0);
 
-  // Draw the display box
-  graphics_context_set_fill_color(ctx, settings_.data().displayColor);
-  graphics_fill_rect(ctx, kScreen.Grow(3), 0, GCornerNone);
-  graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
-  graphics_fill_rect(ctx, kScreen.Grow(2), 0, GCornerNone);
-  graphics_context_set_fill_color(ctx, settings_.data().displayColor);
-  graphics_fill_rect(ctx, kScreen, 0, GCornerNone);
-
-  // Draw the corners
-  graphics_context_set_fill_color(ctx, settings_.data().bgColor);
-#if defined(PBL_RECT)
-  const Rect corners = kScreen.Grow(4);
-  const Rect tile = Rect(10, 10, 10, 10);
-  const Rect texture = Rect(0, 0, 20, 20);
-
-  gbitmap_set_bounds(s_bitmap_background,
-                     tile.Align(texture, GAlignBottomRight));
-  graphics_draw_bitmap_in_rect(ctx, s_bitmap_background,
-                               tile.Align(corners, GAlignTopLeft));
-
-  gbitmap_set_bounds(s_bitmap_background,
-                     tile.Align(texture, GAlignBottomLeft));
-  graphics_draw_bitmap_in_rect(ctx, s_bitmap_background,
-                               tile.Align(corners, GAlignTopRight));
-
-  gbitmap_set_bounds(s_bitmap_background, tile.Align(texture, GAlignTopRight));
-  graphics_draw_bitmap_in_rect(ctx, s_bitmap_background,
-                               tile.Align(corners, GAlignBottomLeft));
-
-  gbitmap_set_bounds(s_bitmap_background, tile.Align(texture, GAlignTopLeft));
-  graphics_draw_bitmap_in_rect(ctx, s_bitmap_background,
-                               tile.Align(corners, GAlignBottomRight));
-#else
-  graphics_draw_rotated_bitmap(ctx, s_bitmap_background, GPoint(0, 0),
-                               DEG_TO_TRIGANGLE(90),
-                               GPoint(SCREENLEFT + 154, SCREENTOP - 9));
-  graphics_draw_rotated_bitmap(ctx, s_bitmap_background, GPoint(128, 23),
-                               DEG_TO_TRIGANGLE(270),
-                               GPoint(SCREENLEFT + 4, SCREENTOP - 10));
-#endif
-
-  // Show the W800 border...
-  if (settings_.data().brandingStyle == DisplayStyle::W800) {
-    graphics_draw_bitmap_in_rect(
-        ctx, s_bitmap_brand_bg,
-        kScreen.NewWithSize(gbitmap_get_bounds(s_bitmap_brand_bg).size)
-            .Translate(3, 3)
-            .Dump("s_bitmap_brand_bg"));
-  } else if (settings_.data().brandingStyle == DisplayStyle::W96H) {
-    // ..or draw the UI Lines for W86
-    graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
-    graphics_fill_rect(ctx,
-                       Rect(SCREENLEFT, SCREENTOP + 25, 75, 2).Dump("line1"), 0,
-                       GCornerNone);
-    graphics_fill_rect(
-        ctx, Rect(SCREENLEFT + 75, SCREENTOP + 25, 1, 1).Dump("line2"), 0,
-        GCornerNone);
-    graphics_fill_rect(ctx,
-                       Rect(SCREENLEFT + 76, SCREENTOP, 1, 25).Dump("line3"), 0,
-                       GCornerNone);
-  }
-
-  if (settings_.data().brandingStyle.WantToggleDivider()) {
-    // Draw Toggle line
-    graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
-    graphics_fill_rect(
-        ctx,
-        Rect(SCREENLEFT + 79, SCREENTOP + 26, PBL_IF_RECT_ELSE(57, 68), 1)
-            .Dump("toggle_line1"),
-        0, GCornerNone);
-    graphics_fill_rect(
-        ctx,
-        Rect(SCREENLEFT + 80, SCREENTOP + 25, PBL_IF_RECT_ELSE(56, 68), 1)
-            .Dump("toggle_line2"),
-        0, GCornerNone);
-  }
-
-  if (settings_.data().brandingStyle.WantBottomDivider()) {
-    // Draw Bottom Line
-    graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
-    graphics_fill_rect(
-        ctx,
-        Rect(PBL_IF_RECT_ELSE(kScreen.left(), SCREENLEFT - 8),
-             kScreen.top() + 90,
-             PBL_IF_RECT_ELSE(kScreen.size.w, 180 - (SCREENLEFT - 9) * 2), 2)
-            .Dump("bottom_line"),
-        0, GCornerNone);
-  }
-
   // If weather box is empty, draw the branding.
   if (top_weatherbox_.disabled()) {
 #if defined(PBL_RECT)
@@ -599,8 +539,9 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
     if (settings_.data().brandingBottom != BottomSlogan::None)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_bottom,
-          kScreen.NewWithSize(gbitmap_get_bounds(s_bitmap_brand_bottom).size)
-              .Translate(4, 121)
+          kBottomSection
+              .NewWithSize(gbitmap_get_bounds(s_bitmap_brand_bottom).size)
+              .Translate(8, 7)
               .Dump("s_bitmap_brand_bottom"));
   }
 #endif
@@ -625,6 +566,108 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
                                      .Dump("label_next"));
   }
 #endif
+}
+
+void MainWindow::DrawScreenLayer(Layer *layer, GContext *ctx) {
+  const Rect bounds = layer_get_bounds(layer);
+  // Draw the display box
+  graphics_context_set_fill_color(ctx, settings_.data().displayColor);
+  graphics_fill_rect(ctx, bounds.Crop(1), 0, GCornerNone);
+  graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
+  graphics_fill_rect(ctx, bounds.Crop(2), 0, GCornerNone);
+  graphics_context_set_fill_color(ctx, settings_.data().displayColor);
+  graphics_fill_rect(ctx, bounds.Crop(4), 0, GCornerNone);
+
+  // Draw the corners
+  graphics_context_set_fill_color(ctx, settings_.data().bgColor);
+#if defined(PBL_RECT)
+  const Rect tile = Rect(10, 10, 10, 10);
+  const Rect texture = Rect(0, 0, 20, 20);
+
+  gbitmap_set_bounds(s_bitmap_background,
+                     tile.Align(texture, GAlignBottomRight));
+  graphics_draw_bitmap_in_rect(ctx, s_bitmap_background,
+                               tile.Align(bounds, GAlignTopLeft));
+
+  gbitmap_set_bounds(s_bitmap_background,
+                     tile.Align(texture, GAlignBottomLeft));
+  graphics_draw_bitmap_in_rect(ctx, s_bitmap_background,
+                               tile.Align(bounds, GAlignTopRight));
+
+  gbitmap_set_bounds(s_bitmap_background, tile.Align(texture, GAlignTopRight));
+  graphics_draw_bitmap_in_rect(ctx, s_bitmap_background,
+                               tile.Align(bounds, GAlignBottomLeft));
+
+  gbitmap_set_bounds(s_bitmap_background, tile.Align(texture, GAlignTopLeft));
+  graphics_draw_bitmap_in_rect(ctx, s_bitmap_background,
+                               tile.Align(bounds, GAlignBottomRight));
+#else
+  graphics_draw_rotated_bitmap(ctx, s_bitmap_background, GPoint(0, 0),
+                               DEG_TO_TRIGANGLE(90),
+                               GPoint(SCREENLEFT + 154 - kScreenArea.origin.x,
+                                      SCREENTOP - 9 - kScreenArea.origin.y));
+  graphics_draw_rotated_bitmap(ctx, s_bitmap_background, GPoint(128, 23),
+                               DEG_TO_TRIGANGLE(270),
+                               GPoint(SCREENLEFT + 4 - kScreenArea.origin.x,
+                                      SCREENTOP - 10 - kScreenArea.origin.y));
+#endif
+
+  // Show the W800 border...
+  if (settings_.data().brandingStyle == DisplayStyle::W800) {
+    graphics_draw_bitmap_in_rect(
+        ctx, s_bitmap_brand_bg,
+        bounds.NewWithSize(gbitmap_get_bounds(s_bitmap_brand_bg).size)
+            .Translate(7, 7)
+            .Dump("s_bitmap_brand_bg"));
+  } else if (settings_.data().brandingStyle == DisplayStyle::W96H) {
+    // ..or draw the UI Lines for W86
+    graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
+    graphics_fill_rect(ctx,
+                       Rect(SCREENLEFT, SCREENTOP + 25, 75, 2)
+                           .RelativeTo(kScreenArea)
+                           .Dump("line1"),
+                       0, GCornerNone);
+    graphics_fill_rect(ctx,
+                       Rect(SCREENLEFT + 75, SCREENTOP + 25, 1, 1)
+                           .RelativeTo(kScreenArea)
+                           .Dump("line2"),
+                       0, GCornerNone);
+    graphics_fill_rect(ctx,
+                       Rect(SCREENLEFT + 76, SCREENTOP, 1, 25)
+                           .RelativeTo(kScreenArea)
+                           .Dump("line3"),
+                       0, GCornerNone);
+  }
+
+  if (settings_.data().brandingStyle.WantToggleDivider()) {
+    // Draw Toggle line
+    graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
+    graphics_fill_rect(
+        ctx,
+        Rect(SCREENLEFT + 79, SCREENTOP + 26, PBL_IF_RECT_ELSE(57, 68), 1)
+            .RelativeTo(kScreenArea)
+            .Dump("toggle_line1"),
+        0, GCornerNone);
+    graphics_fill_rect(
+        ctx,
+        Rect(SCREENLEFT + 80, SCREENTOP + 25, PBL_IF_RECT_ELSE(56, 68), 1)
+            .RelativeTo(kScreenArea)
+            .Dump("toggle_line2"),
+        0, GCornerNone);
+  }
+
+  if (settings_.data().brandingStyle.WantBottomDivider()) {
+    // Draw Bottom Line
+    graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
+    graphics_fill_rect(
+        ctx,
+        Rect(PBL_IF_RECT_ELSE(kScreen.left(), SCREENLEFT - 8),
+             kScreen.top() + 90,
+             PBL_IF_RECT_ELSE(kScreen.size.w, 180 - (SCREENLEFT - 9) * 2), 2)
+            .RelativeTo(kScreenArea)
+            .Dump("bottom_line"),
+        0, GCornerNone);
+  }
 }
 
 // Builds the toggle layer

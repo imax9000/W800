@@ -33,6 +33,7 @@ class MainWindow : public TapMonitor::Subscriber,
   static void layer_update_proc(Layer *layer, GContext *ctx);
   void DrawTogglesLayer(Layer *layer, GContext *ctx);
   void DrawBackgroundLayer(Layer *layer, GContext *ctx);
+  void DrawScreenLayer(Layer *layer, GContext *ctx);
 
  private:
   void OnLoad();
@@ -97,6 +98,7 @@ class MainWindow : public TapMonitor::Subscriber,
   BitmapLayerWrapper s_layer_pm;
 
   LayerWithData s_layer_background;
+  LayerWithData layer_screen_;
   LayerWithData s_layer_toggle;
 
   bool bt_connected_;

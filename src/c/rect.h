@@ -58,6 +58,9 @@ class Rect : public GRect {
   constexpr Rect Translate(GPoint p) const {
     return Rect(origin.x + p.x, origin.y + p.y, size);
   }
+  constexpr Rect RelativeTo(const Rect &parent) const {
+    return Rect(origin.x - parent.origin.x, origin.y - parent.origin.y, size);
+  }
   constexpr Rect NewWithSize(GSize new_size) const {
     return Rect(origin, new_size);
   }
@@ -142,7 +145,7 @@ class Rect : public GRect {
   constexpr uint16_t right() const { return origin.x + size.w; }
   constexpr uint16_t bottom() const { return origin.y + size.h; }
 
-  Rect &Dump(const char *s) {
+  const Rect &Dump(const char *s) const {
     DEBUG_LOG("Rect[%s]: {x=%d, y=%d, w=%d, h=%d}", s, origin.x, origin.y,
               size.w, size.h);
     return *this;
