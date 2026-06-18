@@ -4,28 +4,17 @@ extern "C" {
 #include <pebble.h>
 }
 
-template <typename F>
-class FunctionInfo;
-
-template <typename T, typename... Args>
-class FunctionInfo<T (*)(Args...)> {
- public:
-  using return_type = T;
-};
-
 template <auto constructor, auto destructor>
-class Wrap {
- private:
-  using constructor_info = FunctionInfo<decltype(constructor)>;
-  using T = typename constructor_info::return_type;
+class Wrap;
 
+template <typename T, typename... Args, auto (*constructor)(Args...)->T,
+          auto destructor>
+class Wrap<constructor, destructor> {
+ private:
   T value_;
 
  public:
-  template <typename... Args>
-  Wrap(Args... args) {
-    value_ = constructor(args...);
-  }
+  Wrap(Args... args) { value_ = constructor(args...); }
   ~Wrap() { destructor(value_); }
   Wrap(Wrap const&) = delete;
   void operator=(Wrap const&) = delete;
