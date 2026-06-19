@@ -185,6 +185,15 @@ void ClaySettings::reset() {
   infoRightData = RegularDataSource::CurrentConditions;
 #endif
 
+// For modifying default configuration w/o having to edit any
+// version-controlled files. Create `settings.debug.inc` file right next to this
+// file and anything written there will be added to this method.
+#if defined __has_include
+#if DEBUG && __has_include("settings.debug.inc")
+#include "settings.debug.inc"
+#endif
+#endif
+
   DEBUG_LOG("Default settings loaded.");
 }
 
