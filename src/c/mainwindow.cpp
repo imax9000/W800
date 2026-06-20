@@ -28,6 +28,16 @@ static const Rect kWorkArea =
 const auto [kTopSection, kScreenArea, kBottomSection] =
     kWorkArea.VSplit<25, -1, 25>();
 
+namespace screen {
+static const auto screenArea = kScreenArea.MoveTo({0, 0});
+static const auto lcdArea = screenArea.Crop(4);
+
+const auto [topArea, topInfoBar, timeArea, bottomInfoBar] =
+    lcdArea.VSplit<25, 20, -1, 20>();
+
+const auto [fourCharSlot, toggles] = topArea.HSplit<-1, 51>();
+}  // namespace screen
+
 const Rect kScreen(SCREENLEFT, SCREENTOP, kDisplay.w - 8, 110);
 
 struct LayerData {
@@ -310,14 +320,7 @@ void MainWindow::OnLoad() {
 }
 
 void MainWindow::ConfigureScreenLayer() {
-  static const auto screenArea = kScreenArea.MoveTo({0, 0});
-  static const auto lcdArea = screenArea.Crop(4);
-
-  const auto [topArea, topInfoBar, timeArea, bottomInfoBar] =
-      lcdArea.VSplit<25, 20, -1, 20>();
-
-  const auto [fourCharSlot, toggles] = topArea.HSplit<-1, 51>();
-
+  using namespace screen;
   // Four Char Layer
   if (settings_.data().fourData != RegularDataSource::Disabled ||
       settings_.data().fourDataTap != RegularDataSource::Disabled)
@@ -653,8 +656,8 @@ void MainWindow::DrawScreenLayer(Layer *layer, GContext *ctx) {
     graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
     graphics_context_set_stroke_color(ctx, settings_.data().displayBorderColor);
     static const auto line =
-        Rect(SCREENLEFT + 80, SCREENTOP + 25, PBL_IF_RECT_ELSE(56, 68), 2)
-            .RelativeTo(kScreenArea);
+        screen::toggles.NewWithSize({PBL_IF_RECT_ELSE(56, 68), 2})
+            .Translate(-5, screen::toggles.size.h);
     graphics_fill_rect(ctx, line.Dump("toggle_line2"), 0, GCornerNone);
     graphics_draw_pixel(ctx, {line.origin.x - 1, line.origin.y + 1});
   }
