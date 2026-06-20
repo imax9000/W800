@@ -651,18 +651,12 @@ void MainWindow::DrawScreenLayer(Layer *layer, GContext *ctx) {
   if (settings_.data().brandingStyle.WantToggleDivider()) {
     // Draw Toggle line
     graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
-    graphics_fill_rect(
-        ctx,
-        Rect(SCREENLEFT + 79, SCREENTOP + 26, PBL_IF_RECT_ELSE(57, 68), 1)
-            .RelativeTo(kScreenArea)
-            .Dump("toggle_line1"),
-        0, GCornerNone);
-    graphics_fill_rect(
-        ctx,
-        Rect(SCREENLEFT + 80, SCREENTOP + 25, PBL_IF_RECT_ELSE(56, 68), 1)
-            .RelativeTo(kScreenArea)
-            .Dump("toggle_line2"),
-        0, GCornerNone);
+    graphics_context_set_stroke_color(ctx, settings_.data().displayBorderColor);
+    static const auto line =
+        Rect(SCREENLEFT + 80, SCREENTOP + 25, PBL_IF_RECT_ELSE(56, 68), 2)
+            .RelativeTo(kScreenArea);
+    graphics_fill_rect(ctx, line.Dump("toggle_line2"), 0, GCornerNone);
+    graphics_draw_pixel(ctx, {line.origin.x - 1, line.origin.y + 1});
   }
 
   if (settings_.data().brandingStyle.WantBottomDivider()) {
