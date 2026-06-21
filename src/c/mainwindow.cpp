@@ -15,8 +15,8 @@
 // Note that even on the round 180x180 screen most things were drawn
 // with the same width/height, just shifted to a different top left corner
 // point.
-const GSize kDisplay = {144, 168};
-// const GSize kDisplay = {PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT};
+// const GSize kDisplay = {144, 168};
+const GSize kDisplay = {PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT};
 
 #ifdef PBL_RECT
 static const Rect kWorkArea = Rect(0, 0, kDisplay);
@@ -31,9 +31,16 @@ const auto [kTopSection, kScreenArea, kBottomSection] =
 namespace screen {
 static const auto screenArea = kScreenArea.MoveTo({0, 0});
 static const auto lcdArea = screenArea.Crop(4);
-
+constexpr auto multiplier =
+#if PBL_DISPLAY_HEIGHT > 200
+    1.5
+#else
+    1
+#endif
+    ;
 const auto [topArea, topInfoBar, timeArea, bottomLine, bottomInfoBar] =
-    lcdArea.VSplit<25, 20, -1, 2, 18>();
+    lcdArea.VSplit<int(25 * multiplier), int(20 * multiplier), -1, 2,
+                   int(18 * multiplier)>();
 
 const auto [fourCharSlot, toggles] = topArea.HSplit<-1, 51>();
 }  // namespace screen
