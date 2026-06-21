@@ -7,26 +7,18 @@
 #include "debug.h"
 #include "pebble.h"
 
+#pragma push_macro("GRect")
+#undef GRect
+
 class Rect : public GRect {
  public:
   constexpr Rect() : Rect(0, 0, 0, 0) {}
-  constexpr Rect(int16_t x, int16_t y, int16_t w, int16_t h) {
-    origin = {x, y};
-    size = {w, h};
-  }
-  constexpr Rect(int16_t x, int16_t y, GSize sz) {
-    origin = {x, y};
-    size = sz;
-  }
-  constexpr Rect(GPoint o, int16_t w, int16_t h) {
-    origin = o;
-    size = {w, h};
-  }
-  constexpr Rect(GPoint o, GSize sz) {
-    origin = o;
-    size = sz;
-  }
-  constexpr Rect(const GRect &r) { *((GRect *)this) = r; }
+  constexpr Rect(int16_t x, int16_t y, int16_t w, int16_t h)
+      : GRect({{x, y}, {w, h}}) {}
+  constexpr Rect(int16_t x, int16_t y, GSize sz) : GRect({{x, y}, sz}) {}
+  constexpr Rect(GPoint o, int16_t w, int16_t h) : GRect({o, {w, h}}) {}
+  constexpr Rect(GPoint o, GSize sz) : GRect({o, sz}) {}
+  constexpr Rect(const GRect &r) : GRect(r) {}
 
   bool operator==(const Rect &other) const { return grect_equal(this, &other); }
   bool operator!=(const Rect &other) const { return !operator==(other); }
@@ -158,3 +150,5 @@ class Rect : public GRect {
     return buf;
   }
 };
+
+#pragma pop_macro("GRect")
