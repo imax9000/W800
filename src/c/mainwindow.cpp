@@ -32,8 +32,8 @@ namespace screen {
 static const auto screenArea = kScreenArea.MoveTo({0, 0});
 static const auto lcdArea = screenArea.Crop(4);
 
-const auto [topArea, topInfoBar, timeArea, bottomInfoBar] =
-    lcdArea.VSplit<25, 20, -1, 20>();
+const auto [topArea, topInfoBar, timeArea, bottomLine, bottomInfoBar] =
+    lcdArea.VSplit<25, 20, -1, 2, 18>();
 
 const auto [fourCharSlot, toggles] = topArea.HSplit<-1, 51>();
 }  // namespace screen
@@ -410,9 +410,11 @@ void MainWindow::ConfigureScreenLayer() {
 
   // Bottom Infobar
   {
-    const auto bar = bottomInfoBar.CropLeft(6).CropRight(6).Translate(
-        0,
-        settings_.data().bottomStyle == InfoSlotConfig::StyleSmaller ? 1 : 0);
+    const auto bar =
+        bottomInfoBar.CropLeft(6).CropRight(6).GrowTop(2).Translate(
+            0, settings_.data().bottomStyle == InfoSlotConfig::StyleSmaller
+                   ? 1
+                   : 0);
     const auto [left, right] = bar.HSplit<-1, -1>();
 
     GFont font =
@@ -665,14 +667,14 @@ void MainWindow::DrawScreenLayer(Layer *layer, GContext *ctx) {
   if (settings_.data().brandingStyle.WantBottomDivider()) {
     // Draw Bottom Line
     graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
-    graphics_fill_rect(
-        ctx,
-        Rect(PBL_IF_RECT_ELSE(kScreen.left(), SCREENLEFT - 8),
-             kScreen.top() + 90,
-             PBL_IF_RECT_ELSE(kScreen.size.w, 180 - (SCREENLEFT - 9) * 2), 2)
-            .RelativeTo(kScreenArea)
-            .Dump("bottom_line"),
-        0, GCornerNone);
+    graphics_fill_rect(ctx,
+                       screen::bottomLine
+#ifdef PBL_ROUND
+                           .GrowLeft(8)
+                           .GrowRight(8)
+#endif
+                           .Dump("bottom_line"),
+                       0, GCornerNone);
   }
 }
 
