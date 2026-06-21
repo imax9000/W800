@@ -518,18 +518,19 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
   // If weather box is empty, draw the branding.
   if (top_weatherbox_.disabled()) {
 #if defined(PBL_RECT)
+    static const auto top_branding = kTopSection.CropLeft(8).CropRight(8);
     if (settings_.data().brandingTop != TopSlogan::None)
-      graphics_draw_bitmap_in_rect(
-          ctx, s_bitmap_brand_top,
-          kScreen.NewWithSize(gbitmap_get_bounds(s_bitmap_brand_top).size)
-              .Translate(56, -20)
-              .Dump("s_bitmap_brand_top"));
+      graphics_draw_bitmap_in_rect(ctx, s_bitmap_brand_top,
+                                   Rect(gbitmap_get_bounds(s_bitmap_brand_top))
+                                       .Align(top_branding, GAlignRight)
+                                       .Translate(0, 1)
+                                       .Dump("s_bitmap_brand_top"));
     if (settings_.data().brandingLogo != TopLogo::None)
-      graphics_draw_bitmap_in_rect(
-          ctx, s_bitmap_brand_logo,
-          kScreen.NewWithSize(gbitmap_get_bounds(s_bitmap_brand_logo).size)
-              .Translate(4, -23)
-              .Dump("s_bitmap_brand_logo"));
+      graphics_draw_bitmap_in_rect(ctx, s_bitmap_brand_logo,
+                                   Rect(gbitmap_get_bounds(s_bitmap_brand_logo))
+                                       .Align(top_branding, GAlignLeft)
+                                       .Translate(0, 2)
+                                       .Dump("s_bitmap_brand_logo"));
 #else
     if (settings_.data().brandingLogo != TopLogo::None)
       graphics_draw_bitmap_in_rect(
@@ -553,9 +554,8 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
     if (settings_.data().brandingBottom != BottomSlogan::None)
       graphics_draw_bitmap_in_rect(
           ctx, s_bitmap_brand_bottom,
-          kBottomSection
-              .NewWithSize(gbitmap_get_bounds(s_bitmap_brand_bottom).size)
-              .Translate(8, 7)
+          Rect(gbitmap_get_bounds(s_bitmap_brand_bottom))
+              .Align(kBottomSection.CropTop(1), GAlignCenter)
               .Dump("s_bitmap_brand_bottom"));
   }
 #endif
