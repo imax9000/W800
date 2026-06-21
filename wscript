@@ -4,6 +4,7 @@
 # Feel free to customize this to your needs.
 #
 
+import json
 import os, os.path
 try:
     from sh import CommandNotFound, jshint, cat, ErrorReturnCode_2
@@ -23,6 +24,14 @@ def options(ctx):
 def configure(ctx):
     ctx.load('pebble_sdk')
     ctx.load('pebble_sdk_gxx', tooldir='./waftools')
+    with open('resources.json', 'rt') as f: resources = json.loads(f.read())
+    for name in ctx.all_envs:
+        env = ctx.all_envs[name]
+        if 'PLATFORM' not in env: continue
+        for tag in env.PLATFORM['TAGS']:
+            if tag in resources:
+                print(f'{name} | adding resources for tag {tag}')
+                env.append_value('RESOURCES_JSON', resources[tag])
 
 
 def build(ctx):

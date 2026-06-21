@@ -1,0 +1,20 @@
+{
+  "200w": [
+    {
+      "characterRegex": "[0-9:. ]",
+      "file": "fonts/FONT_HOUR_BIG_42.TTF",
+      "name": "FONT_HOUR_BIG_60",
+      "targetPlatforms": null,
+      "trackingAdjust": 3,
+      "type": "font"
+    },
+    {
+      "characterRegex": "[0-9: ]",
+      "file": "fonts/FONT_HOUR_35.TTF",
+      "name": "FONT_HOUR_55",
+      "targetPlatforms": null,
+      "trackingAdjust": 1,
+      "type": "font"
+    }
+  ]
+}
