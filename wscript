@@ -19,6 +19,7 @@ out = 'build'
 def options(ctx):
     ctx.load('pebble_sdk')
     ctx.load('pebble_sdk_gxx', tooldir='./waftools')
+    ctx.add_option('--fake-timestamp', dest='fake_timestamp', help='Specify a fixed timestamp to display instead of actual time')
 
 
 def configure(ctx):
@@ -27,6 +28,8 @@ def configure(ctx):
     with open('resources.json', 'rt') as f: resources = json.loads(f.read())
     for name in ctx.all_envs:
         env = ctx.all_envs[name]
+        if ctx.options.fake_timestamp:
+            env.append_value('DEFINES', f'FIXED_TIME={ctx.options.fake_timestamp}')
         if 'PLATFORM' not in env: continue
         for tag in env.PLATFORM['TAGS']:
             if tag in resources:

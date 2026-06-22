@@ -229,6 +229,10 @@ void EventMonitor::Unsubscribe(TimeSubscriber* sub) {
 
 void EventMonitor::TickCallback(struct tm* t, TimeUnits units) {
   if (active_instance != NULL) {
+#ifdef FIXED_TIME
+    const time_t tmp = FIXED_TIME;
+    t = localtime(&tmp);
+#endif
     active_instance->NotifyTime(t, units);
   }
 }
@@ -273,5 +277,9 @@ void EventMonitor::UpdateTickSubscription() {
 
 struct tm* EventMonitor::GetTime() const {
   time_t temp = time(NULL);
+#ifdef FIXED_TIME
+  temp = FIXED_TIME;
+#endif
+
   return localtime(&temp);
 }

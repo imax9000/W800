@@ -114,8 +114,7 @@ void DataProvider::TimeTick(struct tm* t, TimeUnits units) {
 }
 
 void DataProvider::GetData(DataSource source, BufferView& buf, InfoSlot slot) {
-  time_t t = time(NULL);
-  tm* timestamp = localtime(&t);
+  tm* timestamp = em_.GetTime();
   switch (source) {
     case DataSource::Blank:
     case DataSource::Disabled:
