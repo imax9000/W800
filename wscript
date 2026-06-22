@@ -48,7 +48,7 @@ def build(ctx):
     binaries = []
 
     platforms = ctx.env.TARGET_PLATFORMS
-    if os.environ["PEBBLE_EMULATOR"]:
+    if os.environ.get("PEBBLE_EMULATOR", False):
         platforms = [os.environ["PEBBLE_EMULATOR"]]
 
     for p in platforms:
