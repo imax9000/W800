@@ -111,6 +111,7 @@ struct MainTimeStyle {
 
   MainTimeStyle() : value(Value(0)) {}
   MainTimeStyle(Value v) : value(v) {}
+  MainTimeStyle(int v) : value((Value)v) {}
   operator Value() const { return value; }
 
   bool WantSeconds() const { return value == SmallerWithSeconds; }
@@ -140,10 +141,18 @@ struct DateStyle {
 };
 
 struct InfoSlotConfig {
-  enum StyleType : unsigned char {
+  enum StyleValue : unsigned char {
     StyleHidden = 0,
     StyleSmaller = 1,
     StyleLarger = 2
+  };
+  struct StyleType {
+    StyleType() : value(StyleValue(0)) {}
+    StyleType(StyleValue v) : value(v) {}
+    StyleType(int v) : value(StyleValue(v)) {}
+    operator StyleValue() const { return value; }
+
+    StyleValue value;
   };
 
   DataSource Normal;
@@ -199,6 +208,7 @@ struct DisplayStyle {
 
   DisplayStyle() : value(Value(0)) {}
   DisplayStyle(Value v) : value(v) {}
+  DisplayStyle(int v) : value(Value(v)) {}
   operator Value() const { return value; }
 
   bool WantToggleDivider() const {
@@ -212,8 +222,16 @@ struct DisplayStyle {
   Value value;
 };
 
-enum class BatteryStyle {
-  ToggleBar = 0,
-  FullHeightBar = 1,
-  Numbers = 2,
+struct BatteryStyle {
+  enum Value : unsigned char {
+    ToggleBar = 0,
+    FullHeightBar = 1,
+    Numbers = 2,
+  };
+  BatteryStyle() : value(Value(0)) {}
+  BatteryStyle(Value v) : value(v) {}
+  BatteryStyle(int v) : value(Value(v)) {}
+  operator Value() const { return value; }
+
+  Value value;
 };
