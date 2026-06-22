@@ -48,7 +48,7 @@ def configure(conf):
   pebble_cflags.append("-D_TIME_H_")
   pebble_cflags.append("-Dtime_t=long")
   pebble_cflags.extend(c_warnings)
-  if os.environ.get("DEBUG", False):
+  if os.environ.get("DEBUG", False) or conf.options.debug:
     pebble_cflags.append("-DDEBUG=1")
   else:
     optimize_flag="-O2"
