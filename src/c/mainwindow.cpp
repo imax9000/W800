@@ -782,8 +782,8 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
             .Dump("quiet time"));
 }
 
-static inline const char *TimeFormat(bool show_zero) {
-  if (clock_is_24h_style()) {
+static inline const char *TimeFormat(bool is_24h, bool show_zero) {
+  if (is_24h) {
     if (show_zero)
       return "%H:%M";
     else
@@ -815,11 +815,11 @@ void MainWindow::TimeTick(struct tm *tick_time, TimeUnits units_changed) {
 
   // Time, Minutes/Hours
   if (units_changed & MINUTE_UNIT) {
-    buf.strftime(TimeFormat(settings_.data().showZero), tick_time);
+    buf.strftime(TimeFormat(settings_.Is24hFormat(), settings_.data().showZero), tick_time);
     s_layer_hour.UpdateText(buf);
 
     bool pm_hidden = true;
-    if (!clock_is_24h_style() && tick_time->tm_hour >= 12) {
+    if (!settings_.Is24hFormat() && tick_time->tm_hour >= 12) {
       pm_hidden = false;
     }
     layer_set_hidden(bitmap_layer_get_layer(s_layer_pm), pm_hidden);

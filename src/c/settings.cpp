@@ -9,6 +9,17 @@
 #include "global.h"
 #include "vibes.h"
 
+#if DEBUG
+static int forceTimeFormat = 0;
+#endif
+
+bool Settings::Is24hFormat() const {
+#if DEBUG
+  if (forceTimeFormat != 0) return forceTimeFormat == 24;
+#endif
+  return clock_is_24h_style();
+}
+
 uint32_t ClaySettings::MessageKey::Color::Background;
 uint32_t ClaySettings::MessageKey::Color::BackgroundText;
 uint32_t ClaySettings::MessageKey::Color::Display;

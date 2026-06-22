@@ -153,6 +153,7 @@ class Settings {
   }
   char TemperatureUnit() const { return conf_.TemperatureUnit(); }
   uint32_t WeatherUpdateInterval() const;
+  bool Is24hFormat() const;
 
   class Subscriber {
    public:
