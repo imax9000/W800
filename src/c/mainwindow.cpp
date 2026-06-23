@@ -26,18 +26,24 @@ inline constexpr auto &kBottomSection = kSplit1[2];
 
 namespace screen {
 
-inline constexpr auto screenArea = kScreenArea.MoveTo({0, 0});
-inline constexpr auto lcdArea = screenArea
+inline constexpr auto kScreenArea = ::kScreenArea.MoveTo({0, 0});
+inline constexpr auto kLcdArea = kScreenArea
 #ifdef PBL_ROUND
-                                    .Inset(GEdgeInsets(0, 18))
+                                     .Inset(GEdgeInsets(0, 18))
 #endif
-                                    .Crop(4);
+                                     .Crop(4);
 
-const auto [topArea, topInfoBar, timeArea, bottomLine, bottomInfoBar] =
-    lcdArea.VSplit<Parts(25), Parts(20), Parts(45), Fixed(2), Parts(18)>();
+inline constexpr auto kSplit2 =
+    kLcdArea.VSplit<Parts(25), Parts(20), Parts(45), Fixed(2), Parts(18)>();
+inline constexpr auto &kTopArea = kSplit2[0];
+inline constexpr auto &kTopInfoBar = kSplit2[1];
+inline constexpr auto &kTimeArea = kSplit2[2];
+inline constexpr auto &kBottomLine = kSplit2[3];
+inline constexpr auto &kBottomInfoBar = kSplit2[4];
 
-const auto [fourCharSlot, toggles] =
-    topArea.HSplit<AllRemaining(), Fixed(51)>();
+inline constexpr auto kSplit3 = kTopArea.HSplit<AllRemaining(), Fixed(51)>();
+inline constexpr auto &kFourCharSlot = kSplit3[0];
+inline constexpr auto &kToggles = kSplit3[1];
 
 }  // namespace screen
 
@@ -119,9 +125,10 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
       s_layer_background(Rect(0, 0, kDisplay).Dump("s_layer_background"),
                          sizeof(LayerData)),
       layer_screen_(kScreenArea.Dump("layer_screen"), sizeof(LayerData)),
-      s_layer_toggle(screen::toggles.NewWithSize({51, 22}).Translate(0, 3).Dump(
-                         "s_layer_toggle"),
-                     sizeof(LayerData)) {
+      s_layer_toggle(
+          screen::kToggles.NewWithSize({51, 22}).Translate(0, 3).Dump(
+              "s_layer_toggle"),
+          sizeof(LayerData)) {
   window_ = window_create();
   window_set_user_data(window_, reinterpret_cast<void *>(this));
   WindowHandlers handlers = {};
@@ -324,14 +331,14 @@ void MainWindow::ConfigureScreenLayer() {
   if (settings_.data().fourData != RegularDataSource::Disabled ||
       settings_.data().fourDataTap != RegularDataSource::Disabled)
     s_layer_4char.Configure(
-        fourCharSlot.NewWithSize({64, 20}).Translate(9, 4).Dump(
+        kFourCharSlot.NewWithSize({64, 20}).Translate(9, 4).Dump(
             "s_layer_4char"),
         settings_.data().displayTextColor, GColorClear, s_font_4char,
         GTextAlignmentRight);
 
   // Top Infobar
   {
-    const auto bar = topInfoBar.CropLeft(1).CropRight(1).CropBottom(1);
+    const auto bar = kTopInfoBar.CropLeft(1).CropRight(1).CropBottom(1);
     auto [left, right] = bar.HSplit<Parts(1), Parts(1)>();
 
     if (settings_.data().infoLeftStyle == InfoSlotConfig::StyleSmaller)
@@ -361,7 +368,7 @@ void MainWindow::ConfigureScreenLayer() {
     }
   }
 
-  Rect time_location = timeArea.CropLeft(4);
+  Rect time_location = kTimeArea.CropLeft(4);
   switch (settings_.data().mainTimeStyle) {
     case MainTimeStyle::Smaller:
       // TODO: align with the old version
@@ -371,7 +378,7 @@ void MainWindow::ConfigureScreenLayer() {
       break;
     case MainTimeStyle::SmallerWithSeconds:
       // TODO: align with the old version
-      time_location = timeArea.CropRight(32).CropTop(3).Translate(-1, 0);
+      time_location = kTimeArea.CropRight(32).CropTop(3).Translate(-1, 0);
       break;
   }
 
@@ -382,32 +389,33 @@ void MainWindow::ConfigureScreenLayer() {
                            s_font_hour, GTextAlignmentRight);
     layer_set_frame(
         bitmap_layer_get_layer(s_layer_pm),
-        timeArea.NewWithSize({10, 11}).Translate(25, 10).Dump("s_layer_pm"));
+        kTimeArea.NewWithSize({10, 11}).Translate(25, 10).Dump("s_layer_pm"));
   } else if (settings_.data().mainTimeStyle == MainTimeStyle::Larger) {
     s_layer_hour.Configure(time_location.Dump("s_layer_hour"),
                            settings_.data().displayTextColor, GColorClear,
                            s_font_hour_big, GTextAlignmentRight);
     layer_set_frame(
         bitmap_layer_get_layer(s_layer_pm),
-        timeArea.NewWithSize({10, 11}).Translate(12, 7).Dump("s_layer_pm"));
+        kTimeArea.NewWithSize({10, 11}).Translate(12, 7).Dump("s_layer_pm"));
   } else if (settings_.data().mainTimeStyle ==
              MainTimeStyle::SmallerWithSeconds) {
     s_layer_hour.Configure(time_location.Dump("s_layer_hour"),
                            settings_.data().displayTextColor, GColorClear,
                            s_font_hour, GTextAlignmentRight);
     s_layer_second.Configure(
-        timeArea.NewWithSize({40, 40}).Translate(96, 13).Dump("s_layer_second"),
+        kTimeArea.NewWithSize({40, 40}).Translate(96, 13).Dump(
+            "s_layer_second"),
         settings_.data().displayTextColor, GColorClear, s_font_second,
         GTextAlignmentRight);
     layer_set_frame(
         bitmap_layer_get_layer(s_layer_pm),
-        timeArea.NewWithSize({10, 11}).Translate(10, 10).Dump("s_layer_pm"));
+        kTimeArea.NewWithSize({10, 11}).Translate(10, 10).Dump("s_layer_pm"));
   }
 
   // Bottom Infobar
   {
     const auto bar =
-        bottomInfoBar.CropLeft(6).CropRight(6).GrowTop(2).Translate(
+        kBottomInfoBar.CropLeft(6).CropRight(6).GrowTop(2).Translate(
             0, settings_.data().bottomStyle == InfoSlotConfig::StyleSmaller
                    ? 1
                    : 0);
@@ -631,7 +639,7 @@ void MainWindow::DrawScreenLayer(Layer *layer, GContext *ctx) {
   if (settings_.data().brandingStyle == DisplayStyle::W800) {
     graphics_draw_bitmap_in_rect(
         ctx, s_bitmap_brand_bg,
-        screen::fourCharSlot
+        screen::kFourCharSlot
             .NewWithSize(gbitmap_get_bounds(s_bitmap_brand_bg).size)
             .Translate(3, 3)
             .Dump("s_bitmap_brand_bg"));
@@ -660,8 +668,8 @@ void MainWindow::DrawScreenLayer(Layer *layer, GContext *ctx) {
     graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
     graphics_context_set_stroke_color(ctx, settings_.data().displayBorderColor);
     static const auto line =
-        screen::toggles.NewWithSize({PBL_IF_RECT_ELSE(56, 68), 2})
-            .Translate(-5, screen::toggles.size.h);
+        screen::kToggles.NewWithSize({PBL_IF_RECT_ELSE(56, 68), 2})
+            .Translate(-5, screen::kToggles.size.h);
     graphics_fill_rect(ctx, line.Dump("toggle_line2"), 0, GCornerNone);
     graphics_draw_pixel(ctx, {line.origin.x - 1, line.origin.y + 1});
   }
@@ -670,7 +678,7 @@ void MainWindow::DrawScreenLayer(Layer *layer, GContext *ctx) {
     // Draw Bottom Line
     graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
     graphics_fill_rect(ctx,
-                       screen::bottomLine
+                       screen::kBottomLine
 #ifdef PBL_ROUND
                            .GrowLeft(8)
                            .GrowRight(8)
