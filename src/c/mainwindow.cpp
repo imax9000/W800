@@ -11,19 +11,13 @@
 #include "tapmonitor.h"
 #include "vibes.h"
 
-// Hardcode the old screen sizes for now.
-// Note that even on the round 180x180 screen most things were drawn
-// with the same width/height, just shifted to a different top left corner
-// point.
-// const GSize kDisplay = {144, 168};
 const GSize kDisplay = {PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT};
 
-#ifdef PBL_RECT
-static const Rect kWorkArea = Rect(0, 0, kDisplay);
-#elif defined(PBL_ROUND)
-static const Rect kWorkArea =
-    Rect(0, 0, PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT).Inset(GEdgeInsets(6, 0));
+static const Rect kWorkArea = Rect(0, 0, kDisplay)
+#ifdef PBL_ROUND
+                                  .Inset(GEdgeInsets(6, 0))
 #endif
+    ;
 
 const auto [kTopSection, kScreenArea, kBottomSection] =
     kWorkArea.VSplit<25, -1, 25>();
@@ -35,13 +29,9 @@ static const auto lcdArea = screenArea
                                 .Inset(GEdgeInsets(0, 18))
 #endif
                                 .Crop(4);
-constexpr auto multiplier =
-#if PBL_DISPLAY_HEIGHT > 200
-    1.5
-#else
-    1
-#endif
-    ;
+
+constexpr auto multiplier = PBL_DISPLAY_HEIGHT > 200 ? 1.5 : 1;
+
 const auto [topArea, topInfoBar, timeArea, bottomLine, bottomInfoBar] =
     lcdArea.VSplit<int(25 * multiplier), int(20 * multiplier), -1, 2,
                    int(18 * multiplier)>();
@@ -123,14 +113,12 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
       label_light(s_bitmap_brand_labels, Rect(5, 22, 5, 22)),
       label_next(s_bitmap_brand_labels, Rect(0, 0, 5, 22)),
       label_prev(s_bitmap_brand_labels, Rect(0, 22, 5, 22)),
-      s_layer_pm(GRect(SCREENLEFT + 13, SCREENTOP + 55, 10, 11)),
-      s_layer_background(Rect(0, 0, PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT)
-                             .Dump("s_layer_background"),
+      s_layer_pm(GRectZero),
+      s_layer_background(Rect(0, 0, kDisplay).Dump("s_layer_background"),
                          sizeof(LayerData)),
       layer_screen_(kScreenArea.Dump("layer_screen"), sizeof(LayerData)),
-      s_layer_toggle(Rect(SCREENLEFT + 85, SCREENTOP + 3, 55, 22)
-                         .RelativeTo(kScreenArea)
-                         .Dump("s_layer_toggle"),
+      s_layer_toggle(screen::toggles.NewWithSize({51, 22}).Translate(0, 3).Dump(
+                         "s_layer_toggle"),
                      sizeof(LayerData)) {
   window_ = window_create();
   window_set_user_data(window_, reinterpret_cast<void *>(this));
@@ -338,11 +326,6 @@ void MainWindow::ConfigureScreenLayer() {
             "s_layer_4char"),
         settings_.data().displayTextColor, GColorClear, s_font_4char,
         GTextAlignmentRight);
-
-  // Toggles
-  layer_set_frame(
-      s_layer_toggle,
-      toggles.NewWithSize({51, 22}).Translate(0, 3).Dump("s_layer_toggle"));
 
   // Top Infobar
   {
