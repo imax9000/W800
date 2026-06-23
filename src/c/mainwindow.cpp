@@ -11,26 +11,28 @@
 #include "tapmonitor.h"
 #include "vibes.h"
 
-const GSize kDisplay = {PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT};
+inline constexpr GSize kDisplay = {PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT};
 
-static const Rect kWorkArea = Rect(0, 0, kDisplay)
+inline constexpr Rect kWorkArea = Rect(0, 0, kDisplay)
 #ifdef PBL_ROUND
-                                  .Inset(GEdgeInsets(6, 0))
+                                      .Inset(GEdgeInsets(6, 0))
 #endif
     ;
 
-const auto [kTopSection, kScreenArea, kBottomSection] =
-    kWorkArea.VSplit<25, -1, 25>();
+inline constexpr auto kSplit1 = kWorkArea.VSplit<25, -1, 25>();
+inline constexpr auto &kTopSection = kSplit1[0];
+inline constexpr auto &kScreenArea = kSplit1[1];
+inline constexpr auto &kBottomSection = kSplit1[2];
 
 namespace screen {
-static const auto screenArea = kScreenArea.MoveTo({0, 0});
-static const auto lcdArea = screenArea
+inline constexpr auto screenArea = kScreenArea.MoveTo({0, 0});
+inline constexpr auto lcdArea = screenArea
 #ifdef PBL_ROUND
-                                .Inset(GEdgeInsets(0, 18))
+                                    .Inset(GEdgeInsets(0, 18))
 #endif
-                                .Crop(4);
+                                    .Crop(4);
 
-constexpr auto multiplier = PBL_DISPLAY_HEIGHT > 200 ? 1.5 : 1;
+inline constexpr auto multiplier = PBL_DISPLAY_HEIGHT > 200 ? 1.5 : 1;
 
 const auto [topArea, topInfoBar, timeArea, bottomLine, bottomInfoBar] =
     lcdArea.VSplit<int(25 * multiplier), int(20 * multiplier), -1, 2,
