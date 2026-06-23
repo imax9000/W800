@@ -10,6 +10,9 @@ if [ ! -d "${dir}" ]; then mkdir -p "${dir}"; fi
 
 export PEBBLE_EMULATOR=
 
+cp package.json /tmp/package.json
+jq '.pebble.targetPlatforms |= [.[] | select(. == "basalt" or . == "chalk" or . == "diorite")]' /tmp/package.json > package.json
+
 for conf in configurations/*.inc; do
   cp "${conf}" src/c/settings.debug.inc
   pebble clean
