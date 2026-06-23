@@ -2,24 +2,46 @@
 
 set -e
 
-$(dirname "$0")/gen_configurations.py
+repo="$(realpath "$(dirname "$0")/../..")"
 
-dir=testdata/screenshots/current
+dir="${repo}/testdata/screenshots/current"
 
 if [ ! -d "${dir}" ]; then mkdir -p "${dir}"; fi
 
+tmp="$(mktemp --directory)"
+
+cd "${repo}"
+cp -rv src resources node_modules waftools package.json package-lock.json resources.json wscript "${tmp}"
+
 export PEBBLE_EMULATOR=
 
-cp package.json /tmp/package.json
-jq '.pebble.targetPlatforms |= [.[] | select(. == "basalt" or . == "chalk" or . == "diorite")]' /tmp/package.json > package.json
+cd "${tmp}"
+
+"${repo}/tools/screenshots/gen_configurations.py"
+
+cp package.json package.json.tmp
+jq '.pebble.targetPlatforms |= [.[] | select(. == "basalt" or . == "chalk" or . == "diorite")]' package.json.tmp > package.json
+rm package.json.tmp
+
+rm -rf screenshots
+
+total="$(ls -1 configurations/*.inc | wc -l)"
+i=0
 
 for conf in configurations/*.inc; do
+  i=$(( i + 1))
+  echo '====================================='
+  echo
+  echo "[${i}/${total}] ${conf}"
+  echo
+  echo '====================================='
+
   cp "${conf}" src/c/settings.debug.inc
   pebble clean
   pebble build -- --debug --fake-timestamp="$(date -d '2022/02/24 15:23' +%s)"
   pebble kill
   pebble wipe
-  pebble screenshot --all-platforms
+  pebble screenshot --all-platforms --vnc
 
   conf_name="$(basename "${conf}" .inc)"
   for img in screenshots/*; do
@@ -32,4 +54,4 @@ for conf in configurations/*.inc; do
   done
 done
 
-rm src/c/settings.debug.inc
+rm -rf "${tmp}"
