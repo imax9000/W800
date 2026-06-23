@@ -83,53 +83,42 @@ class Rect : public GRect {
     return Inset(GEdgeInsets(top, right, bottom, left));
   }
 
-  template <int... H>
-  constexpr std::array<Rect, sizeof...(H)> VSplit() const {
-    std::array<int, sizeof...(H)> sizes = {H...};
-    int remaining = size.h;
+ private:
+  template <int16_t GSize::*dimension, int16_t GPoint::*coordinate, int... V>
+  constexpr std::array<Rect, sizeof...(V)> SplitInternal() const {
+    std::array<int, sizeof...(V)> sizes = {V...};
+    int remaining = size.*dimension;
     int count_auto = 0;
-    for (const auto &h : sizes) {
-      if (h < 0) count_auto++;
-      if (h > 0) remaining -= h;
+    for (const auto &v : sizes) {
+      if (v < 0) count_auto++;
+      if (v > 0) remaining -= v;
     }
     if (count_auto > 0) {
-      for (auto &h : sizes) {
-        if (h < 0) {
-          h = remaining / count_auto;
+      for (auto &v : sizes) {
+        if (v < 0) {
+          v = remaining / count_auto;
         }
       }
     }
-    std::array<Rect, sizeof...(H)> r;
+    std::array<Rect, sizeof...(V)> r;
     int offset = 0;
     for (size_t i = 0; i < sizes.size(); i++) {
-      r[i] = Rect(origin.x, origin.y + offset, size.w, sizes[i]);
+      r[i] = *this;
+      r[i].origin.*coordinate = origin.*coordinate + offset;
+      r[i].size.*dimension = sizes[i];
       offset += sizes[i];
     }
     return r;
   }
+
+ public:
+  template <int... H>
+  constexpr std::array<Rect, sizeof...(H)> VSplit() const {
+    return SplitInternal<&GSize::h, &GPoint::y, H...>();
+  }
   template <int... W>
   constexpr std::array<Rect, sizeof...(W)> HSplit() const {
-    std::array<int, sizeof...(W)> sizes = {W...};
-    int remaining = size.w;
-    int count_auto = 0;
-    for (const auto &w : sizes) {
-      if (w < 0) count_auto++;
-      if (w > 0) remaining -= w;
-    }
-    if (count_auto > 0) {
-      for (auto &w : sizes) {
-        if (w < 0) {
-          w = remaining / count_auto;
-        }
-      }
-    }
-    std::array<Rect, sizeof...(W)> r;
-    int offset = 0;
-    for (size_t i = 0; i < sizes.size(); i++) {
-      r[i] = Rect(origin.x + offset, origin.y, sizes[i], size.h);
-      offset += sizes[i];
-    }
-    return r;
+    return SplitInternal<&GSize::w, &GPoint::x, W...>();
   }
 
   constexpr uint16_t left() const { return origin.x; }
