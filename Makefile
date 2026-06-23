@@ -1,7 +1,11 @@
 .DEFAULT: build
 .PHONY: build
 build:
-	@pebble build
+	@pebble clean; pebble build -- --debug
+
+.PHONY: run
+run:
+	@pebble kill && pebble wipe && pebble install --throttle 2 --logs
 
 .PHONY: fmt
 fmt:
