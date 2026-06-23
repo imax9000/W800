@@ -25,6 +25,7 @@ inline constexpr auto &kScreenArea = kSplit1[1];
 inline constexpr auto &kBottomSection = kSplit1[2];
 
 namespace screen {
+
 inline constexpr auto screenArea = kScreenArea.MoveTo({0, 0});
 inline constexpr auto lcdArea = screenArea
 #ifdef PBL_ROUND
@@ -32,14 +33,12 @@ inline constexpr auto lcdArea = screenArea
 #endif
                                     .Crop(4);
 
-inline constexpr auto multiplier = PBL_DISPLAY_HEIGHT > 200 ? 1.5 : 1;
-
 const auto [topArea, topInfoBar, timeArea, bottomLine, bottomInfoBar] =
-    lcdArea.VSplit<Fixed(25 * multiplier), Fixed(20 * multiplier),
-                   AllRemaining(), Fixed(2), Fixed(18 * multiplier)>();
+    lcdArea.VSplit<Parts(25), Parts(20), Parts(45), Fixed(2), Parts(18)>();
 
 const auto [fourCharSlot, toggles] =
     topArea.HSplit<AllRemaining(), Fixed(51)>();
+
 }  // namespace screen
 
 struct LayerData {
