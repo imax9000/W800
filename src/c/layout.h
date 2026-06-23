@@ -37,4 +37,55 @@ inline constexpr auto kFourCharSlotText =
     kFourCharSlotBG.CropLeft(6).CropRight(4).CropTop(1).CropBottom(3);
 inline constexpr auto kToggles = kSplit3[1].CropTop(3);
 
+namespace time {
+namespace smaller {
+inline constexpr auto kHourMinute =
+    kTimeArea.CropLeft(18).CropRight(18).CropTop(3);
+inline constexpr auto kPMIndicator =
+    kTimeArea.NewWithSize({10, 11}).Translate(25, 10);
+}  // namespace smaller
+namespace larger {
+inline constexpr auto kHourMinute = kTimeArea.CropLeft(4);
+inline constexpr auto kPMIndicator =
+    kTimeArea.NewWithSize({10, 11}).Translate(12, 7);
+}  // namespace larger
+namespace smaller_with_seconds {
+inline constexpr auto kHourMinute =
+    kTimeArea.CropLeft(3).CropRight(33).CropTop(3);
+inline constexpr auto kSeconds =
+    kTimeArea.NewWithSize({40, 40}).Translate(96, 13);
+inline constexpr auto kPMIndicator =
+    kTimeArea.NewWithSize({10, 11}).Translate(10, 10);
+}  // namespace smaller_with_seconds
+}  // namespace time
+
+namespace info {
+namespace top {
+inline constexpr auto kSplit = kTopInfoBar.Crop(1).HSplit<Parts(1), Parts(1)>();
+namespace smaller {
+inline constexpr auto &kLeft = kSplit[0];
+inline constexpr auto &kRight = kSplit[1];
+}  // namespace smaller
+namespace larger {
+inline constexpr auto kLeft = kSplit[0].GrowTop(1);
+inline constexpr auto kRight = kSplit[1].GrowTop(1);
+}  // namespace larger
+}  // namespace top
+
+namespace bottom {
+namespace smaller {
+inline constexpr auto kJoined =
+    kBottomInfoBar.CropLeft(6).CropRight(6).GrowTop(2).Translate(0, 1);
+inline constexpr auto kSplit = kJoined.HSplit<Parts(1), Parts(1)>();
+inline constexpr auto &kLeft = kSplit[0], &kRight = kSplit[1];
+}  // namespace smaller
+namespace larger {
+inline constexpr auto kJoined =
+    kBottomInfoBar.CropLeft(6).CropRight(6).GrowTop(2);
+inline constexpr auto kSplit = kJoined.HSplit<Parts(1), Parts(1)>();
+inline constexpr auto &kLeft = kSplit[0], &kRight = kSplit[1];
+}  // namespace larger
+}  // namespace bottom
+}  // namespace info
+
 }  // namespace screen

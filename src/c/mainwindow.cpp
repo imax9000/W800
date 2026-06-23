@@ -299,29 +299,23 @@ void MainWindow::ConfigureScreenLayer() {
 
   // Top Infobar
   {
-    const auto bar = kTopInfoBar.CropLeft(1).CropRight(1).CropBottom(1);
-    auto [left, right] = bar.HSplit<Parts(1), Parts(1)>();
-
-    if (settings_.data().infoLeftStyle == InfoSlotConfig::StyleSmaller)
-      left = left.CropTop(1);
-    if (settings_.data().infoRightStyle == InfoSlotConfig::StyleSmaller)
-      right = right.CropTop(1);
-
     if (settings_.data().infoLeftStyle != InfoSlotConfig::StyleHidden) {
-      GFont font =
-          (settings_.data().infoLeftStyle == InfoSlotConfig::StyleSmaller)
-              ? s_font_infosmall
-              : s_font_infobig;
+      const bool smaller =
+          settings_.data().infoLeftStyle == InfoSlotConfig::StyleSmaller;
+      auto left =
+          smaller ? info::top::smaller::kLeft : info::top::larger::kLeft;
+      GFont font = smaller ? s_font_infosmall : s_font_infobig;
 
       s_layer_infobar_left.Configure(left.Dump("s_layer_infobar_left"),
                                      settings_.data().displayTextColor,
                                      GColorClear, font, GTextAlignmentCenter);
     }
     if (settings_.data().infoRightStyle != InfoSlotConfig::StyleHidden) {
-      GFont font =
-          (settings_.data().infoRightStyle == InfoSlotConfig::StyleSmaller)
-              ? s_font_infosmall
-              : s_font_infobig;
+      const bool smaller =
+          settings_.data().infoRightStyle == InfoSlotConfig::StyleSmaller;
+      auto right =
+          smaller ? info::top::smaller::kRight : info::top::larger::kRight;
+      GFont font = smaller ? s_font_infosmall : s_font_infobig;
 
       s_layer_infobar_right.Configure(right.Dump("s_layer_infobar_right"),
                                       settings_.data().displayTextColor,
@@ -329,61 +323,46 @@ void MainWindow::ConfigureScreenLayer() {
     }
   }
 
-  Rect time_location = kTimeArea.CropLeft(4);
-  switch (settings_.data().mainTimeStyle) {
-    case MainTimeStyle::Smaller:
-      // TODO: align with the old version
-      time_location = time_location.CropLeft(14).CropRight(18).CropTop(3);
-      break;
-    case MainTimeStyle::Larger:
-      break;
-    case MainTimeStyle::SmallerWithSeconds:
-      // TODO: align with the old version
-      time_location = kTimeArea.CropRight(32).CropTop(3).Translate(-1, 0);
-      break;
-  }
-
   // Configure Main Time Layers
   if (settings_.data().mainTimeStyle == MainTimeStyle::Smaller) {
-    s_layer_hour.Configure(time_location.Dump("s_layer_hour"),
+    using namespace time::smaller;
+    s_layer_hour.Configure(kHourMinute.Dump("s_layer_hour"),
                            settings_.data().displayTextColor, GColorClear,
                            s_font_hour, GTextAlignmentRight);
-    layer_set_frame(
-        bitmap_layer_get_layer(s_layer_pm),
-        kTimeArea.NewWithSize({10, 11}).Translate(25, 10).Dump("s_layer_pm"));
+    layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
+                    kPMIndicator.Dump("s_layer_pm"));
   } else if (settings_.data().mainTimeStyle == MainTimeStyle::Larger) {
-    s_layer_hour.Configure(time_location.Dump("s_layer_hour"),
+    using namespace time::larger;
+    s_layer_hour.Configure(kHourMinute.Dump("s_layer_hour"),
                            settings_.data().displayTextColor, GColorClear,
                            s_font_hour_big, GTextAlignmentRight);
-    layer_set_frame(
-        bitmap_layer_get_layer(s_layer_pm),
-        kTimeArea.NewWithSize({10, 11}).Translate(12, 7).Dump("s_layer_pm"));
+    layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
+                    kPMIndicator.Dump("s_layer_pm"));
   } else if (settings_.data().mainTimeStyle ==
              MainTimeStyle::SmallerWithSeconds) {
-    s_layer_hour.Configure(time_location.Dump("s_layer_hour"),
+    using namespace time::smaller_with_seconds;
+    s_layer_hour.Configure(kHourMinute.Dump("s_layer_hour"),
                            settings_.data().displayTextColor, GColorClear,
                            s_font_hour, GTextAlignmentRight);
-    s_layer_second.Configure(
-        kTimeArea.NewWithSize({40, 40}).Translate(96, 13).Dump(
-            "s_layer_second"),
-        settings_.data().displayTextColor, GColorClear, s_font_second,
-        GTextAlignmentRight);
-    layer_set_frame(
-        bitmap_layer_get_layer(s_layer_pm),
-        kTimeArea.NewWithSize({10, 11}).Translate(10, 10).Dump("s_layer_pm"));
+    s_layer_second.Configure(kSeconds.Dump("s_layer_second"),
+                             settings_.data().displayTextColor, GColorClear,
+                             s_font_second, GTextAlignmentRight);
+    layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
+                    kPMIndicator.Dump("s_layer_pm"));
   }
 
   // Bottom Infobar
   {
-    const auto bar =
-        kBottomInfoBar.CropLeft(6).CropRight(6).GrowTop(2).Translate(
-            0, settings_.data().bottomStyle == InfoSlotConfig::StyleSmaller
-                   ? 1
-                   : 0);
-    const auto [left, right] = bar.HSplit<Parts(1), Parts(1)>();
+    const bool smaller =
+        settings_.data().bottomStyle == InfoSlotConfig::StyleSmaller;
+    const auto bar = smaller ? info::bottom::smaller::kJoined
+                             : info::bottom::larger::kJoined;
+    const auto left =
+        smaller ? info::bottom::smaller::kLeft : info::bottom::larger::kLeft;
+    const auto right =
+        smaller ? info::bottom::smaller::kRight : info::bottom::larger::kRight;
 
-    GFont font =
-        (settings_.data().bottomStyle == 1) ? s_font_infosmall : s_font_infobig;
+    GFont font = smaller ? s_font_infosmall : s_font_infobig;
 
     s_layer_bottombar.Configure(bar.Dump("s_layer_bottombar"),
                                 settings_.data().displayTextColor, GColorClear,
