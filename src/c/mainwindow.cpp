@@ -6,46 +6,11 @@
 #include "debug.h"
 #include "eventmonitor.h"
 #include "global.h"
+#include "layout.h"
 #include "rect.h"
 #include "settings.h"
 #include "tapmonitor.h"
 #include "vibes.h"
-
-inline constexpr GSize kDisplay = {PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT};
-
-inline constexpr Rect kWorkArea = Rect(0, 0, kDisplay)
-#ifdef PBL_ROUND
-                                      .Inset(GEdgeInsets(6, 0))
-#endif
-    ;
-
-inline constexpr auto kSplit1 = kWorkArea.VSplit<25, AllRemaining(), 25>();
-inline constexpr auto &kTopSection = kSplit1[0];
-inline constexpr auto &kScreenArea = kSplit1[1];
-inline constexpr auto &kBottomSection = kSplit1[2];
-
-namespace screen {
-
-inline constexpr auto kScreenArea = ::kScreenArea.MoveTo({0, 0});
-inline constexpr auto kLcdArea = kScreenArea
-#ifdef PBL_ROUND
-                                     .Inset(GEdgeInsets(0, 18))
-#endif
-                                     .Crop(4);
-
-inline constexpr auto kSplit2 =
-    kLcdArea.VSplit<Parts(25), Parts(20), Parts(45), Fixed(2), Parts(18)>();
-inline constexpr auto &kTopArea = kSplit2[0];
-inline constexpr auto &kTopInfoBar = kSplit2[1];
-inline constexpr auto &kTimeArea = kSplit2[2];
-inline constexpr auto &kBottomLine = kSplit2[3];
-inline constexpr auto &kBottomInfoBar = kSplit2[4];
-
-inline constexpr auto kSplit3 = kTopArea.HSplit<AllRemaining(), Fixed(51)>();
-inline constexpr auto &kFourCharSlot = kSplit3[0];
-inline constexpr auto &kToggles = kSplit3[1];
-
-}  // namespace screen
 
 struct LayerData {
   MainWindow *window;
@@ -125,10 +90,8 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
       s_layer_background(Rect(0, 0, kDisplay).Dump("s_layer_background"),
                          sizeof(LayerData)),
       layer_screen_(kScreenArea.Dump("layer_screen"), sizeof(LayerData)),
-      s_layer_toggle(
-          screen::kToggles.NewWithSize({51, 22}).Translate(0, 3).Dump(
-              "s_layer_toggle"),
-          sizeof(LayerData)) {
+      s_layer_toggle(screen::kToggles.Dump("s_layer_toggle"),
+                     sizeof(LayerData)) {
   window_ = window_create();
   window_set_user_data(window_, reinterpret_cast<void *>(this));
   WindowHandlers handlers = {};
@@ -330,11 +293,9 @@ void MainWindow::ConfigureScreenLayer() {
   // Four Char Layer
   if (settings_.data().fourData != RegularDataSource::Disabled ||
       settings_.data().fourDataTap != RegularDataSource::Disabled)
-    s_layer_4char.Configure(
-        kFourCharSlot.NewWithSize({64, 20}).Translate(9, 4).Dump(
-            "s_layer_4char"),
-        settings_.data().displayTextColor, GColorClear, s_font_4char,
-        GTextAlignmentRight);
+    s_layer_4char.Configure(kFourCharSlotText.Dump("s_layer_4char"),
+                            settings_.data().displayTextColor, GColorClear,
+                            s_font_4char, GTextAlignmentRight);
 
   // Top Infobar
   {
@@ -639,9 +600,8 @@ void MainWindow::DrawScreenLayer(Layer *layer, GContext *ctx) {
   if (settings_.data().brandingStyle == DisplayStyle::W800) {
     graphics_draw_bitmap_in_rect(
         ctx, s_bitmap_brand_bg,
-        screen::kFourCharSlot
+        screen::kFourCharSlotBG
             .NewWithSize(gbitmap_get_bounds(s_bitmap_brand_bg).size)
-            .Translate(3, 3)
             .Dump("s_bitmap_brand_bg"));
   } else if (settings_.data().brandingStyle == DisplayStyle::W96H) {
     // ..or draw the UI Lines for W86
