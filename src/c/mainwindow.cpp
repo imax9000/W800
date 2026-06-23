@@ -399,26 +399,26 @@ void MainWindow::ConfigureScreenLayer() {
                            s_font_hour, GTextAlignmentRight);
     layer_set_frame(
         bitmap_layer_get_layer(s_layer_pm),
-        timeArea.NewWithSize({10, 11}).Translate(25, 8).Dump("s_layer_pm"));
+        timeArea.NewWithSize({10, 11}).Translate(25, 10).Dump("s_layer_pm"));
   } else if (settings_.data().mainTimeStyle == MainTimeStyle::Larger) {
     s_layer_hour.Configure(time_location.Dump("s_layer_hour"),
                            settings_.data().displayTextColor, GColorClear,
                            s_font_hour_big, GTextAlignmentRight);
     layer_set_frame(
         bitmap_layer_get_layer(s_layer_pm),
-        timeArea.NewWithSize({10, 11}).Translate(12, 5).Dump("s_layer_pm"));
+        timeArea.NewWithSize({10, 11}).Translate(12, 7).Dump("s_layer_pm"));
   } else if (settings_.data().mainTimeStyle ==
              MainTimeStyle::SmallerWithSeconds) {
     s_layer_hour.Configure(time_location.Dump("s_layer_hour"),
                            settings_.data().displayTextColor, GColorClear,
                            s_font_hour, GTextAlignmentRight);
     s_layer_second.Configure(
-        timeArea.NewWithSize({40, 40}).Translate(96, 11).Dump("s_layer_second"),
+        timeArea.NewWithSize({40, 40}).Translate(96, 13).Dump("s_layer_second"),
         settings_.data().displayTextColor, GColorClear, s_font_second,
         GTextAlignmentRight);
     layer_set_frame(
         bitmap_layer_get_layer(s_layer_pm),
-        timeArea.NewWithSize({10, 11}).Translate(10, 8).Dump("s_layer_pm"));
+        timeArea.NewWithSize({10, 11}).Translate(10, 10).Dump("s_layer_pm"));
   }
 
   // Bottom Infobar
