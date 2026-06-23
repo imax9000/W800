@@ -22,7 +22,7 @@ const GSize kDisplay = {PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT};
 static const Rect kWorkArea = Rect(0, 0, kDisplay);
 #elif defined(PBL_ROUND)
 static const Rect kWorkArea =
-    Rect(0, 0, PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT).Inset(GEdgeInsets(6, 18));
+    Rect(0, 0, PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT).Inset(GEdgeInsets(6, 0));
 #endif
 
 const auto [kTopSection, kScreenArea, kBottomSection] =
@@ -30,7 +30,11 @@ const auto [kTopSection, kScreenArea, kBottomSection] =
 
 namespace screen {
 static const auto screenArea = kScreenArea.MoveTo({0, 0});
-static const auto lcdArea = screenArea.Crop(4);
+static const auto lcdArea = screenArea
+#ifdef PBL_ROUND
+                                .Inset(GEdgeInsets(0, 18))
+#endif
+                                .Crop(4);
 constexpr auto multiplier =
 #if PBL_DISPLAY_HEIGHT > 200
     1.5
@@ -331,9 +335,11 @@ void MainWindow::ConfigureScreenLayer() {
   // Four Char Layer
   if (settings_.data().fourData != RegularDataSource::Disabled ||
       settings_.data().fourDataTap != RegularDataSource::Disabled)
-    s_layer_4char.Configure(fourCharSlot.NewWithSize({64, 20}).Translate(9, 4),
-                            settings_.data().displayTextColor, GColorClear,
-                            s_font_4char, GTextAlignmentRight);
+    s_layer_4char.Configure(
+        fourCharSlot.NewWithSize({64, 20}).Translate(9, 4).Dump(
+            "s_layer_4char"),
+        settings_.data().displayTextColor, GColorClear, s_font_4char,
+        GTextAlignmentRight);
 
   // Toggles
   layer_set_frame(
@@ -592,12 +598,17 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
 void MainWindow::DrawScreenLayer(Layer *layer, GContext *ctx) {
   const Rect bounds = layer_get_bounds(layer);
   // Draw the display box
+  const Rect box = bounds
+#ifdef PBL_ROUND
+                       .Inset(GEdgeInsets(0, 18))
+#endif
+      ;
   graphics_context_set_fill_color(ctx, settings_.data().displayColor);
-  graphics_fill_rect(ctx, bounds.Crop(1), 0, GCornerNone);
+  graphics_fill_rect(ctx, box.Crop(1), 0, GCornerNone);
   graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
-  graphics_fill_rect(ctx, bounds.Crop(2), 0, GCornerNone);
+  graphics_fill_rect(ctx, box.Crop(2), 0, GCornerNone);
   graphics_context_set_fill_color(ctx, settings_.data().displayColor);
-  graphics_fill_rect(ctx, bounds.Crop(4), 0, GCornerNone);
+  graphics_fill_rect(ctx, box.Crop(4), 0, GCornerNone);
 
   // Draw the corners
   graphics_context_set_fill_color(ctx, settings_.data().bgColor);
@@ -637,8 +648,9 @@ void MainWindow::DrawScreenLayer(Layer *layer, GContext *ctx) {
   if (settings_.data().brandingStyle == DisplayStyle::W800) {
     graphics_draw_bitmap_in_rect(
         ctx, s_bitmap_brand_bg,
-        bounds.NewWithSize(gbitmap_get_bounds(s_bitmap_brand_bg).size)
-            .Translate(7, 7)
+        screen::fourCharSlot
+            .NewWithSize(gbitmap_get_bounds(s_bitmap_brand_bg).size)
+            .Translate(3, 3)
             .Dump("s_bitmap_brand_bg"));
   } else if (settings_.data().brandingStyle == DisplayStyle::W96H) {
     // ..or draw the UI Lines for W86
@@ -815,7 +827,8 @@ void MainWindow::TimeTick(struct tm *tick_time, TimeUnits units_changed) {
 
   // Time, Minutes/Hours
   if (units_changed & MINUTE_UNIT) {
-    buf.strftime(TimeFormat(settings_.Is24hFormat(), settings_.data().showZero), tick_time);
+    buf.strftime(TimeFormat(settings_.Is24hFormat(), settings_.data().showZero),
+                 tick_time);
     s_layer_hour.UpdateText(buf);
 
     bool pm_hidden = true;
