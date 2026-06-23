@@ -49,8 +49,6 @@ const auto [topArea, topInfoBar, timeArea, bottomLine, bottomInfoBar] =
 const auto [fourCharSlot, toggles] = topArea.HSplit<-1, 51>();
 }  // namespace screen
 
-const Rect kScreen(SCREENLEFT, SCREENTOP, kDisplay.w - 8, 110);
-
 struct LayerData {
   MainWindow *window;
   void (MainWindow::*proc)(Layer *, GContext *);
