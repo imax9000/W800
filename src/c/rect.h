@@ -84,20 +84,53 @@ class Rect : public GRect {
   }
 
  private:
-  template <int16_t GSize::*dimension, int16_t GPoint::*coordinate, int... V>
+  struct SplitSpecifier {
+    enum Type : uint8_t {
+      Fixed = 0,
+      Proportional,
+    };
+    Type type : 8;
+    uint32_t value : 24;
+    constexpr SplitSpecifier(uint32_t v)
+        : type(Type(v >> 24)), value(v & 0xFFFFFF) {}
+    constexpr SplitSpecifier(int32_t v)
+        : type(v >= 0 ? Fixed : Proportional),
+          value(uint32_t(v >= 0 ? v : -v) & 0xFFFFFF) {}
+    constexpr SplitSpecifier(Type t, uint32_t v)
+        : type(t), value(v & 0xFFFFFF) {}
+    constexpr operator uint32_t() { return (value & 0xFFFFFF) | (type << 24); }
+  };
+
+  friend constexpr uint32_t Fixed(uint32_t);
+  friend constexpr uint32_t Parts(uint32_t);
+
+  template <int16_t GSize::*dimension, int16_t GPoint::*coordinate,
+            uint32_t... V>
   constexpr std::array<Rect, sizeof...(V)> SplitInternal() const {
-    std::array<int, sizeof...(V)> sizes = {V...};
-    int remaining = size.*dimension;
-    int count_auto = 0;
-    for (const auto &v : sizes) {
-      if (v < 0) count_auto++;
-      if (v > 0) remaining -= v;
+    std::array<SplitSpecifier, sizeof...(V)> inputs = {V...};
+    int32_t remaining = size.*dimension;
+    uint32_t count_parts = 0;
+    for (const auto &spec : inputs) {
+      switch (spec.type) {
+        case SplitSpecifier::Fixed:
+          remaining -= spec.value;
+          break;
+        case SplitSpecifier::Proportional:
+          count_parts += spec.value;
+          break;
+      }
     }
-    if (count_auto > 0) {
-      for (auto &v : sizes) {
-        if (v < 0) {
-          v = remaining / count_auto;
-        }
+    std::array<int, sizeof...(V)> sizes = {};
+    if (remaining < 0) remaining = 0;
+    for (size_t i = 0; i < inputs.size(); i++) {
+      SplitSpecifier spec = inputs[i];
+      switch (spec.type) {
+        case SplitSpecifier::Fixed:
+          sizes[i] = spec.value;
+          break;
+        case SplitSpecifier::Proportional:
+          sizes[i] = remaining * spec.value / count_parts;
+          break;
       }
     }
     std::array<Rect, sizeof...(V)> r;
@@ -112,11 +145,11 @@ class Rect : public GRect {
   }
 
  public:
-  template <int... H>
+  template <uint32_t... H>
   constexpr std::array<Rect, sizeof...(H)> VSplit() const {
     return SplitInternal<&GSize::h, &GPoint::y, H...>();
   }
-  template <int... W>
+  template <uint32_t... W>
   constexpr std::array<Rect, sizeof...(W)> HSplit() const {
     return SplitInternal<&GSize::w, &GPoint::x, W...>();
   }
@@ -141,3 +174,13 @@ class Rect : public GRect {
 };
 
 #pragma pop_macro("GRect")
+
+inline constexpr uint32_t Fixed(uint32_t v) {
+  return Rect::SplitSpecifier(Rect::SplitSpecifier::Fixed, v);
+}
+
+inline constexpr uint32_t Parts(uint32_t v) {
+  return Rect::SplitSpecifier(Rect::SplitSpecifier::Proportional, v);
+}
+
+inline constexpr uint32_t AllRemaining() { return Parts(1); }

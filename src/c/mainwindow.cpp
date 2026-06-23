@@ -19,7 +19,7 @@ inline constexpr Rect kWorkArea = Rect(0, 0, kDisplay)
 #endif
     ;
 
-inline constexpr auto kSplit1 = kWorkArea.VSplit<25, -1, 25>();
+inline constexpr auto kSplit1 = kWorkArea.VSplit<25, AllRemaining(), 25>();
 inline constexpr auto &kTopSection = kSplit1[0];
 inline constexpr auto &kScreenArea = kSplit1[1];
 inline constexpr auto &kBottomSection = kSplit1[2];
@@ -35,10 +35,11 @@ inline constexpr auto lcdArea = screenArea
 inline constexpr auto multiplier = PBL_DISPLAY_HEIGHT > 200 ? 1.5 : 1;
 
 const auto [topArea, topInfoBar, timeArea, bottomLine, bottomInfoBar] =
-    lcdArea.VSplit<int(25 * multiplier), int(20 * multiplier), -1, 2,
-                   int(18 * multiplier)>();
+    lcdArea.VSplit<Fixed(25 * multiplier), Fixed(20 * multiplier),
+                   AllRemaining(), Fixed(2), Fixed(18 * multiplier)>();
 
-const auto [fourCharSlot, toggles] = topArea.HSplit<-1, 51>();
+const auto [fourCharSlot, toggles] =
+    topArea.HSplit<AllRemaining(), Fixed(51)>();
 }  // namespace screen
 
 struct LayerData {
@@ -332,7 +333,7 @@ void MainWindow::ConfigureScreenLayer() {
   // Top Infobar
   {
     const auto bar = topInfoBar.CropLeft(1).CropRight(1).CropBottom(1);
-    auto [left, right] = bar.HSplit<-1, -1>();
+    auto [left, right] = bar.HSplit<Parts(1), Parts(1)>();
 
     if (settings_.data().infoLeftStyle == InfoSlotConfig::StyleSmaller)
       left = left.CropTop(1);
@@ -411,7 +412,7 @@ void MainWindow::ConfigureScreenLayer() {
             0, settings_.data().bottomStyle == InfoSlotConfig::StyleSmaller
                    ? 1
                    : 0);
-    const auto [left, right] = bar.HSplit<-1, -1>();
+    const auto [left, right] = bar.HSplit<Parts(1), Parts(1)>();
 
     GFont font =
         (settings_.data().bottomStyle == 1) ? s_font_infosmall : s_font_infobig;
