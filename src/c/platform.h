@@ -7,9 +7,9 @@ namespace font {
 
 namespace time {
 #if PBL_DISPLAY_HEIGHT > 200
-static const auto large = RESOURCE_ID_FONT_HOUR_BIG_42;
-static const auto regular = RESOURCE_ID_FONT_HOUR_35;
-static const auto small = RESOURCE_ID_FONT_SECOND_25;
+static const auto large = RESOURCE_ID_FONT_HOUR_BIG_64;
+static const auto regular = RESOURCE_ID_FONT_HOUR_50;
+static const auto small = RESOURCE_ID_FONT_SECOND_32;
 #else
 static const auto large = RESOURCE_ID_FONT_HOUR_BIG_42;
 static const auto regular = RESOURCE_ID_FONT_HOUR_35;

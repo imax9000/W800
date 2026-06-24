@@ -3,7 +3,7 @@
     {
       "characterRegex": "[0-9:. ]",
       "file": "fonts/W800.ttf",
-      "name": "FONT_HOUR_BIG_60",
+      "name": "FONT_HOUR_BIG_64",
       "targetPlatforms": null,
       "trackingAdjust": 3,
       "type": "font"
@@ -11,9 +11,17 @@
     {
       "characterRegex": "[0-9: ]",
       "file": "fonts/W800.ttf",
-      "name": "FONT_HOUR_55",
+      "name": "FONT_HOUR_50",
       "targetPlatforms": null,
       "trackingAdjust": 1,
+      "type": "font"
+    },
+    {
+      "characterRegex": "[0-9:. ]",
+      "file": "fonts/W800.ttf",
+      "name": "FONT_SECOND_32",
+      "targetPlatforms": null,
+      "trackingAdjust": 2,
       "type": "font"
     }
   ]
