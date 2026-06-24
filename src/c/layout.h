@@ -42,20 +42,23 @@ namespace smaller {
 inline constexpr auto kHourMinute =
     kTimeArea.CropLeft(18).CropRight(18).CropTop(3);
 inline constexpr auto kPMIndicator =
-    kTimeArea.NewWithSize({10, 11}).Translate(25, 10);
+    kHourMinute.HSplit<Parts(7), Parts(10), Parts(83)>()[1]
+        .VSplit<Parts(7), Parts(11), Parts(24)>()[1];
 }  // namespace smaller
 namespace larger {
 inline constexpr auto kHourMinute = kTimeArea.CropLeft(4);
 inline constexpr auto kPMIndicator =
-    kTimeArea.NewWithSize({10, 11}).Translate(12, 7);
+    kHourMinute.HSplit<Parts(8), Parts(10), Parts(114)>()[1]
+        .VSplit<Parts(7), Parts(11), Parts(27)>()[1];
 }  // namespace larger
 namespace smaller_with_seconds {
-inline constexpr auto kHourMinute =
-    kTimeArea.CropLeft(3).CropRight(33).CropTop(3);
-inline constexpr auto kSeconds =
-    kTimeArea.NewWithSize({40, 40}).Translate(96, 13);
+inline constexpr auto kSplit =
+    kTimeArea.CropLeft(3).CropTop(3).HSplit<Parts(100), Parts(33)>();
+inline constexpr auto &kHourMinute = kSplit[0];
+inline constexpr auto kSeconds = kSplit[1].CropTop(10);
 inline constexpr auto kPMIndicator =
-    kTimeArea.NewWithSize({10, 11}).Translate(10, 10);
+    kHourMinute.HSplit<Parts(7), Parts(10), Parts(83)>()[1]
+        .VSplit<Parts(7), Parts(11), Parts(24)>()[1];
 }  // namespace smaller_with_seconds
 }  // namespace time
 
