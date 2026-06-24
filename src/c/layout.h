@@ -1,5 +1,6 @@
 #pragma once
 
+#include "platform.h"
 #include "rect.h"
 
 inline constexpr GSize kDisplay = {PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT};
@@ -53,12 +54,15 @@ inline constexpr auto kPMIndicator =
 }  // namespace larger
 namespace smaller_with_seconds {
 inline constexpr auto kSplit =
-    kTimeArea.CropLeft(3).CropTop(3).HSplit<Parts(100), Parts(33)>();
-inline constexpr auto &kHourMinute = kSplit[0];
-inline constexpr auto kSeconds = kSplit[1].VSplit<Parts(10), Parts(32)>()[1];
+    kTimeArea.VSplit<Parts(3), Parts(35), Parts(7)>()[1]
+        .HSplit<Parts(103), Parts(33)>();
+inline constexpr auto kHourMinute =
+    kSplit[0].CropTop(kSplit[0].size.h - platform::font::time::regular_size);
+inline constexpr auto kSeconds =
+    kSplit[1].CropTop(kSplit[1].size.h - platform::font::time::small_size);
 inline constexpr auto kPMIndicator =
-    kHourMinute.HSplit<Parts(7), Parts(10), Parts(83)>()[1]
-        .VSplit<Parts(7), Parts(11), Parts(24)>()[1];
+    kHourMinute.HSplit<Parts(10), Parts(10), Parts(83)>()[1]
+        .VSplit<Parts(7), Parts(11), Parts(17)>()[1];
 }  // namespace smaller_with_seconds
 }  // namespace time
 

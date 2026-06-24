@@ -10,10 +10,16 @@ namespace time {
 static const auto large = RESOURCE_ID_FONT_HOUR_BIG_64;
 static const auto regular = RESOURCE_ID_FONT_HOUR_50;
 static const auto small = RESOURCE_ID_FONT_SECOND_32;
+inline constexpr auto large_size = 64;
+inline constexpr auto regular_size = 50;
+inline constexpr auto small_size = 32;
 #else
 static const auto large = RESOURCE_ID_FONT_HOUR_BIG_42;
 static const auto regular = RESOURCE_ID_FONT_HOUR_35;
 static const auto small = RESOURCE_ID_FONT_SECOND_25;
+inline constexpr auto large_size = 42;
+inline constexpr auto regular_size = 35;
+inline constexpr auto small_size = 25;
 #endif
 }  // namespace time
 
@@ -21,18 +27,26 @@ namespace info {
 #if PBL_DISPLAY_HEIGHT > 200
 static const auto large = RESOURCE_ID_FONT_INFO_BIG_16;
 static const auto small = RESOURCE_ID_FONT_INFO_SMALL_16;
+inline constexpr auto large_size = 16;
+inline constexpr auto small_size = 16;
 #else
 static const auto large = RESOURCE_ID_FONT_INFO_BIG_16;
 static const auto small = RESOURCE_ID_FONT_INFO_SMALL_16;
+inline constexpr auto large_size = 16;
+inline constexpr auto small_size = 16;
 #endif
 }  // namespace info
 
 #if PBL_DISPLAY_HEIGHT > 200
 static const auto battery = RESOURCE_ID_FONT_BAT_16;
 static const auto four_char_slot = RESOURCE_ID_FONT_FOURCHAR_16;
+inline constexpr auto battery_size = 16;
+inline constexpr auto four_char_slot_size = 16;
 #else
 static const auto battery = RESOURCE_ID_FONT_BAT_16;
 static const auto four_char_slot = RESOURCE_ID_FONT_FOURCHAR_16;
+inline constexpr auto battery_size = 16;
+inline constexpr auto four_char_slot_size = 16;
 #endif
 
 }  // namespace font
