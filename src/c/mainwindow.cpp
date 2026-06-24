@@ -6,6 +6,7 @@
 #include "eventmonitor.h"
 #include "global.h"
 #include "layout.h"
+#include "platform.h"
 #include "rect.h"
 #include "settings.h"
 #include "tapmonitor.h"
@@ -40,13 +41,13 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
       s_layer_bottombar_right(9),
       s_layer_weatherTop(64),
       s_layer_weatherBottom(64),
-      s_font_hour(resource_get_handle(RESOURCE_ID_FONT_HOUR_35)),
-      s_font_second(resource_get_handle(RESOURCE_ID_FONT_SECOND_25)),
-      s_font_hour_big(resource_get_handle(RESOURCE_ID_FONT_HOUR_BIG_42)),
-      s_font_4char(resource_get_handle(RESOURCE_ID_FONT_FOURCHAR_16)),
-      s_font_infobig(resource_get_handle(RESOURCE_ID_FONT_INFO_BIG_16)),
-      s_font_infosmall(resource_get_handle(RESOURCE_ID_FONT_INFO_SMALL_16)),
-      s_font_bat(resource_get_handle(RESOURCE_ID_FONT_BAT_16)),
+      s_font_hour(resource_get_handle(platform::font::time::regular)),
+      s_font_second(resource_get_handle(platform::font::time::small)),
+      s_font_hour_big(resource_get_handle(platform::font::time::large)),
+      s_font_4char(resource_get_handle(platform::font::four_char_slot)),
+      s_font_infobig(resource_get_handle(platform::font::info::large)),
+      s_font_infosmall(resource_get_handle(platform::font::info::small)),
+      s_font_bat(resource_get_handle(platform::font::battery)),
       s_bitmap_background(RESOURCE_ID_IMAGE_BG_TINY),
       s_bitmap_sheet_branding(RESOURCE_ID_IMAGE_SHEET_BRANDING),
       s_bitmap_sheet_toggles(RESOURCE_ID_IMAGE_SHEET_TOGGLES),
