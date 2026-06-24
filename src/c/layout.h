@@ -55,7 +55,7 @@ namespace smaller_with_seconds {
 inline constexpr auto kSplit =
     kTimeArea.CropLeft(3).CropTop(3).HSplit<Parts(100), Parts(33)>();
 inline constexpr auto &kHourMinute = kSplit[0];
-inline constexpr auto kSeconds = kSplit[1].CropTop(10);
+inline constexpr auto kSeconds = kSplit[1].VSplit<Parts(10), Parts(32)>()[1];
 inline constexpr auto kPMIndicator =
     kHourMinute.HSplit<Parts(7), Parts(10), Parts(83)>()[1]
         .VSplit<Parts(7), Parts(11), Parts(24)>()[1];
