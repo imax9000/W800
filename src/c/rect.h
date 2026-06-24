@@ -1,5 +1,6 @@
 #pragma once
 
+#include <algorithm>
 #include <array>
 #include <cstdint>
 
@@ -9,6 +10,7 @@
 
 #pragma push_macro("GRect")
 #undef GRect
+using std::max;
 
 class Rect : public GRect {
  public:
@@ -43,6 +45,19 @@ class Rect : public GRect {
   constexpr Rect GrowRight(int32_t px) const { return CropRight(-px); }
   constexpr Rect GrowTop(int32_t px) const { return CropTop(-px); }
   constexpr Rect GrowBottom(int32_t px) const { return CropBottom(-px); }
+
+  constexpr Rect TakeLeft(int16_t px) const {
+    return CropRight(max(0, size.w - px));
+  }
+  constexpr Rect TakeRight(int16_t px) const {
+    return CropLeft(max(0, size.w - px));
+  }
+  constexpr Rect TakeTop(int16_t px) const {
+    return CropBottom(max(0, size.h - px));
+  }
+  constexpr Rect TakeBottom(int16_t px) const {
+    return CropTop(max(0, size.h - px));
+  }
 
   constexpr Rect Translate(int32_t dx, int32_t dy) const {
     return Rect(origin.x + dx, origin.y + dy, size);
@@ -154,6 +169,11 @@ class Rect : public GRect {
     return SplitInternal<&GSize::w, &GPoint::x, W...>();
   }
 
+  template <int16_t px>
+  constexpr Rect TakeVMiddle() const;
+  template <int16_t px>
+  constexpr Rect TakeHMiddle() const;
+
   constexpr uint16_t left() const { return origin.x; }
   constexpr uint16_t top() const { return origin.y; }
   constexpr uint16_t right() const { return origin.x + size.w; }
@@ -184,3 +204,12 @@ inline constexpr uint32_t Parts(uint32_t v) {
 }
 
 inline constexpr uint32_t AllRemaining() { return Parts(1); }
+
+template <int16_t px>
+constexpr Rect Rect::TakeVMiddle() const {
+  return VSplit<Parts(1), Fixed(px), Parts(1)>()[1];
+}
+template <int16_t px>
+constexpr Rect Rect::TakeHMiddle() const {
+  return HSplit<Parts(1), Fixed(px), Parts(1)>()[1];
+}
