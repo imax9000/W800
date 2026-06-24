@@ -1,9 +1,9 @@
 SplineFontDB: 3.2
-FontName: W800_Time_Small
-FullName: W800_Time_Small Regular
-FamilyName: W800_Time_Small
+FontName: W800
+FullName: W800 Regular
+FamilyName: W800
 Weight: Book
-Copyright: Copyright JohnEdwa 2017
+Copyright: Copyright JohnEdwa 2017 imax9000 2026
 Version: 1.0
 ItalicAngle: 0
 UnderlinePosition: 103
@@ -22,7 +22,7 @@ OS2Version: 2
 OS2_WeightWidthSlopeOnly: 0
 OS2_UseTypoMetrics: 0
 CreationTime: 1498784178
-ModificationTime: 1498784178
+ModificationTime: 1782291814
 PfmFamily: 81
 TTFWeight: 400
 TTFWidth: 5
@@ -55,6 +55,7 @@ OS2StrikeYPos: 819
 OS2Vendor: 'FSTR'
 OS2CodePages: 00000001.00000000
 OS2UnicodeRanges: 00000001.00000000.00000000.00000000
+MarkAttachClasses: 1
 DEI: 91125
 ShortTable: cvt  2
   136
@@ -78,7 +79,7 @@ ShortTable: maxp 16
   0
   0
 EndShort
-LangName: 1033 "" "" "Regular" "FontStruct W800_Time_Small" "" "Version 1.0" "" "FontStruct is a trademark of FSI FontShop International GmbH" "http://fontstruct.com/" "JohnEdwa" "+IBwA-W800_Time_Small+IB0A was built with FontStruct+AAoA" "" "http://fontstruct.com/fontstructions/show/1416551/w800-time-small" "FontStruct Non-Commercial License" "" "" "" "" "" "Five big quacking zephyrs jolt my wax bed"
+LangName: 1033 "" "" "Regular" "W800" "" "Version 1.0" "" "" "" "JohnEdwa" "" "" "" "FontStruct Non-Commercial License" "" "" "" "" "" "Pebble pebble pebble pebble pebble pebble"
 GaspTable: 1 65535 2 0
 Encoding: UnicodeBmp
 UnicodeInterp: none
@@ -87,4 +88,6 @@ DisplaySize: -36
 AntiAlias: 1
 FitToEm: 0
 WinInfo: 43 43 19
+BeginPrivate: 0
+EndPrivate
 EndSplineFont
