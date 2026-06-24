@@ -80,7 +80,7 @@
                 },
                 {
                     "characterRegex": "[0-9:. ]",
-                    "file": "fonts/FONT_SECOND_25.TTF",
+                    "file": "fonts/W800.ttf",
                     "name": "FONT_SECOND_25",
                     "targetPlatforms": null,
                     "trackingAdjust": 2,
@@ -103,7 +103,7 @@
                 },
                 {
                     "characterRegex": "[0-9:. ]",
-                    "file": "fonts/FONT_HOUR_BIG_42.TTF",
+                    "file": "fonts/W800.ttf",
                     "name": "FONT_HOUR_BIG_42",
                     "targetPlatforms": null,
                     "trackingAdjust": 3,
@@ -111,7 +111,7 @@
                 },
                 {
                     "characterRegex": "[0-9: ]",
-                    "file": "fonts/FONT_HOUR_35.TTF",
+                    "file": "fonts/W800.ttf",
                     "name": "FONT_HOUR_35",
                     "targetPlatforms": null,
                     "trackingAdjust": 1,
