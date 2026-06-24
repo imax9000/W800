@@ -1,7 +1,6 @@
 #include "mainwindow.h"
 
 #include "buffered_text_layer.h"
-#include "c/settings_defs.h"
 #include "dataprovider.h"
 #include "debug.h"
 #include "eventmonitor.h"
