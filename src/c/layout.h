@@ -41,25 +41,31 @@ inline constexpr auto kToggles = kSplit3[1].CropTop(3);
 namespace time {
 namespace smaller {
 inline constexpr auto kHourMinute =
-    kTimeArea.CropLeft(18).CropRight(18).CropTop(3);
+    kTimeArea.CropBottom(3)
+        .TakeVMiddle<platform::font::time::regular_size>()
+        .CropLeft(18)
+        .CropRight(18);
 inline constexpr auto kPMIndicator =
     kHourMinute.HSplit<Parts(7), Parts(10), Parts(83)>()[1]
-        .VSplit<Parts(7), Parts(11), Parts(24)>()[1];
+        .VSplit<Parts(7), Parts(11), Parts(17)>()[1];
 }  // namespace smaller
 namespace larger {
-inline constexpr auto kHourMinute = kTimeArea.CropLeft(4);
+inline constexpr auto kHourMinute =
+    kTimeArea.CropBottom(3)
+        .TakeVMiddle<platform::font::time::large_size>()
+        .CropLeft(4);
 inline constexpr auto kPMIndicator =
     kHourMinute.HSplit<Parts(8), Parts(10), Parts(114)>()[1]
-        .VSplit<Parts(7), Parts(11), Parts(27)>()[1];
+        .VSplit<Parts(7), Parts(11), Parts(24)>()[1];
 }  // namespace larger
 namespace smaller_with_seconds {
 inline constexpr auto kSplit =
-    kTimeArea.VSplit<Parts(3), Parts(35), Parts(7)>()[1]
+    kTimeArea.CropBottom(3)
+        .TakeVMiddle<platform::font::time::regular_size>()
         .HSplit<Parts(103), Parts(33)>();
-inline constexpr auto kHourMinute =
-    kSplit[0].CropTop(kSplit[0].size.h - platform::font::time::regular_size);
+inline constexpr auto kHourMinute = kSplit[0];
 inline constexpr auto kSeconds =
-    kSplit[1].CropTop(kSplit[1].size.h - platform::font::time::small_size);
+    kSplit[1].TakeBottom(platform::font::time::small_size);
 inline constexpr auto kPMIndicator =
     kHourMinute.HSplit<Parts(10), Parts(10), Parts(83)>()[1]
         .VSplit<Parts(7), Parts(11), Parts(17)>()[1];
