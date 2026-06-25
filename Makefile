@@ -1,7 +1,7 @@
 .DEFAULT: build
 .PHONY: build
 build:
-	@pebble clean; pebble build -- --debug
+	@pebble clean; pebble build --debug -- --debug
 
 .PHONY: run
 run:
