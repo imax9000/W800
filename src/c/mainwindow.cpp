@@ -254,14 +254,16 @@ void MainWindow::OnLoad() {
                                GTextOverflowModeWordWrap);
   top_weatherbox_.SetUpdateCallback(
       [](BufferedTextLayer *layer, DataSource src) {
-        vertical_alignment(layer, src,
-                           GRect(SCREENLEFT - 4, SCREENTOP - 29 - 4, 144, 28));
-      });
-  bottom_weatherbox_.SetUpdateCallback(
-      [](BufferedTextLayer *layer, DataSource src) {
         vertical_alignment(
-            layer, src, GRect(SCREENLEFT - 4, SCREENTOP - 29 + 139, 144, 28));
+            layer, src,
+            kTopSection.CropBottom(1).GrowTop(4).Dump("s_layer_weatherTop"));
       });
+  bottom_weatherbox_.SetUpdateCallback([](BufferedTextLayer *layer,
+                                          DataSource src) {
+    vertical_alignment(
+        layer, src,
+        kBottomSection.CropBottom(1).GrowTop(4).Dump("s_layer_weatherBottom"));
+  });
 
   // Marks bg and toggle layer dirty to force a redraw
   layer_mark_dirty(s_layer_background);
