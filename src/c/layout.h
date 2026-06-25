@@ -38,7 +38,12 @@ inline constexpr auto kFourCharSlotBG =
     kSplit3[0].CropLeft(3).CropRight(8).CropTop(3);
 inline constexpr auto kFourCharSlotText =
     kFourCharSlotBG.CropLeft(6).CropRight(4).CropTop(1).CropBottom(1);
-inline constexpr auto kToggles = kSplit3[1].CropTop(3);
+
+inline constexpr auto kSplit4 =
+    kSplit3[1].VSplit<Parts(3), Parts(20), Parts(2), Fixed(2)>();
+inline constexpr auto kToggles = kSplit4[1];
+inline constexpr auto kTogglesLine =
+    kSplit4[3].GrowRight(PBL_IF_RECT_ELSE(0, 12)).GrowLeft(5);
 
 namespace time {
 namespace smaller {
