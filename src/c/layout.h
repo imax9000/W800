@@ -131,6 +131,8 @@ inline void DumpLayout() {
     DUMP(kFourCharSlot);
     DUMP(kFourCharSlotBG);
     DUMP(kFourCharSlotText);
+    DUMP(kToggles);
+    DUMP(kTogglesLine);
     DUMP(kTopInfoBar);
     DUMP(kTimeArea);
     DUMP(kBottomLine);
