@@ -25,10 +25,10 @@ inline constexpr auto small_size = 25;
 
 namespace info {
 #if PBL_DISPLAY_HEIGHT > 200
-static const auto large = RESOURCE_ID_FONT_INFO_BIG_16;
-static const auto small = RESOURCE_ID_FONT_INFO_SMALL_16;
-inline constexpr auto large_size = 16;
-inline constexpr auto small_size = 16;
+static const auto large = RESOURCE_ID_FONT_INFO_BIG_24;
+static const auto small = RESOURCE_ID_FONT_INFO_SMALL_24;
+inline constexpr auto large_size = 24;
+inline constexpr auto small_size = 24;
 inline constexpr auto large_v_offset = 4;
 inline constexpr auto small_v_offset = 4;
 #else
@@ -43,9 +43,9 @@ inline constexpr auto small_v_offset = 4;
 
 #if PBL_DISPLAY_HEIGHT > 200
 static const auto battery = RESOURCE_ID_FONT_BAT_16;
-static const auto four_char_slot = RESOURCE_ID_FONT_FOURCHAR_16;
+static const auto four_char_slot = RESOURCE_ID_FONT_FOURCHAR_24;
 inline constexpr auto battery_size = 16;
-inline constexpr auto four_char_slot_size = 16;
+inline constexpr auto four_char_slot_size = 24;
 inline constexpr auto four_char_slot_v_offset = 4;
 #else
 static const auto battery = RESOURCE_ID_FONT_BAT_16;

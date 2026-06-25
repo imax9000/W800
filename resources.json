@@ -23,6 +23,28 @@
       "targetPlatforms": null,
       "trackingAdjust": 2,
       "type": "font"
+    },
+    {
+      "characterRegex": "[0-9A-Z %()*:$-]",
+      "file": "fonts/FONT_INFO_SMALL_16.TTF",
+      "name": "FONT_INFO_SMALL_24",
+      "targetPlatforms": null,
+      "trackingAdjust": -1,
+      "type": "font"
+    },
+    {
+      "characterRegex": "[0-9A-Z %()*:$-]",
+      "file": "fonts/FONT_INFO_BIG_16.TTF",
+      "name": "FONT_INFO_BIG_24",
+      "targetPlatforms": null,
+      "type": "font"
+    },
+    {
+      "characterRegex": "[\u00b0 -~]",
+      "file": "fonts/FONT_FOURCHAR_16.TTF",
+      "name": "FONT_FOURCHAR_24",
+      "targetPlatforms": null,
+      "type": "font"
     }
   ]
 }
