@@ -78,7 +78,7 @@ function getSunTime(timeIn) {
 		minute: "2-digit",
 	});
 	// Squeeze in A or P at the end if we can remove the leading zero.
-	s = replace(/0([0-9]:[0-9]{2}).*(a|p)m/i, "$1$2");
+	s = s.replace(/0([0-9]:[0-9]{2}).*(a|p)m/i, "$1$2");
 	return s;
 }
 
