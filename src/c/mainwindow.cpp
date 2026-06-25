@@ -606,9 +606,9 @@ void MainWindow::DrawScreenLayer(Layer *layer, GContext *ctx) {
     // Draw Toggle line
     graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
     graphics_context_set_stroke_color(ctx, settings_.data().displayBorderColor);
-    static const auto line =
-        screen::kToggles.NewWithSize({PBL_IF_RECT_ELSE(56, 68), 2})
-            .Translate(-5, screen::kToggles.size.h);
+    static const auto line = screen::kToggles.TakeBottom(2)
+                                 .GrowRight(PBL_IF_RECT_ELSE(0, 12))
+                                 .GrowLeft(5);
     graphics_fill_rect(ctx, line.Dump("toggle_line2"), 0, GCornerNone);
     graphics_draw_pixel(ctx, {line.origin.x - 1, line.origin.y + 1});
   }

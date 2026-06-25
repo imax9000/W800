@@ -25,17 +25,18 @@ inline constexpr auto kLcdArea = kBounds
                                      .Crop(4);
 
 inline constexpr auto kSplit2 =
-    kLcdArea.VSplit<Parts(25), Parts(20), Parts(45), Fixed(2), Parts(18)>();
-inline constexpr auto &kTopArea = kSplit2[0], &kTopInfoBar = kSplit2[1],
-                      &kTimeArea = kSplit2[2], &kBottomLine = kSplit2[3],
-                      &kBottomInfoBar = kSplit2[4];
+    kLcdArea.VSplit<Parts(27), Fixed(2), Parts(16), Parts(45), Fixed(6),
+                    Parts(14)>();
+inline constexpr auto &kTopArea = kSplit2[0], &kTopInfoBar = kSplit2[2],
+                      &kTimeArea = kSplit2[3], &kBottomInfoBar = kSplit2[5];
+inline constexpr auto kBottomLine = kSplit2[4].TakeTop(2);
 
 inline constexpr auto kSplit3 = kTopArea.HSplit<Parts(85), Parts(51)>();
 inline constexpr auto &kFourCharSlot = kSplit3[0];
 inline constexpr auto kFourCharSlotBG =
-    kSplit3[0].CropLeft(3).CropRight(8).CropTop(3).GrowBottom(2);
+    kSplit3[0].CropLeft(3).CropRight(8).CropTop(3);
 inline constexpr auto kFourCharSlotText =
-    kFourCharSlotBG.CropLeft(6).CropRight(4).CropTop(1).CropBottom(3);
+    kFourCharSlotBG.CropLeft(6).CropRight(4).CropTop(1).CropBottom(1);
 inline constexpr auto kToggles = kSplit3[1].CropTop(3);
 
 namespace time {
@@ -76,25 +77,31 @@ namespace info {
 namespace top {
 inline constexpr auto kSplit = kTopInfoBar.Crop(1).HSplit<Parts(1), Parts(1)>();
 namespace smaller {
-inline constexpr auto &kLeft = kSplit[0];
-inline constexpr auto &kRight = kSplit[1];
+inline constexpr auto kLeft =
+    kSplit[0].GrowTop(platform::font::info::small_v_offset);
+inline constexpr auto kRight =
+    kSplit[1].GrowTop(platform::font::info::small_v_offset);
 }  // namespace smaller
 namespace larger {
-inline constexpr auto kLeft = kSplit[0].GrowTop(1);
-inline constexpr auto kRight = kSplit[1].GrowTop(1);
+inline constexpr auto kLeft =
+    kSplit[0].GrowTop(1).GrowTop(platform::font::info::large_v_offset);
+inline constexpr auto kRight =
+    kSplit[1].GrowTop(1).GrowTop(platform::font::info::large_v_offset);
 }  // namespace larger
 }  // namespace top
 
 namespace bottom {
 namespace smaller {
 inline constexpr auto kJoined =
-    kBottomInfoBar.CropLeft(6).CropRight(6).GrowTop(2).Translate(0, 1);
+    kBottomInfoBar.CropLeft(6).CropRight(6).GrowTop(2).Translate(0, 1).GrowTop(
+        platform::font::info::small_v_offset);
 inline constexpr auto kSplit = kJoined.HSplit<Parts(1), Parts(1)>();
 inline constexpr auto &kLeft = kSplit[0], &kRight = kSplit[1];
 }  // namespace smaller
 namespace larger {
 inline constexpr auto kJoined =
-    kBottomInfoBar.CropLeft(6).CropRight(6).GrowTop(2);
+    kBottomInfoBar.CropLeft(6).CropRight(6).GrowTop(2).GrowTop(
+        platform::font::info::large_v_offset);
 inline constexpr auto kSplit = kJoined.HSplit<Parts(1), Parts(1)>();
 inline constexpr auto &kLeft = kSplit[0], &kRight = kSplit[1];
 }  // namespace larger
