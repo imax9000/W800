@@ -244,11 +244,11 @@ void MainWindow::OnLoad() {
   s_layer_weatherTop.Configure(
       kTopSection.CropBottom(1).GrowTop(4).Dump("s_layer_weatherTop"),
       settings_.data().bgTextColor, GColorClear,
-      fonts_get_system_font(FONT_KEY_GOTHIC_14), GTextAlignmentCenter);
+      fonts_get_system_font(platform::font::weather), GTextAlignmentCenter);
   s_layer_weatherBottom.Configure(
       kBottomSection.CropBottom(1).GrowTop(4).Dump("s_layer_weatherBottom"),
       settings_.data().bgTextColor, GColorClear,
-      fonts_get_system_font(FONT_KEY_GOTHIC_14), GTextAlignmentCenter);
+      fonts_get_system_font(platform::font::weather), GTextAlignmentCenter);
   text_layer_set_overflow_mode(s_layer_weatherTop, GTextOverflowModeWordWrap);
   text_layer_set_overflow_mode(s_layer_weatherBottom,
                                GTextOverflowModeWordWrap);
