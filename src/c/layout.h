@@ -1,5 +1,6 @@
 #pragma once
 
+#include "debug.h"
 #include "platform.h"
 #include "rect.h"
 
@@ -109,3 +110,53 @@ inline constexpr auto &kLeft = kSplit[0], &kRight = kSplit[1];
 }  // namespace info
 
 }  // namespace screen
+
+inline void DumpLayout() {
+#if DEBUG
+#define DUMP(rect) rect.Dump(#rect)
+  DUMP(kWorkArea);
+  DUMP(kTopSection);
+  DUMP(kBottomSection);
+  DUMP(kScreenArea);
+
+  {
+    using namespace screen;
+    DUMP(kLcdArea);
+    DUMP(kTopArea);
+    DUMP(kFourCharSlot);
+    DUMP(kFourCharSlotBG);
+    DUMP(kFourCharSlotText);
+    DUMP(kTopInfoBar);
+    DUMP(kTimeArea);
+    DUMP(kBottomLine);
+    DUMP(kBottomInfoBar);
+  }
+
+  {
+    using namespace screen::time;
+    DUMP(smaller::kHourMinute);
+    DUMP(smaller::kPMIndicator);
+    DUMP(larger::kHourMinute);
+    DUMP(larger::kPMIndicator);
+    DUMP(smaller_with_seconds::kHourMinute);
+    DUMP(smaller_with_seconds::kSeconds);
+    DUMP(smaller_with_seconds::kPMIndicator);
+  }
+
+  {
+    using namespace screen::info;
+    DUMP(top::smaller::kLeft);
+    DUMP(top::smaller::kRight);
+    DUMP(top::larger::kLeft);
+    DUMP(top::larger::kRight);
+    DUMP(bottom::smaller::kJoined);
+    DUMP(bottom::smaller::kLeft);
+    DUMP(bottom::smaller::kRight);
+    DUMP(bottom::larger::kJoined);
+    DUMP(bottom::larger::kLeft);
+    DUMP(bottom::larger::kRight);
+  }
+
+#undef DUMP
+#endif
+}

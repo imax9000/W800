@@ -527,6 +527,8 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
 }
 
 void MainWindow::DrawScreenLayer(Layer *layer, GContext *ctx) {
+  DumpLayout();
+
   const Rect bounds = layer_get_bounds(layer);
   // Draw the display box
   const Rect box = bounds
