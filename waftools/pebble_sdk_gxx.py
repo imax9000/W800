@@ -41,6 +41,7 @@ def configure(conf):
     "-Wno-error=zero-length-bounds",
     "-Wno-error=cast-function-type",
     "-Wno-error=unused-value",
+    "-Wno-error=unused-but-set-variable",
     "-Wno-error=narrowing",
     "-Wno-narrowing",
     "-Wno-error=missing-field-initializers",
