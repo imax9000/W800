@@ -54,7 +54,9 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
       s_bitmap_brand_labels(RESOURCE_ID_IMAGE_BUTTON_LABELS),
       s_bitmap_brand_bg(
           s_bitmap_background,
-          PBL_IF_RECT_ELSE(GRect(20, 0, 74, 24), GRect(0, 23, 74, 24))),
+          PBL_IF_RECT_ELSE(
+              Rect(gbitmap_get_bounds(s_bitmap_background)).CropLeft(20),
+              GRect(0, 23, 74, 24))),
       s_bitmap_brand_logo(
           s_bitmap_sheet_branding,
           GRect(0,
