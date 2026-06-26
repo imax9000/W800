@@ -79,12 +79,6 @@ class MainWindow : public TapMonitor::Subscriber,
   Font s_font_infosmall;
   Font s_font_bat;
 
-  Bitmap s_bitmap_sheet_branding;
-
-  SubBitmap s_bitmap_brand_logo;
-  SubBitmap s_bitmap_brand_top;
-  SubBitmap s_bitmap_brand_bottom;
-
   BitmapLayerWrapper s_layer_pm;
 
   LayerWithData s_layer_background;
@@ -94,6 +88,7 @@ class MainWindow : public TapMonitor::Subscriber,
   BitmapSheet<bitmap::toggles::ID> sheet_toggles;
   BitmapSheet<bitmap::labels::ID> sheet_labels;
   BitmapSheet<bitmap::background::ID> sheet_background;
+  BitmapSheet<bitmap::branding::ID> sheet_branding;
 
   bool bt_connected_;
 };

@@ -1,6 +1,7 @@
 #pragma once
 
 #include "buffer.h"
+#include "layout.h"
 #include "pebble.h"
 
 enum class InfoSlot : uint8_t {
@@ -173,27 +174,96 @@ struct InfoSlotConfig {
   }
 };
 
-enum class TopLogo : unsigned char {
-  None = 0,
-  Pebble = 1,
-  PebbleBold = 2,
-  Casio = 3,
+struct TopLogo {
+  enum Value : unsigned char {
+    None = 0,
+    Pebble = 1,
+    PebbleBold = 2,
+    Casio = 3,
+  };
+
+  TopLogo() : value(None) {}
+  TopLogo(Value v) : value(v) {}
+  TopLogo(int v) : value(Value(v)) {}
+  operator Value() const { return value; }
+  operator bitmap::branding::ID() const {
+    switch (value) {
+      case None:
+        return bitmap::branding::ID(0);
+      case Pebble:
+        return bitmap::branding::Pebble;
+      case PebbleBold:
+        return bitmap::branding::PebbleBold;
+      case Casio:
+        return bitmap::branding::Casio;
+    }
+    return bitmap::branding::ID(0);
+  }
+
+  Value value;
 };
 
-enum class TopSlogan : unsigned char {
-  None = 0,
-  SevenDayBattery = 1,
-  Smartwatch = 2,
-  AlarmChrono = 3,
-  NotAniWatch = 4,
-  WaterResist = 5,
+struct TopSlogan {
+  enum Value : unsigned char {
+    None = 0,
+    SevenDayBattery = 1,
+    Smartwatch = 2,
+    AlarmChrono = 3,
+    NotAniWatch = 4,
+    WaterResist = 5,
+  };
+
+  TopSlogan() : value(None) {}
+  TopSlogan(Value v) : value(v) {}
+  TopSlogan(int v) : value(Value(v)) {}
+  operator Value() const { return value; }
+  operator bitmap::branding::ID() const {
+    switch (value) {
+      case None:
+        return bitmap::branding::ID(0);
+      case SevenDayBattery:
+        return bitmap::branding::SevenDayBattery;
+      case Smartwatch:
+        return bitmap::branding::Smartwatch;
+      case AlarmChrono:
+        return bitmap::branding::AlarmChrono;
+      case NotAniWatch:
+        return bitmap::branding::NotAniWatch;
+      case WaterResist:
+        return bitmap::branding::WaterResist;
+    }
+    return bitmap::branding::ID(0);
+  }
+
+  Value value;
 };
 
-enum class BottomSlogan : unsigned char {
-  None = 0,
-  WaterResistBold = 1,
-  WaterResist = 2,
-  SevenDayBattery = 3,
+struct BottomSlogan {
+  enum Value : unsigned char {
+    None = 0,
+    WaterResistBold = 1,
+    WaterResist = 2,
+    SevenDayBattery = 3,
+  };
+  BottomSlogan() : value(None) {}
+  BottomSlogan(Value v) : value(v) {}
+  BottomSlogan(int v) : value(Value(v)) {}
+  operator Value() const { return value; }
+  operator bitmap::branding::ID() const {
+    switch (value) {
+      case None:
+        return bitmap::branding::ID(0);
+      case WaterResistBold:
+        return bitmap::branding::BottomWaterResistBold;
+      case WaterResist:
+        return bitmap::branding::BottomWaterResist;
+      case SevenDayBattery:
+        return bitmap::branding::BottomSevenDayBattery;
+    }
+    return bitmap::branding::ID(0);
+  }
+
+  Value value;
 };
 
 struct DisplayStyle {

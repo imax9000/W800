@@ -48,28 +48,6 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
       s_font_infobig(resource_get_handle(platform::font::info::large)),
       s_font_infosmall(resource_get_handle(platform::font::info::small)),
       s_font_bat(resource_get_handle(platform::font::battery)),
-      s_bitmap_sheet_branding(RESOURCE_ID_IMAGE_SHEET_BRANDING),
-      s_bitmap_brand_logo(
-          s_bitmap_sheet_branding,
-          GRect(0,
-                (settings_.data().brandingLogo != TopLogo::None
-                     ? (int(settings_.data().brandingLogo) - 1) * 16
-                     : 0),
-                52, 16)),
-      s_bitmap_brand_top(
-          s_bitmap_sheet_branding,
-          GRect(52,
-                (settings_.data().brandingTop != TopSlogan::None
-                     ? (int(settings_.data().brandingTop) - 1) * 9
-                     : 0),
-                76, 9)),
-      s_bitmap_brand_bottom(
-          s_bitmap_sheet_branding,
-          GRect(0,
-                (settings_.data().brandingBottom != BottomSlogan::None
-                     ? ((int(settings_.data().brandingBottom) - 1) * 12) + 48
-                     : 0),
-                128, 12)),
       s_layer_pm(GRectZero),
       s_layer_background(Rect(0, 0, kDisplay).Dump("s_layer_background"),
                          sizeof(LayerData)),
@@ -79,7 +57,8 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
       sheet_toggles(bitmap::toggles::kResourceID, bitmap::toggles::kSpec),
       sheet_labels(bitmap::labels::kResourceID, bitmap::labels::kSpec),
       sheet_background(bitmap::background::kResourceID,
-                       bitmap::background::kSpec) {
+                       bitmap::background::kSpec),
+      sheet_branding(bitmap::branding::kResourceID, bitmap::branding::kSpec) {
   window_ = window_create();
   window_set_user_data(window_, reinterpret_cast<void *>(this));
   WindowHandlers handlers = {};
@@ -170,7 +149,7 @@ void MainWindow::OnLoad() {
   cornerPalette[2] = settings_.data().displayColor;
   cornerPalette[3] = settings_.data().displayColor;
 
-  auto brandingPalette = gbitmap_get_palette(s_bitmap_sheet_branding);
+  auto brandingPalette = gbitmap_get_palette(sheet_branding);
   brandingPalette[0] = settings_.data().bgBrandColor;
   brandingPalette[1] = settings_.data().bgColor;
 
@@ -450,44 +429,54 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
   if (top_weatherbox_.disabled()) {
 #if defined(PBL_RECT)
     static const auto top_branding = kTopSection.CropLeft(8).CropRight(8);
-    if (settings_.data().brandingTop != TopSlogan::None)
-      graphics_draw_bitmap_in_rect(ctx, s_bitmap_brand_top,
-                                   Rect(gbitmap_get_bounds(s_bitmap_brand_top))
+    if (settings_.data().brandingTop != TopSlogan::None) {
+      const auto &bmp = sheet_branding.Get(settings_.data().brandingTop);
+      graphics_draw_bitmap_in_rect(ctx, bmp,
+                                   Rect(gbitmap_get_bounds(bmp))
                                        .Align(top_branding, GAlignRight)
                                        .Translate(0, 1)
                                        .Dump("s_bitmap_brand_top"));
-    if (settings_.data().brandingLogo != TopLogo::None)
-      graphics_draw_bitmap_in_rect(ctx, s_bitmap_brand_logo,
-                                   Rect(gbitmap_get_bounds(s_bitmap_brand_logo))
+    }
+    if (settings_.data().brandingLogo != TopLogo::None) {
+      const auto &bmp = sheet_branding.Get(settings_.data().brandingLogo);
+      graphics_draw_bitmap_in_rect(ctx, bmp,
+                                   Rect(gbitmap_get_bounds(bmp))
                                        .Align(top_branding, GAlignLeft)
                                        .Translate(0, 2)
                                        .Dump("s_bitmap_brand_logo"));
+    }
 #else
-    if (settings_.data().brandingLogo != TopLogo::None)
+    if (settings_.data().brandingLogo != TopLogo::None) {
+      const auto &bmp = sheet_branding.Get(settings_.data().brandingLogo);
       graphics_draw_bitmap_in_rect(
-          ctx, s_bitmap_brand_logo,
-          Rect(gbitmap_get_bounds(s_bitmap_brand_logo))
+          ctx, bmp,
+          Rect(gbitmap_get_bounds(bmp))
               .Align(Rect(0, 9, PBL_DISPLAY_WIDTH, PBL_DISPLAY_HEIGHT),
                      GAlignTop)
               .Dump("s_bitmap_brand_logo"));
-    if (settings_.data().brandingTop != TopSlogan::None)
+    }
+    if (settings_.data().brandingTop != TopSlogan::None) {
+      const auto &bmp = sheet_branding.Get(settings_.data().brandingTop);
       graphics_draw_bitmap_in_rect(
-          ctx, s_bitmap_brand_top,
-          Rect(gbitmap_get_bounds(s_bitmap_brand_top))
+          ctx, bmp,
+          Rect(gbitmap_get_bounds(bmp))
               .Align(Rect(0, 0, PBL_DISPLAY_WIDTH, 168), GAlignBottom)
               .Dump("s_bitmap_brand_top"));
+    }
 #endif
   }
 
 // Bottom Branding
 #if defined(PBL_RECT)
   if (bottom_weatherbox_.disabled()) {
-    if (settings_.data().brandingBottom != BottomSlogan::None)
+    if (settings_.data().brandingBottom != BottomSlogan::None) {
+      const auto &bmp = sheet_branding.Get(settings_.data().brandingBottom);
       graphics_draw_bitmap_in_rect(
-          ctx, s_bitmap_brand_bottom,
-          Rect(gbitmap_get_bounds(s_bitmap_brand_bottom))
+          ctx, bmp,
+          Rect(gbitmap_get_bounds(bmp))
               .Align(kBottomSection.CropTop(1), GAlignCenter)
               .Dump("s_bitmap_brand_bottom"));
+    }
   }
 #endif
 

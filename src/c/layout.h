@@ -187,7 +187,49 @@ inline constexpr std::initializer_list<std::pair<ID, Rect>> kSpec = {
 };
 
 }  // namespace background
-namespace branding {}
+
+namespace branding {
+
+enum ID {
+  Pebble = 1,
+  PebbleBold,
+  Casio,
+
+  SevenDayBattery,
+  Smartwatch,
+  AlarmChrono,
+  NotAniWatch,
+  WaterResist,
+
+  BottomWaterResistBold,
+  BottomWaterResist,
+  BottomSevenDayBattery,
+};
+
+inline constexpr auto kResourceID = RESOURCE_ID_IMAGE_SHEET_BRANDING;
+inline constexpr auto kBounds = Rect(0, 0, 128, 84);
+
+inline constexpr auto kTopLeft = kBounds.TakeTop(16 * 3).TakeLeft(52);
+inline constexpr auto kTopRight = kBounds.TakeTop(9 * 5).CropLeft(52);
+inline constexpr auto kBottom = kBounds.CropTop(48);
+
+inline constexpr std::initializer_list<std::pair<ID, Rect>> kSpec = {
+    {Pebble, kTopLeft.VSplit<Parts(1), Parts(1), Parts(1)>()[0]},
+    {PebbleBold, kTopLeft.VSplit<Parts(1), Parts(1), Parts(1)>()[1]},
+    {Casio, kTopLeft.VSplit<Parts(1), Parts(1), Parts(1)>()[2]},
+
+    {SevenDayBattery, kTopRight.SetHeight(9).Translate(0, 9 * 0).TakeRight(56)},
+    {Smartwatch, kTopRight.SetHeight(9).Translate(0, 9 * 1).TakeRight(66)},
+    {AlarmChrono, kTopRight.SetHeight(9).Translate(0, 9 * 2).TakeRight(72)},
+    {NotAniWatch, kTopRight.SetHeight(9).Translate(0, 9 * 3).TakeRight(63)},
+    {WaterResist, kTopRight.SetHeight(9).Translate(0, 9 * 4).TakeRight(75)},
+
+    {BottomWaterResistBold, kBottom.VSplit<Parts(1), Parts(1), Parts(1)>()[0]},
+    {BottomWaterResist, kBottom.VSplit<Parts(1), Parts(1), Parts(1)>()[1]},
+    {BottomSevenDayBattery, kBottom.VSplit<Parts(1), Parts(1), Parts(1)>()[2]},
+};
+
+}  // namespace branding
 
 namespace toggles {
 enum ID {
