@@ -15,9 +15,11 @@ inline constexpr Rect kWorkArea = Rect(0, 0, kDisplay)
     ;
 
 #if PBL_DISPLAY_HEIGHT > 200
-inline constexpr auto kSplit1 = kWorkArea.VSplit<34, AllRemaining(), 34>();
+inline constexpr auto kSplit1 =
+    kWorkArea.VSplit<Fixed(34), AllRemaining(), Fixed(34)>();
 #else
-inline constexpr auto kSplit1 = kWorkArea.VSplit<25, AllRemaining(), 25>();
+inline constexpr auto kSplit1 =
+    kWorkArea.VSplit<Fixed(25), AllRemaining(), Fixed(25)>();
 #endif
 inline constexpr auto &kTopSection = kSplit1[0], &kScreenArea = kSplit1[1],
                       &kBottomSection = kSplit1[2];
@@ -32,13 +34,12 @@ inline constexpr auto kLcdArea = kBounds
                                      .Crop(4);
 
 inline constexpr auto kSplit2 =
-    kLcdArea.VSplit<Parts(27), Fixed(2), Parts(16), Parts(45), Fixed(6),
-                    Parts(14)>();
+    kLcdArea.VSplit<27, Fixed(2), 16, 45, Fixed(6), 14>();
 inline constexpr auto &kTopArea = kSplit2[0], &kTopInfoBar = kSplit2[2],
                       &kTimeArea = kSplit2[3], &kBottomInfoBar = kSplit2[5];
 inline constexpr auto kBottomLine = kSplit2[4].TakeTop(2);
 
-inline constexpr auto kSplit3 = kTopArea.HSplit<Parts(85), Parts(51)>();
+inline constexpr auto kSplit3 = kTopArea.HSplit<85, 51>();
 inline constexpr auto &kFourCharSlot = kSplit3[0];
 inline constexpr auto kFourCharSlotBG =
     kSplit3[0].CropLeft(3).CropRight(8).CropTop(3);
@@ -48,8 +49,7 @@ inline constexpr auto kFourCharSlotText =
         .CropRight(4)
         .GrowTop(platform::font::four_char_slot_v_offset);
 
-inline constexpr auto kSplit4 =
-    kSplit3[1].VSplit<Parts(3), Parts(20), Parts(2), Fixed(2)>();
+inline constexpr auto kSplit4 = kSplit3[1].VSplit<3, 20, 2, Fixed(2)>();
 inline constexpr auto kToggles = kSplit4[1];
 inline constexpr auto kTogglesLine =
     kSplit3[1].TakeBottom(2).GrowRight(PBL_IF_RECT_ELSE(0, 12)).GrowLeft(5);
@@ -62,8 +62,7 @@ inline constexpr auto kHourMinute =
         .CropLeft(18)
         .CropRight(18);
 inline constexpr auto kPMIndicator =
-    kHourMinute.HSplit<Parts(7), Parts(10), Parts(83)>()[1]
-        .VSplit<Parts(7), Parts(11), Parts(17)>()[1];
+    kHourMinute.HSplit<7, 10, 83>()[1].VSplit<7, 11, 17>()[1];
 }  // namespace smaller
 namespace larger {
 inline constexpr auto kHourMinute =
@@ -71,26 +70,24 @@ inline constexpr auto kHourMinute =
         .TakeVMiddle<platform::font::time::large_size>()
         .CropLeft(4);
 inline constexpr auto kPMIndicator =
-    kHourMinute.HSplit<Parts(8), Parts(10), Parts(114)>()[1]
-        .VSplit<Parts(7), Parts(11), Parts(24)>()[1];
+    kHourMinute.HSplit<8, 10, 114>()[1].VSplit<7, 11, 24>()[1];
 }  // namespace larger
 namespace smaller_with_seconds {
 inline constexpr auto kSplit =
     kTimeArea.CropBottom(3)
         .TakeVMiddle<platform::font::time::regular_size>()
-        .HSplit<Parts(103), Parts(33)>();
+        .HSplit<103, 33>();
 inline constexpr auto kHourMinute = kSplit[0];
 inline constexpr auto kSeconds =
     kSplit[1].TakeBottom(platform::font::time::small_size);
 inline constexpr auto kPMIndicator =
-    kHourMinute.HSplit<Parts(10), Parts(10), Parts(83)>()[1]
-        .VSplit<Parts(7), Parts(11), Parts(17)>()[1];
+    kHourMinute.HSplit<10, 10, 83>()[1].VSplit<7, 11, 17>()[1];
 }  // namespace smaller_with_seconds
 }  // namespace time
 
 namespace info {
 namespace top {
-inline constexpr auto kSplit = kTopInfoBar.Crop(1).HSplit<Parts(1), Parts(1)>();
+inline constexpr auto kSplit = kTopInfoBar.Crop(1).HSplit<1, 1>();
 namespace smaller {
 inline constexpr auto kLeft =
     kSplit[0].GrowTop(platform::font::info::small_v_offset);
@@ -110,14 +107,14 @@ namespace smaller {
 inline constexpr auto kJoined =
     kBottomInfoBar.CropLeft(6).CropRight(6).GrowTop(2).Translate(0, 1).GrowTop(
         platform::font::info::small_v_offset);
-inline constexpr auto kSplit = kJoined.HSplit<Parts(1), Parts(1)>();
+inline constexpr auto kSplit = kJoined.HSplit<1, 1>();
 inline constexpr auto &kLeft = kSplit[0], &kRight = kSplit[1];
 }  // namespace smaller
 namespace larger {
 inline constexpr auto kJoined =
     kBottomInfoBar.CropLeft(6).CropRight(6).GrowTop(2).GrowTop(
         platform::font::info::large_v_offset);
-inline constexpr auto kSplit = kJoined.HSplit<Parts(1), Parts(1)>();
+inline constexpr auto kSplit = kJoined.HSplit<1, 1>();
 inline constexpr auto &kLeft = kSplit[0], &kRight = kSplit[1];
 }  // namespace larger
 }  // namespace bottom
@@ -137,12 +134,12 @@ enum ID {
 inline constexpr auto kResourceID = RESOURCE_ID_IMAGE_BUTTON_LABELS;
 inline constexpr auto kBounds = Rect(0, 0, 10, 44);
 
-inline constexpr auto kSplit = kBounds.VSplit<Parts(1), Parts(1)>();
+inline constexpr auto kSplit = kBounds.VSplit<1, 1>();
 
 inline constexpr std::initializer_list<std::pair<ID, Rect>> kSpec = {
-    {Next, kSplit[0].HSplit<Parts(1), Parts(1)>()[0]},
-    {Prev, kSplit[1].HSplit<Parts(1), Parts(1)>()[0]},
-    {Light, kSplit[1].HSplit<Parts(1), Parts(1)>()[1]},
+    {Next, kSplit[0].HSplit<1, 1>()[0]},
+    {Prev, kSplit[1].HSplit<1, 1>()[0]},
+    {Light, kSplit[1].HSplit<1, 1>()[1]},
 };
 }  // namespace labels
 
@@ -173,16 +170,15 @@ inline constexpr auto kBounds = Rect(0, 0, 94, 24);
 #endif
 
 #if PBL_RECT
-inline constexpr auto kSplit =
-    kBounds.NewWithSize({20, 20}).VSplit<Parts(1), Parts(1)>();
+inline constexpr auto kSplit = kBounds.NewWithSize({20, 20}).VSplit<1, 1>();
 #endif
 
 inline constexpr std::initializer_list<std::pair<ID, Rect>> kSpec = {
 #if PBL_RECT
-    {BottomRight, kSplit[0].HSplit<Parts(1), Parts(1)>()[0]},
-    {BottomLeft, kSplit[0].HSplit<Parts(1), Parts(1)>()[1]},
-    {TopRight, kSplit[1].HSplit<Parts(1), Parts(1)>()[0]},
-    {TopLeft, kSplit[1].HSplit<Parts(1), Parts(1)>()[1]},
+    {BottomRight, kSplit[0].HSplit<1, 1>()[0]},
+    {BottomLeft, kSplit[0].HSplit<1, 1>()[1]},
+    {TopRight, kSplit[1].HSplit<1, 1>()[0]},
+    {TopLeft, kSplit[1].HSplit<1, 1>()[1]},
 
     {InfoSlot, kBounds.CropLeft(20)},
 #endif
@@ -221,9 +217,9 @@ inline constexpr auto kTopRight = kBounds.TakeTop(9 * 5).CropLeft(52);
 inline constexpr auto kBottom = kBounds.CropTop(48);
 
 inline constexpr std::initializer_list<std::pair<ID, Rect>> kSpec = {
-    {Pebble, kTopLeft.VSplit<Parts(1), Parts(1), Parts(1)>()[0]},
-    {PebbleBold, kTopLeft.VSplit<Parts(1), Parts(1), Parts(1)>()[1]},
-    {Casio, kTopLeft.VSplit<Parts(1), Parts(1), Parts(1)>()[2]},
+    {Pebble, kTopLeft.VSplit<1, 1, 1>()[0]},
+    {PebbleBold, kTopLeft.VSplit<1, 1, 1>()[1]},
+    {Casio, kTopLeft.VSplit<1, 1, 1>()[2]},
 
     {SevenDayBattery, kTopRight.SetHeight(9).Translate(0, 9 * 0).TakeRight(56)},
     {Smartwatch, kTopRight.SetHeight(9).Translate(0, 9 * 1).TakeRight(66)},
@@ -231,9 +227,9 @@ inline constexpr std::initializer_list<std::pair<ID, Rect>> kSpec = {
     {NotAniWatch, kTopRight.SetHeight(9).Translate(0, 9 * 3).TakeRight(63)},
     {WaterResist, kTopRight.SetHeight(9).Translate(0, 9 * 4).TakeRight(75)},
 
-    {BottomWaterResistBold, kBottom.VSplit<Parts(1), Parts(1), Parts(1)>()[0]},
-    {BottomWaterResist, kBottom.VSplit<Parts(1), Parts(1), Parts(1)>()[1]},
-    {BottomSevenDayBattery, kBottom.VSplit<Parts(1), Parts(1), Parts(1)>()[2]},
+    {BottomWaterResistBold, kBottom.VSplit<1, 1, 1>()[0]},
+    {BottomWaterResist, kBottom.VSplit<1, 1, 1>()[1]},
+    {BottomSevenDayBattery, kBottom.VSplit<1, 1, 1>()[2]},
 };
 
 }  // namespace branding

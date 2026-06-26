@@ -101,16 +101,13 @@ class Rect : public GRect {
  private:
   struct SplitSpecifier {
     enum Type : uint8_t {
-      Fixed = 0,
-      Proportional,
+      Proportional = 0,
+      Fixed = 1,
     };
     Type type : 8;
     uint32_t value : 24;
     constexpr SplitSpecifier(uint32_t v)
         : type(Type(v >> 24)), value(v & 0xFFFFFF) {}
-    constexpr SplitSpecifier(int32_t v)
-        : type(v >= 0 ? Fixed : Proportional),
-          value(uint32_t(v >= 0 ? v : -v) & 0xFFFFFF) {}
     constexpr SplitSpecifier(Type t, uint32_t v)
         : type(t), value(v & 0xFFFFFF) {}
     constexpr operator uint32_t() { return (value & 0xFFFFFF) | (type << 24); }
