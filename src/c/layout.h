@@ -139,7 +139,54 @@ inline constexpr std::initializer_list<std::pair<ID, Rect>> kSpec = {
 };
 }  // namespace labels
 
-namespace background {}
+namespace background {
+enum ID {
+#if PBL_RECT
+  BottomRight,
+  BottomLeft,
+  TopRight,
+  TopLeft,
+#endif
+
+  InfoSlot,
+
+#if PBL_ROUND
+  RoundSide,
+#endif
+};
+
+inline constexpr auto kResourceID = RESOURCE_ID_IMAGE_BG_TINY;
+
+#if PBL_RECT && PBL_DISPLAY_HEIGHT > 200  // Pebble Time 2
+inline constexpr auto kBounds = Rect(0, 0, 129, 39);
+#elif PBL_ROUND && PBL_DISPLAY_HEIGHT <= 200  // Pebble Time Round
+inline constexpr auto kBounds = Rect(0, 0, 128, 47);
+#else
+inline constexpr auto kBounds = Rect(0, 0, 94, 24);
+#endif
+
+#if PBL_RECT
+inline constexpr auto kSplit =
+    kBounds.NewWithSize({20, 20}).VSplit<Parts(1), Parts(1)>();
+#endif
+
+inline constexpr std::initializer_list<std::pair<ID, Rect>> kSpec = {
+#if PBL_RECT
+    {BottomRight, kSplit[0].HSplit<Parts(1), Parts(1)>()[0]},
+    {BottomLeft, kSplit[0].HSplit<Parts(1), Parts(1)>()[1]},
+    {TopRight, kSplit[1].HSplit<Parts(1), Parts(1)>()[0]},
+    {TopLeft, kSplit[1].HSplit<Parts(1), Parts(1)>()[1]},
+
+    {InfoSlot, kBounds.CropLeft(20)},
+#endif
+
+#if PBL_ROUND
+    {RoundSide, kBounds.TakeTop(23)},
+    {InfoSlot, kBounds.CropTop(23).TakeLeft(74)},
+#endif
+};
+
+}  // namespace background
 namespace branding {}
 
 namespace toggles {

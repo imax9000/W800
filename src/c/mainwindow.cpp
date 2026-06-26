@@ -48,13 +48,7 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
       s_font_infobig(resource_get_handle(platform::font::info::large)),
       s_font_infosmall(resource_get_handle(platform::font::info::small)),
       s_font_bat(resource_get_handle(platform::font::battery)),
-      s_bitmap_background(RESOURCE_ID_IMAGE_BG_TINY),
       s_bitmap_sheet_branding(RESOURCE_ID_IMAGE_SHEET_BRANDING),
-      s_bitmap_brand_bg(
-          s_bitmap_background,
-          PBL_IF_RECT_ELSE(
-              Rect(gbitmap_get_bounds(s_bitmap_background)).CropLeft(20),
-              GRect(0, 23, 74, 24))),
       s_bitmap_brand_logo(
           s_bitmap_sheet_branding,
           GRect(0,
@@ -83,7 +77,9 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
       s_layer_toggle(screen::kToggles.Dump("s_layer_toggle"),
                      sizeof(LayerData)),
       sheet_toggles(bitmap::toggles::kResourceID, bitmap::toggles::kSpec),
-      sheet_labels(bitmap::labels::kResourceID, bitmap::labels::kSpec) {
+      sheet_labels(bitmap::labels::kResourceID, bitmap::labels::kSpec),
+      sheet_background(bitmap::background::kResourceID,
+                       bitmap::background::kSpec) {
   window_ = window_create();
   window_set_user_data(window_, reinterpret_cast<void *>(this));
   WindowHandlers handlers = {};
@@ -165,14 +161,10 @@ void MainWindow::OnLoad() {
 
   window_set_background_color(window_, settings_.data().bgColor);
 
-#if !defined(PBL_RECT)
-  gbitmap_set_bounds(s_bitmap_background, GRect(0, 0, 128, 23));
-#endif
-
   DEBUG_LOG("Setting Bitmap Palettes - heap used %d, heap free %d",
             (int)heap_bytes_used(), (int)heap_bytes_free());
 
-  auto cornerPalette = gbitmap_get_palette(s_bitmap_background);
+  auto cornerPalette = gbitmap_get_palette(sheet_background);
   cornerPalette[0] = settings_.data().displayBorderColor;
   cornerPalette[1] = settings_.data().bgColor;
   cornerPalette[2] = settings_.data().displayColor;
@@ -544,32 +536,32 @@ void MainWindow::DrawScreenLayer(Layer *layer, GContext *ctx) {
   // Draw the corners
   graphics_context_set_fill_color(ctx, settings_.data().bgColor);
 #if defined(PBL_RECT)
-  const Rect tile = Rect(10, 10, 10, 10);
-  const Rect texture = Rect(0, 0, 20, 20);
+  const auto &top_left = sheet_background.Get(bitmap::background::TopLeft);
+  const auto &top_right = sheet_background.Get(bitmap::background::TopRight);
+  const auto &bottom_left =
+      sheet_background.Get(bitmap::background::BottomLeft);
+  const auto &bottom_right =
+      sheet_background.Get(bitmap::background::BottomRight);
 
-  gbitmap_set_bounds(s_bitmap_background,
-                     tile.Align(texture, GAlignBottomRight));
-  graphics_draw_bitmap_in_rect(ctx, s_bitmap_background,
-                               tile.Align(bounds, GAlignTopLeft));
+  graphics_draw_bitmap_in_rect(
+      ctx, top_left,
+      Rect(gbitmap_get_bounds(top_left)).Align(bounds, GAlignTopLeft));
+  graphics_draw_bitmap_in_rect(
+      ctx, top_right,
+      Rect(gbitmap_get_bounds(top_right)).Align(bounds, GAlignTopRight));
+  graphics_draw_bitmap_in_rect(
+      ctx, bottom_left,
+      Rect(gbitmap_get_bounds(bottom_left)).Align(bounds, GAlignBottomLeft));
+  graphics_draw_bitmap_in_rect(
+      ctx, bottom_right,
+      Rect(gbitmap_get_bounds(bottom_right)).Align(bounds, GAlignBottomRight));
 
-  gbitmap_set_bounds(s_bitmap_background,
-                     tile.Align(texture, GAlignBottomLeft));
-  graphics_draw_bitmap_in_rect(ctx, s_bitmap_background,
-                               tile.Align(bounds, GAlignTopRight));
-
-  gbitmap_set_bounds(s_bitmap_background, tile.Align(texture, GAlignTopRight));
-  graphics_draw_bitmap_in_rect(ctx, s_bitmap_background,
-                               tile.Align(bounds, GAlignBottomLeft));
-
-  gbitmap_set_bounds(s_bitmap_background, tile.Align(texture, GAlignTopLeft));
-  graphics_draw_bitmap_in_rect(ctx, s_bitmap_background,
-                               tile.Align(bounds, GAlignBottomRight));
 #else
-  graphics_draw_rotated_bitmap(ctx, s_bitmap_background, GPoint(0, 0),
-                               DEG_TO_TRIGANGLE(90),
+  const auto &side = sheet_background.Get(bitmap::background::RoundSide);
+  graphics_draw_rotated_bitmap(ctx, side, GPoint(0, 0), DEG_TO_TRIGANGLE(90),
                                GPoint(SCREENLEFT + 154 - kScreenArea.origin.x,
                                       SCREENTOP - 9 - kScreenArea.origin.y));
-  graphics_draw_rotated_bitmap(ctx, s_bitmap_background, GPoint(128, 23),
+  graphics_draw_rotated_bitmap(ctx, side, GPoint(128, 23),
                                DEG_TO_TRIGANGLE(270),
                                GPoint(SCREENLEFT + 4 - kScreenArea.origin.x,
                                       SCREENTOP - 10 - kScreenArea.origin.y));
@@ -577,10 +569,10 @@ void MainWindow::DrawScreenLayer(Layer *layer, GContext *ctx) {
 
   // Show the W800 border...
   if (settings_.data().brandingStyle == DisplayStyle::W800) {
+    const auto &frame = sheet_background.Get(bitmap::background::InfoSlot);
     graphics_draw_bitmap_in_rect(
-        ctx, s_bitmap_brand_bg,
-        screen::kFourCharSlotBG
-            .NewWithSize(gbitmap_get_bounds(s_bitmap_brand_bg).size)
+        ctx, frame,
+        screen::kFourCharSlotBG.NewWithSize(gbitmap_get_bounds(frame).size)
             .Dump("s_bitmap_brand_bg"));
   } else if (settings_.data().brandingStyle == DisplayStyle::W96H) {
     // ..or draw the UI Lines for W86
