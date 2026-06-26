@@ -23,7 +23,6 @@ class Wrap<constructor, destructor> {
   operator const T() const { return value_; }
 };
 
-typedef Wrap<fonts_load_custom_font, fonts_unload_custom_font> Font;
 typedef Wrap<gbitmap_create_with_resource, gbitmap_destroy> Bitmap;
 typedef Wrap<gbitmap_create_as_sub_bitmap, gbitmap_destroy> SubBitmap;
 typedef Wrap<bitmap_layer_create, bitmap_layer_destroy> BitmapLayerWrapper;
@@ -37,3 +36,25 @@ inline TimeUnits& operator|=(TimeUnits& a, TimeUnits b) {
   a = a | b;
   return a;
 }
+
+class Font {
+ public:
+  Font(uint32_t resource_id) : Font(resource_get_handle(resource_id)) {}
+  Font(ResHandle resource) {
+    value_ = fonts_load_custom_font(resource);
+    custom_ = true;
+  }
+  Font(const char* key) { value_ = fonts_get_system_font(key); }
+  ~Font() {
+    if (custom_) fonts_unload_custom_font(value_);
+  }
+
+  Font(Font const&) = delete;
+  void operator=(Font const&) = delete;
+
+  operator GFont() { return value_; }
+
+ private:
+  GFont value_;
+  bool custom_ = false;
+};
