@@ -48,6 +48,7 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
       s_font_infobig(platform::font::info::large),
       s_font_infosmall(platform::font::info::small),
       s_font_bat(platform::font::battery),
+      font_weather_(platform::font::weather),
       s_layer_pm(GRectZero),
       s_layer_background(Rect(0, 0, kDisplay).Dump("s_layer_background"),
                          sizeof(LayerData)),
@@ -127,9 +128,7 @@ void vertical_alignment(BufferedTextLayer *layer, DataSource src,
 
   Rect frame = full_frame;
   if (want_lines == 1) {
-    frame.size.h /= 2;
-    frame.origin.y +=
-        frame.size.h / 2;  // Move down by a *quarter* of the original height
+    frame.origin.y += frame.size.h / 4;
   }
   layer_set_frame(*layer, frame);
 }
@@ -205,12 +204,12 @@ void MainWindow::OnLoad() {
   // Weather Box layer
   s_layer_weatherTop.Configure(
       kTopSection.CropBottom(1).GrowTop(4).Dump("s_layer_weatherTop"),
-      settings_.data().bgTextColor, GColorClear,
-      fonts_get_system_font(platform::font::weather), GTextAlignmentCenter);
+      settings_.data().bgTextColor, GColorClear, font_weather_,
+      GTextAlignmentCenter);
   s_layer_weatherBottom.Configure(
       kBottomSection.CropBottom(1).GrowTop(4).Dump("s_layer_weatherBottom"),
-      settings_.data().bgTextColor, GColorClear,
-      fonts_get_system_font(platform::font::weather), GTextAlignmentCenter);
+      settings_.data().bgTextColor, GColorClear, font_weather_,
+      GTextAlignmentCenter);
   text_layer_set_overflow_mode(s_layer_weatherTop, GTextOverflowModeWordWrap);
   text_layer_set_overflow_mode(s_layer_weatherBottom,
                                GTextOverflowModeWordWrap);

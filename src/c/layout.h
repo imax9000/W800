@@ -14,7 +14,11 @@ inline constexpr Rect kWorkArea = Rect(0, 0, kDisplay)
 #endif
     ;
 
+#if PBL_DISPLAY_HEIGHT > 200
+inline constexpr auto kSplit1 = kWorkArea.VSplit<34, AllRemaining(), 34>();
+#else
 inline constexpr auto kSplit1 = kWorkArea.VSplit<25, AllRemaining(), 25>();
+#endif
 inline constexpr auto &kTopSection = kSplit1[0], &kScreenArea = kSplit1[1],
                       &kBottomSection = kSplit1[2];
 
@@ -39,13 +43,16 @@ inline constexpr auto &kFourCharSlot = kSplit3[0];
 inline constexpr auto kFourCharSlotBG =
     kSplit3[0].CropLeft(3).CropRight(8).CropTop(3);
 inline constexpr auto kFourCharSlotText =
-    kFourCharSlotBG.CropLeft(6).CropRight(4).CropTop(1).CropBottom(1);
+    kFourCharSlotBG.TakeVMiddle<platform::font::four_char_slot_size>()
+        .CropLeft(6)
+        .CropRight(4)
+        .GrowTop(platform::font::four_char_slot_v_offset);
 
 inline constexpr auto kSplit4 =
     kSplit3[1].VSplit<Parts(3), Parts(20), Parts(2), Fixed(2)>();
 inline constexpr auto kToggles = kSplit4[1];
 inline constexpr auto kTogglesLine =
-    kSplit4[3].GrowRight(PBL_IF_RECT_ELSE(0, 12)).GrowLeft(5);
+    kSplit3[1].TakeBottom(2).GrowRight(PBL_IF_RECT_ELSE(0, 12)).GrowLeft(5);
 
 namespace time {
 namespace smaller {

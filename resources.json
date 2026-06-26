@@ -27,7 +27,7 @@
     {
       "characterRegex": "[0-9A-Z %()*:$-]",
       "file": "fonts/FONT_INFO_SMALL_16.TTF",
-      "name": "FONT_INFO_SMALL_24",
+      "name": "FONT_INFO_SMALL_22",
       "targetPlatforms": null,
       "trackingAdjust": -1,
       "type": "font"
@@ -35,16 +35,22 @@
     {
       "characterRegex": "[0-9A-Z %()*:$-]",
       "file": "fonts/FONT_INFO_BIG_16.TTF",
-      "name": "FONT_INFO_BIG_24",
+      "name": "FONT_INFO_BIG_22",
       "targetPlatforms": null,
       "type": "font"
     },
     {
       "characterRegex": "[\u00b0 -~]",
       "file": "fonts/FONT_FOURCHAR_16.TTF",
-      "name": "FONT_FOURCHAR_24",
+      "name": "FONT_FOURCHAR_22",
       "targetPlatforms": null,
       "type": "font"
+    },
+    {
+      "type": "font",
+      "name": "FONT_WEATHER_16",
+      "file": "fonts/ZenKakuGothicAntique-Regular.ttf",
+      "characterRegex": "[0-9A-Za-z °%()*:$-]"
     }
   ]
 }

@@ -78,6 +78,7 @@ class MainWindow : public TapMonitor::Subscriber,
   Font s_font_infobig;
   Font s_font_infosmall;
   Font s_font_bat;
+  Font font_weather_;
 
   BitmapLayerWrapper s_layer_pm;
 
