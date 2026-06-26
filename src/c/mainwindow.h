@@ -1,9 +1,11 @@
 #pragma once
 
+#include "bitmapsheet.h"
 #include "buffered_text_layer.h"
 #include "dataprovider.h"
 #include "dataslot.h"
 #include "eventmonitor.h"
+#include "layout.h"
 #include "pebble.h"
 #include "settings.h"
 #include "tapmonitor.h"
@@ -79,18 +81,12 @@ class MainWindow : public TapMonitor::Subscriber,
 
   Bitmap s_bitmap_background;
   Bitmap s_bitmap_sheet_branding;
-  Bitmap s_bitmap_sheet_toggles;
   Bitmap s_bitmap_brand_labels;
 
   SubBitmap s_bitmap_brand_bg;
   SubBitmap s_bitmap_brand_logo;
   SubBitmap s_bitmap_brand_top;
   SubBitmap s_bitmap_brand_bottom;
-  SubBitmap s_bitmap_toggle_enabled;
-  SubBitmap s_bitmap_toggle_battery;
-  SubBitmap s_bitmap_toggle_charge;
-  SubBitmap s_bitmap_toggle_label;
-  SubBitmap s_bitmap_toggle_pm;
 
   SubBitmap label_light;
   SubBitmap label_next;
@@ -101,6 +97,8 @@ class MainWindow : public TapMonitor::Subscriber,
   LayerWithData s_layer_background;
   LayerWithData layer_screen_;
   LayerWithData s_layer_toggle;
+
+  BitmapSheet<bitmap::toggles::ID> sheet_toggles;
 
   bool bt_connected_;
 };

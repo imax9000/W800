@@ -1,5 +1,7 @@
 #pragma once
 
+#include <initializer_list>
+
 #include "debug.h"
 #include "platform.h"
 #include "rect.h"
@@ -115,6 +117,38 @@ inline constexpr auto &kLeft = kSplit[0], &kRight = kSplit[1];
 }  // namespace info
 
 }  // namespace screen
+
+namespace bitmap {
+namespace labels {}
+namespace background {}
+namespace branding {}
+
+namespace toggles {
+enum ID {
+  Labels,
+  LabelsBold,
+  Enabled,
+  Battery,
+  Charge,
+  PMIndicator,
+};
+
+inline constexpr auto kResourceID = RESOURCE_ID_IMAGE_SHEET_TOGGLES;
+inline constexpr auto kBounds = Rect(0, 0, 64, 20);
+
+inline constexpr auto kSplit =
+    kBounds.HSplit<Fixed(23), Fixed(23), Fixed(17)>();
+inline constexpr auto kSplit2 =
+    kSplit[2].VSplit<Fixed(4), Fixed(4), Fixed(4), Fixed(7)>();
+
+inline constexpr std::initializer_list<std::pair<ID, Rect>> kSpec = {
+    {Labels, kSplit[0]},   {LabelsBold, kSplit[1]},
+    {Enabled, kSplit2[0]}, {Battery, kSplit2[1]},
+    {Charge, kSplit2[2]},  {PMIndicator, kSplit2[3].TakeLeft(6)},
+};
+
+}  // namespace toggles
+}  // namespace bitmap
 
 inline void DumpLayout() {
 #if DEBUG

@@ -31,6 +31,9 @@ class BitmapSheet {
     return null_;
   }
 
+  operator GBitmap*() { return sheet_; }
+  operator const GBitmap*() const { return sheet_; }
+
  private:
   Bitmap sheet_;
   SubBitmap null_;

@@ -50,7 +50,6 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
       s_font_bat(resource_get_handle(platform::font::battery)),
       s_bitmap_background(RESOURCE_ID_IMAGE_BG_TINY),
       s_bitmap_sheet_branding(RESOURCE_ID_IMAGE_SHEET_BRANDING),
-      s_bitmap_sheet_toggles(RESOURCE_ID_IMAGE_SHEET_TOGGLES),
       s_bitmap_brand_labels(RESOURCE_ID_IMAGE_BUTTON_LABELS),
       s_bitmap_brand_bg(
           s_bitmap_background,
@@ -78,13 +77,6 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
                      ? ((int(settings_.data().brandingBottom) - 1) * 12) + 48
                      : 0),
                 128, 12)),
-      s_bitmap_toggle_enabled(s_bitmap_sheet_toggles, GRect(46, 0, 17, 4)),
-      s_bitmap_toggle_battery(s_bitmap_sheet_toggles, GRect(46, 4, 17, 4)),
-      s_bitmap_toggle_charge(s_bitmap_sheet_toggles, GRect(46, 8, 17, 4)),
-      s_bitmap_toggle_label(
-          s_bitmap_sheet_toggles,
-          GRect((settings_.data().toggleBold == true ? 23 : 0), 0, 23, 20)),
-      s_bitmap_toggle_pm(s_bitmap_sheet_toggles, GRect(46, 12, 6, 7)),
       label_light(s_bitmap_brand_labels, Rect(5, 22, 5, 22)),
       label_next(s_bitmap_brand_labels, Rect(0, 0, 5, 22)),
       label_prev(s_bitmap_brand_labels, Rect(0, 22, 5, 22)),
@@ -93,7 +85,8 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
                          sizeof(LayerData)),
       layer_screen_(kScreenArea.Dump("layer_screen"), sizeof(LayerData)),
       s_layer_toggle(screen::kToggles.Dump("s_layer_toggle"),
-                     sizeof(LayerData)) {
+                     sizeof(LayerData)),
+      sheet_toggles(bitmap::toggles::kResourceID, bitmap::toggles::kSpec) {
   window_ = window_create();
   window_set_user_data(window_, reinterpret_cast<void *>(this));
   WindowHandlers handlers = {};
@@ -196,7 +189,7 @@ void MainWindow::OnLoad() {
   brandingPalette2[0] = settings_.data().bgBrandColor;
   brandingPalette2[1] = settings_.data().bgColor;
 
-  auto togglePalette = gbitmap_get_palette(s_bitmap_sheet_toggles);
+  auto togglePalette = gbitmap_get_palette(sheet_toggles);
   togglePalette[0] = settings_.data().displayTextColor;
   togglePalette[1] = settings_.data().displayColor;
 
@@ -233,7 +226,8 @@ void MainWindow::OnLoad() {
 
   // Create AM/PM toggle Layers
   bitmap_layer_set_compositing_mode(s_layer_pm, GCompOpSet);
-  bitmap_layer_set_bitmap(s_layer_pm, s_bitmap_toggle_pm);
+  bitmap_layer_set_bitmap(s_layer_pm,
+                          sheet_toggles.Get(bitmap::toggles::PMIndicator));
   layer_set_hidden(bitmap_layer_get_layer(s_layer_pm), true);
 
   DEBUG_LOG("Configuring Layers - heap used %d", (int)heap_bytes_used());
@@ -639,11 +633,12 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
   DEBUG_LOG("toggle_update_proc");
 
   // Draw the labels
-  graphics_draw_bitmap_in_rect(
-      ctx, s_bitmap_toggle_label,
-      Rect(0, 0, gbitmap_get_bounds(s_bitmap_toggle_label).size.w,
-           gbitmap_get_bounds(s_bitmap_toggle_label).size.h)
-          .Dump("s_bitmap_toggle_label"));
+  const auto &labels = sheet_toggles.Get(settings_.data().toggleBold == true
+                                             ? bitmap::toggles::LabelsBold
+                                             : bitmap::toggles::Labels);
+  graphics_draw_bitmap_in_rect(ctx, labels,
+                               Rect(0, 0, gbitmap_get_bounds(labels).size)
+                                   .Dump("s_bitmap_toggle_label"));
 
   // Battery
   auto battery = em_.GetBatteryState();
@@ -652,11 +647,11 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
     if (battery.level >= 1 || battery.status == BatteryState::Charging) {
       graphics_context_set_fill_color(ctx, settings_.data().displayTextColor);
       graphics_context_set_stroke_color(ctx, settings_.data().displayTextColor);
-      graphics_draw_bitmap_in_rect(
-          ctx, s_bitmap_toggle_charge,
-          Rect(28, 0, gbitmap_get_bounds(s_bitmap_toggle_charge).size.w,
-               gbitmap_get_bounds(s_bitmap_toggle_charge).size.h)
-              .Dump("s_bitmap_toggle_charge"));
+      const auto &charge = sheet_toggles.Get(bitmap::toggles::Charge);
+
+      graphics_draw_bitmap_in_rect(ctx, charge,
+                                   Rect(28, 0, gbitmap_get_bounds(charge).size)
+                                       .Dump("s_bitmap_toggle_charge"));
       graphics_fill_rect(
           ctx,
           Rect(30, 1, (battery.level == 10 ? 13 : battery.level + 2), 2)
@@ -694,12 +689,12 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
       // Toggle button
       graphics_context_set_fill_color(ctx, settings_.data().displayTextColor);
       graphics_context_set_stroke_color(ctx, settings_.data().displayTextColor);
+      const auto &indicator = sheet_toggles.Get(
+          battery.status == BatteryState::Charging ? bitmap::toggles::Charge
+                                                   : bitmap::toggles::Battery);
       graphics_draw_bitmap_in_rect(
-          ctx,
-          (battery.status == BatteryState::Charging ? s_bitmap_toggle_charge
-                                                    : s_bitmap_toggle_battery),
-          Rect(28, 0, gbitmap_get_bounds(s_bitmap_toggle_charge).size.w,
-               gbitmap_get_bounds(s_bitmap_toggle_charge).size.h)
+          ctx, indicator,
+          Rect(28, 0, gbitmap_get_bounds(indicator).size)
               .Dump("s_bitmap_toggle_charge"));
       graphics_fill_rect(
           ctx,
@@ -714,21 +709,18 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
     }
   }
 
+  const auto &enabled = sheet_toggles.Get(bitmap::toggles::Enabled);
   // BT
   if (bt_connected_)
     graphics_draw_bitmap_in_rect(
-        ctx, s_bitmap_toggle_enabled,
-        Rect(28, 7, gbitmap_get_bounds(s_bitmap_toggle_enabled).size.w,
-             gbitmap_get_bounds(s_bitmap_toggle_enabled).size.h)
-            .Dump("bluetooth"));
+        ctx, enabled,
+        Rect(28, 7, gbitmap_get_bounds(enabled).size).Dump("bluetooth"));
 
   // QT
   if (quiet_time_is_active())
     graphics_draw_bitmap_in_rect(
-        ctx, s_bitmap_toggle_enabled,
-        Rect(28, 14, gbitmap_get_bounds(s_bitmap_toggle_enabled).size.w,
-             gbitmap_get_bounds(s_bitmap_toggle_enabled).size.h)
-            .Dump("quiet time"));
+        ctx, enabled,
+        Rect(28, 14, gbitmap_get_bounds(enabled).size).Dump("quiet time"));
 }
 
 static inline const char *TimeFormat(bool is_24h, bool show_zero) {
