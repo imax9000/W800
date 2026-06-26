@@ -50,7 +50,6 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
       s_font_bat(resource_get_handle(platform::font::battery)),
       s_bitmap_background(RESOURCE_ID_IMAGE_BG_TINY),
       s_bitmap_sheet_branding(RESOURCE_ID_IMAGE_SHEET_BRANDING),
-      s_bitmap_brand_labels(RESOURCE_ID_IMAGE_BUTTON_LABELS),
       s_bitmap_brand_bg(
           s_bitmap_background,
           PBL_IF_RECT_ELSE(
@@ -77,16 +76,14 @@ MainWindow::MainWindow(Settings &settings, DataProvider &provider,
                      ? ((int(settings_.data().brandingBottom) - 1) * 12) + 48
                      : 0),
                 128, 12)),
-      label_light(s_bitmap_brand_labels, Rect(5, 22, 5, 22)),
-      label_next(s_bitmap_brand_labels, Rect(0, 0, 5, 22)),
-      label_prev(s_bitmap_brand_labels, Rect(0, 22, 5, 22)),
       s_layer_pm(GRectZero),
       s_layer_background(Rect(0, 0, kDisplay).Dump("s_layer_background"),
                          sizeof(LayerData)),
       layer_screen_(kScreenArea.Dump("layer_screen"), sizeof(LayerData)),
       s_layer_toggle(screen::kToggles.Dump("s_layer_toggle"),
                      sizeof(LayerData)),
-      sheet_toggles(bitmap::toggles::kResourceID, bitmap::toggles::kSpec) {
+      sheet_toggles(bitmap::toggles::kResourceID, bitmap::toggles::kSpec),
+      sheet_labels(bitmap::labels::kResourceID, bitmap::labels::kSpec) {
   window_ = window_create();
   window_set_user_data(window_, reinterpret_cast<void *>(this));
   WindowHandlers handlers = {};
@@ -185,7 +182,7 @@ void MainWindow::OnLoad() {
   brandingPalette[0] = settings_.data().bgBrandColor;
   brandingPalette[1] = settings_.data().bgColor;
 
-  auto brandingPalette2 = gbitmap_get_palette(s_bitmap_brand_labels);
+  auto brandingPalette2 = gbitmap_get_palette(sheet_labels);
   brandingPalette2[0] = settings_.data().bgBrandColor;
   brandingPalette2[1] = settings_.data().bgColor;
 
@@ -506,18 +503,21 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
 #if defined(PBL_RECT)
   if (settings_.data().brandingLabel) {
     const Rect bounds = layer_get_bounds(layer);
-    graphics_draw_bitmap_in_rect(ctx, label_light,
-                                 Rect(gbitmap_get_bounds(label_light))
+    const auto &next = sheet_labels.Get(bitmap::labels::Next),
+               &prev = sheet_labels.Get(bitmap::labels::Prev),
+               &light = sheet_labels.Get(bitmap::labels::Light);
+    graphics_draw_bitmap_in_rect(ctx, light,
+                                 Rect(gbitmap_get_bounds(light))
                                      .Align(bounds, GAlignTopLeft)
                                      .Translate(0, 1)
-                                     .Dump("label_light"));
-    graphics_draw_bitmap_in_rect(ctx, label_prev,
-                                 Rect(gbitmap_get_bounds(label_prev))
+                                     .Dump("light"));
+    graphics_draw_bitmap_in_rect(ctx, prev,
+                                 Rect(gbitmap_get_bounds(prev))
                                      .Align(bounds, GAlignTopRight)
                                      .Translate(0, 2)
-                                     .Dump("label_prev"));
-    graphics_draw_bitmap_in_rect(ctx, label_next,
-                                 Rect(gbitmap_get_bounds(label_prev))
+                                     .Dump("prev"));
+    graphics_draw_bitmap_in_rect(ctx, next,
+                                 Rect(gbitmap_get_bounds(prev))
                                      .Align(bounds, GAlignBottomRight)
                                      .Dump("label_next"));
   }

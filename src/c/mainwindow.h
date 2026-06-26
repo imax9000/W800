@@ -81,16 +81,11 @@ class MainWindow : public TapMonitor::Subscriber,
 
   Bitmap s_bitmap_background;
   Bitmap s_bitmap_sheet_branding;
-  Bitmap s_bitmap_brand_labels;
 
   SubBitmap s_bitmap_brand_bg;
   SubBitmap s_bitmap_brand_logo;
   SubBitmap s_bitmap_brand_top;
   SubBitmap s_bitmap_brand_bottom;
-
-  SubBitmap label_light;
-  SubBitmap label_next;
-  SubBitmap label_prev;
 
   BitmapLayerWrapper s_layer_pm;
 
@@ -99,6 +94,7 @@ class MainWindow : public TapMonitor::Subscriber,
   LayerWithData s_layer_toggle;
 
   BitmapSheet<bitmap::toggles::ID> sheet_toggles;
+  BitmapSheet<bitmap::labels::ID> sheet_labels;
 
   bool bt_connected_;
 };

@@ -119,7 +119,26 @@ inline constexpr auto &kLeft = kSplit[0], &kRight = kSplit[1];
 }  // namespace screen
 
 namespace bitmap {
-namespace labels {}
+
+namespace labels {
+enum ID {
+  Next,
+  Prev,
+  Light,
+};
+
+inline constexpr auto kResourceID = RESOURCE_ID_IMAGE_BUTTON_LABELS;
+inline constexpr auto kBounds = Rect(0, 0, 10, 44);
+
+inline constexpr auto kSplit = kBounds.VSplit<Parts(1), Parts(1)>();
+
+inline constexpr std::initializer_list<std::pair<ID, Rect>> kSpec = {
+    {Next, kSplit[0].HSplit<Parts(1), Parts(1)>()[0]},
+    {Prev, kSplit[1].HSplit<Parts(1), Parts(1)>()[0]},
+    {Light, kSplit[1].HSplit<Parts(1), Parts(1)>()[1]},
+};
+}  // namespace labels
+
 namespace background {}
 namespace branding {}
 
