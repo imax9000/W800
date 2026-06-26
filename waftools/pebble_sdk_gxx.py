@@ -56,6 +56,7 @@ def configure(conf):
   pebble_linkflags=["-mcpu=cortex-m3","-mthumb","-Wl,--gc-sections","-Wl,--warn-common","-fPIE",optimize_flag,]
   conf.env.prepend_value("CXXFLAGS",pebble_cflags)
   conf.env.prepend_value("LINKFLAGS",pebble_linkflags)
+  conf.env.append_value("LDFLAGS", ["-lstdc++"])
   conf.env.SHLIB_MARKER=None
   conf.env.STLIB_MARKER=None
 
