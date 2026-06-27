@@ -176,6 +176,11 @@ class Rect : public GRect {
   constexpr uint16_t right() const { return origin.x + size.w; }
   constexpr uint16_t bottom() const { return origin.y + size.h; }
 
+  constexpr GPoint top_left() const { return origin; }
+  constexpr GPoint top_right() const { return {right(), top()}; }
+  constexpr GPoint bottom_left() const { return {left(), bottom()}; }
+  constexpr GPoint bottom_right() const { return {right(), bottom()}; }
+
   const Rect &Dump(const char *s) const {
     DEBUG_LOG("Rect[%s]: {x=%d, y=%d, w=%d, h=%d, x+w=%d, y+h=%d}", s, origin.x,
               origin.y, size.w, size.h, origin.x + size.w, origin.y + size.h);

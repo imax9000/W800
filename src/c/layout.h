@@ -36,6 +36,11 @@ inline constexpr auto kRect1 = kBounds
                                    .Crop(1);
 inline constexpr auto kRect2 = kRect1.Crop(1);
 
+#ifdef PBL_ROUND
+inline constexpr auto kLeftSide = kBounds.CropLeft(3).TakeLeft(23);
+inline constexpr auto kRightSide = kBounds.CropRight(3).TakeRight(23);
+#endif
+
 inline constexpr auto kLcdArea = kRect2.Crop(kLineWidth);
 
 inline constexpr auto kSplit2 =
@@ -175,7 +180,8 @@ enum ID {
   InfoSlot,
 
 #if PBL_ROUND
-  RoundSide,
+  RoundSideLeft,
+  RoundSideRight,
 #endif
 };
 
@@ -184,7 +190,8 @@ inline constexpr auto kResourceID = RESOURCE_ID_IMAGE_BG_TINY;
 #if PBL_RECT && PBL_DISPLAY_HEIGHT > 200  // Pebble Time 2
 inline constexpr auto kBounds = Rect(0, 0, 129, 39);
 #elif PBL_ROUND && PBL_DISPLAY_HEIGHT <= 200  // Pebble Time Round
-inline constexpr auto kBounds = Rect(0, 0, 128, 47);
+inline constexpr auto kBounds = Rect(0, 0, 74, 140);
+inline constexpr auto kSideHeight = kBounds.size.h - 24;
 #else
 inline constexpr auto kBounds = Rect(0, 0, 94, 24);
 #endif
@@ -204,8 +211,9 @@ inline constexpr std::initializer_list<std::pair<ID, Rect>> kSpec = {
 #endif
 
 #if PBL_ROUND
-    {RoundSide, kBounds.TakeTop(23)},
-    {InfoSlot, kBounds.CropTop(23).TakeLeft(74)},
+    {InfoSlot, kBounds.TakeTop(24)},
+    {RoundSideLeft, kBounds.CropTop(24).TakeLeft(46).HSplit<1, 1>()[0]},
+    {RoundSideRight, kBounds.CropTop(24).TakeLeft(46).HSplit<1, 1>()[1]},
 #endif
 };
 

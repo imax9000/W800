@@ -539,14 +539,15 @@ void MainWindow::DrawScreenLayer(Layer *layer, GContext *ctx) {
       Rect(gbitmap_get_bounds(bottom_right)).Align(bounds, GAlignBottomRight));
 
 #else
-  const auto &side = sheet_background.Get(bitmap::background::RoundSide);
-  graphics_draw_rotated_bitmap(ctx, side, GPoint(0, 0), DEG_TO_TRIGANGLE(90),
-                               GPoint(SCREENLEFT + 154 - kScreenArea.origin.x,
-                                      SCREENTOP - 9 - kScreenArea.origin.y));
-  graphics_draw_rotated_bitmap(ctx, side, GPoint(128, 23),
-                               DEG_TO_TRIGANGLE(270),
-                               GPoint(SCREENLEFT + 4 - kScreenArea.origin.x,
-                                      SCREENTOP - 10 - kScreenArea.origin.y));
+  const auto &left = sheet_background.Get(bitmap::background::RoundSideLeft);
+  const auto &right = sheet_background.Get(bitmap::background::RoundSideRight);
+
+  graphics_draw_bitmap_in_rect(
+      ctx, left,
+      screen::kLeftSide.TakeVMiddle<bitmap::background::kSideHeight>());
+  graphics_draw_bitmap_in_rect(
+      ctx, right,
+      screen::kRightSide.TakeVMiddle<bitmap::background::kSideHeight>());
 #endif
 
   // Show the W800 border...
