@@ -509,17 +509,12 @@ void MainWindow::DrawScreenLayer(Layer *layer, GContext *ctx) {
 
   const Rect bounds = layer_get_bounds(layer);
   // Draw the display box
-  const Rect box = bounds
-#ifdef PBL_ROUND
-                       .Inset(GEdgeInsets(0, 18))
-#endif
-      ;
   graphics_context_set_fill_color(ctx, settings_.data().displayColor);
-  graphics_fill_rect(ctx, box.Crop(1), 0, GCornerNone);
+  graphics_fill_rect(ctx, screen::kRect1, 0, GCornerNone);
   graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
-  graphics_fill_rect(ctx, box.Crop(2), 0, GCornerNone);
+  graphics_fill_rect(ctx, screen::kRect2, 0, GCornerNone);
   graphics_context_set_fill_color(ctx, settings_.data().displayColor);
-  graphics_fill_rect(ctx, box.Crop(4), 0, GCornerNone);
+  graphics_fill_rect(ctx, screen::kLcdArea, 0, GCornerNone);
 
   // Draw the corners
   graphics_context_set_fill_color(ctx, settings_.data().bgColor);

@@ -26,12 +26,17 @@ inline constexpr auto &kTopSection = kSplit1[0], &kScreenArea = kSplit1[1],
 
 namespace screen {
 
+inline constexpr auto kLineWidth = 2;
+
 inline constexpr auto kBounds = ::kScreenArea.MoveTo({0, 0});
-inline constexpr auto kLcdArea = kBounds
+inline constexpr auto kRect1 = kBounds
 #ifdef PBL_ROUND
-                                     .Inset(GEdgeInsets(0, 18))
+                                   .Inset(GEdgeInsets(0, 18))
 #endif
-                                     .Crop(4);
+                                   .Crop(1);
+inline constexpr auto kRect2 = kRect1.Crop(1);
+
+inline constexpr auto kLcdArea = kRect2.Crop(kLineWidth);
 
 inline constexpr auto kSplit2 =
     kLcdArea.VSplit<27, Fixed(2), 16, 45, Fixed(6), 14>();
@@ -49,10 +54,13 @@ inline constexpr auto kFourCharSlotText =
         .CropRight(4)
         .GrowTop(platform::font::four_char_slot_v_offset);
 
-inline constexpr auto kSplit4 = kSplit3[1].VSplit<3, 20, 2, Fixed(2)>();
+inline constexpr auto kSplit4 =
+    kTopArea.TakeRight(kSplit3[1].size.w).VSplit<3, 20, 2, Fixed(kLineWidth)>();
 inline constexpr auto kToggles = kSplit4[1];
-inline constexpr auto kTogglesLine =
-    kSplit3[1].TakeBottom(2).GrowRight(PBL_IF_RECT_ELSE(0, 12)).GrowLeft(5);
+inline constexpr auto kTogglesLine = kTopArea.TakeRight(kSplit3[1].size.w)
+                                         .TakeBottom(kLineWidth)
+                                         .GrowRight(PBL_IF_RECT_ELSE(0, 12))
+                                         .GrowLeft(5);
 
 namespace time {
 namespace smaller {
