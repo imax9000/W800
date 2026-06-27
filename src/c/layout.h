@@ -26,7 +26,11 @@ inline constexpr auto &kTopSection = kSplit1[0], &kScreenArea = kSplit1[1],
 
 namespace screen {
 
+#if PBL_DISPLAY_HEIGHT > 200
+inline constexpr auto kLineWidth = 3;
+#else
 inline constexpr auto kLineWidth = 2;
+#endif
 
 inline constexpr auto kBounds = ::kScreenArea.MoveTo({0, 0});
 inline constexpr auto kRect1 = kBounds
@@ -188,7 +192,7 @@ enum ID {
 inline constexpr auto kResourceID = RESOURCE_ID_IMAGE_BG_TINY;
 
 #if PBL_RECT && PBL_DISPLAY_HEIGHT > 200  // Pebble Time 2
-inline constexpr auto kBounds = Rect(0, 0, 129, 39);
+inline constexpr auto kBounds = Rect(0, 0, 123, 32);
 #elif PBL_ROUND && PBL_DISPLAY_HEIGHT <= 200  // Pebble Time Round
 inline constexpr auto kBounds = Rect(0, 0, 74, 140);
 inline constexpr auto kSideHeight = kBounds.size.h - 24;
