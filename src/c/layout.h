@@ -39,28 +39,40 @@ inline constexpr auto kRect2 = kRect1.Crop(1);
 inline constexpr auto kLcdArea = kRect2.Crop(kLineWidth);
 
 inline constexpr auto kSplit2 =
-    kLcdArea.VSplit<27, Fixed(2), 16, 45, Fixed(6), 14>();
-inline constexpr auto &kTopArea = kSplit2[0], &kTopInfoBar = kSplit2[2],
-                      &kTimeArea = kSplit2[3], &kBottomInfoBar = kSplit2[5];
-inline constexpr auto kBottomLine = kSplit2[4].TakeTop(2);
+    kLcdArea.VSplit<3, 24, 2, 16, 45, Fixed(kLineWidth), 4, 14>();
+inline constexpr auto &kTopArea = kSplit2[1], &kTopInfoBar = kSplit2[3],
+                      &kTimeArea = kSplit2[4], &kBottomInfoBar = kSplit2[7];
+inline constexpr auto kBottomLine = kSplit2[5];
 
-inline constexpr auto kSplit3 = kTopArea.HSplit<85, 51>();
-inline constexpr auto &kFourCharSlot = kSplit3[0];
-inline constexpr auto kFourCharSlotBG =
-    kSplit3[0].CropLeft(3).CropRight(8).CropTop(3);
+inline constexpr auto kSplit3 =
+    kTopArea.HSplit<Fixed(kSplit2[0].size.h), 74, 8, 51>();
+inline constexpr auto kFourCharSlot = kSplit3[1];
+inline constexpr auto kFourCharSlotBG = kFourCharSlot;
 inline constexpr auto kFourCharSlotText =
     kFourCharSlotBG.TakeVMiddle<platform::font::four_char_slot_size>()
-        .CropLeft(6)
+        .CropLeft(4)
         .CropRight(4)
         .GrowTop(platform::font::four_char_slot_v_offset);
 
 inline constexpr auto kSplit4 =
-    kTopArea.TakeRight(kSplit3[1].size.w).VSplit<3, 20, 2, Fixed(kLineWidth)>();
-inline constexpr auto kToggles = kSplit4[1];
-inline constexpr auto kTogglesLine = kTopArea.TakeRight(kSplit3[1].size.w)
+    kTopArea.TakeRight(kSplit3[3].size.w).VSplit<20, 2, Fixed(kLineWidth)>();
+inline constexpr auto kToggles = kSplit4[0];
+inline constexpr auto kTogglesLine = kTopArea.TakeRight(kSplit3[3].size.w)
                                          .TakeBottom(kLineWidth)
                                          .GrowRight(PBL_IF_RECT_ELSE(0, 12))
                                          .GrowLeft(5);
+
+namespace W96H {
+inline constexpr auto kVerticalLine =
+    kTopArea.GrowTop(kTopArea.top() - kLcdArea.top())
+        .HSplit<76, Fixed(kLineWidth - 1), 59>()[1]
+        .CropBottom(kLineWidth);
+
+inline constexpr auto kHorizontalLine =
+    kFourCharSlot.TakeBottom(kLineWidth)
+        .GrowLeft(kFourCharSlot.left() - kLcdArea.left())
+        .SetWidth(kVerticalLine.right() - kLcdArea.left());
+}  // namespace W96H
 
 namespace time {
 namespace smaller {

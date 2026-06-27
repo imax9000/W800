@@ -58,3 +58,7 @@ class Font {
   GFont value_;
   bool custom_ = false;
 };
+
+inline void graphics_fill_rect(GContext* ctx, GRect rect) {
+  graphics_fill_rect(ctx, rect, 0, GCornerNone);
+}

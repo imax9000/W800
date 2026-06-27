@@ -53,7 +53,7 @@ static const auto weather = FONT_KEY_GOTHIC_14;
 static const auto battery = RESOURCE_ID_FONT_BAT_16;
 static const auto four_char_slot = RESOURCE_ID_FONT_FOURCHAR_16;
 inline constexpr auto battery_size = 16;
-inline constexpr auto four_char_slot_size = 16;
+inline constexpr auto four_char_slot_size = 14;
 inline constexpr auto four_char_slot_v_offset = 4;
 #endif
 

@@ -482,23 +482,22 @@ void MainWindow::DrawBackgroundLayer(Layer *layer, GContext *ctx) {
 // NExt/Prev/Light labels
 #if defined(PBL_RECT)
   if (settings_.data().brandingLabel) {
-    const Rect bounds = layer_get_bounds(layer);
     const auto &next = sheet_labels.Get(bitmap::labels::Next),
                &prev = sheet_labels.Get(bitmap::labels::Prev),
                &light = sheet_labels.Get(bitmap::labels::Light);
     graphics_draw_bitmap_in_rect(ctx, light,
                                  Rect(gbitmap_get_bounds(light))
-                                     .Align(bounds, GAlignTopLeft)
-                                     .Translate(0, 1)
+                                     .Align(kTopSection, GAlignLeft)
                                      .Dump("light"));
     graphics_draw_bitmap_in_rect(ctx, prev,
                                  Rect(gbitmap_get_bounds(prev))
-                                     .Align(bounds, GAlignTopRight)
-                                     .Translate(0, 2)
+                                     .Align(kTopSection, GAlignRight)
+                                     .Translate(0, 1)
                                      .Dump("prev"));
     graphics_draw_bitmap_in_rect(ctx, next,
                                  Rect(gbitmap_get_bounds(prev))
-                                     .Align(bounds, GAlignBottomRight)
+                                     .Align(kBottomSection, GAlignRight)
+                                     .Translate(0, 2)
                                      .Dump("label_next"));
   }
 #endif
@@ -560,21 +559,12 @@ void MainWindow::DrawScreenLayer(Layer *layer, GContext *ctx) {
   } else if (settings_.data().brandingStyle == DisplayStyle::W96H) {
     // ..or draw the UI Lines for W86
     graphics_context_set_fill_color(ctx, settings_.data().displayBorderColor);
-    graphics_fill_rect(ctx,
-                       Rect(SCREENLEFT, SCREENTOP + 25, 75, 2)
-                           .RelativeTo(kScreenArea)
-                           .Dump("line1"),
-                       0, GCornerNone);
-    graphics_fill_rect(ctx,
-                       Rect(SCREENLEFT + 75, SCREENTOP + 25, 1, 1)
-                           .RelativeTo(kScreenArea)
-                           .Dump("line2"),
-                       0, GCornerNone);
-    graphics_fill_rect(ctx,
-                       Rect(SCREENLEFT + 76, SCREENTOP, 1, 25)
-                           .RelativeTo(kScreenArea)
-                           .Dump("line3"),
-                       0, GCornerNone);
+    for (int i = 0; i < screen::W96H::kHorizontalLine.size.h; i++) {
+      graphics_fill_rect(
+          ctx,
+          screen::W96H::kHorizontalLine.CropTop(i).TakeTop(1).CropRight(i));
+    }
+    graphics_fill_rect(ctx, screen::W96H::kVerticalLine);
   }
 
   if (settings_.data().brandingStyle.WantToggleDivider()) {
