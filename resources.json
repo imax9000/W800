@@ -3,7 +3,7 @@
     {
       "characterRegex": "[0-9:. ]",
       "file": "fonts/W800.ttf",
-      "name": "FONT_HOUR_BIG_64",
+      "name": "FONT_HOUR_BIG_58",
       "targetPlatforms": null,
       "trackingAdjust": 3,
       "type": "font"
