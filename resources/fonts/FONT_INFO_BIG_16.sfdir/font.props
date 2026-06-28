@@ -8,8 +8,8 @@ Version: 001.000
 ItalicAngle: 0
 UnderlinePosition: -303
 UnderlineWidth: 51
-Ascent: 768
-Descent: 256
+Ascent: 896
+Descent: 0
 InvalidEm: 0
 sfntRevision: 0x00010000
 LayerCount: 2
@@ -22,7 +22,7 @@ OS2Version: 1
 OS2_WeightWidthSlopeOnly: 0
 OS2_UseTypoMetrics: 0
 CreationTime: 1280473793
-ModificationTime: 1498785405
+ModificationTime: 1782653671
 PfmFamily: 17
 TTFWeight: 500
 TTFWidth: 5
@@ -31,7 +31,7 @@ VLineGap: 0
 Panose: 2 0 6 9 0 0 0 0 0 0
 OS2TypoAscent: 768
 OS2TypoAOffset: 0
-OS2TypoDescent: -256
+OS2TypoDescent: -128
 OS2TypoDOffset: 0
 OS2TypoLinegap: 0
 OS2WinAscent: 768
@@ -87,5 +87,7 @@ NameList: AGL For New Fonts
 DisplaySize: -36
 AntiAlias: 1
 FitToEm: 0
-WinInfo: 43 43 19
+WinInfo: 0 43 19
+BeginPrivate: 0
+EndPrivate
 EndSplineFont
