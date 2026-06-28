@@ -9,7 +9,7 @@ ItalicAngle: 0
 UnderlinePosition: -253
 UnderlineWidth: 51
 Ascent: 768
-Descent: 256
+Descent: 0
 InvalidEm: 0
 sfntRevision: 0x00010000
 LayerCount: 2
@@ -31,7 +31,7 @@ VLineGap: 0
 Panose: 2 0 6 9 0 0 0 0 0 0
 OS2TypoAscent: 768
 OS2TypoAOffset: 0
-OS2TypoDescent: -256
+OS2TypoDescent: 0
 OS2TypoDOffset: 0
 OS2TypoLinegap: 0
 OS2WinAscent: 768
