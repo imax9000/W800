@@ -25,10 +25,10 @@ inline constexpr auto small_size = 25;
 
 namespace info {
 #if PBL_DISPLAY_HEIGHT > 200
-static const auto large = RESOURCE_ID_FONT_INFO_BIG_22;
-static const auto small = RESOURCE_ID_FONT_INFO_SMALL_22;
-inline constexpr auto large_size = 22;
-inline constexpr auto small_size = 22;
+static const auto large = RESOURCE_ID_FONT_INFO_BIG_18;
+static const auto small = RESOURCE_ID_FONT_INFO_SMALL_16;
+inline constexpr auto large_size = 18;
+inline constexpr auto small_size = 16;
 inline constexpr auto large_v_offset = 0;
 inline constexpr auto small_v_offset = 0;
 #else

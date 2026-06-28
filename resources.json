@@ -27,7 +27,7 @@
     {
       "characterRegex": "[0-9A-Z %()*:$-]",
       "file": "fonts/FONT_INFO_SMALL_16.TTF",
-      "name": "FONT_INFO_SMALL_22",
+      "name": "FONT_INFO_SMALL_16",
       "targetPlatforms": null,
       "trackingAdjust": -1,
       "type": "font"
@@ -35,7 +35,7 @@
     {
       "characterRegex": "[0-9A-Z %()*:$-]",
       "file": "fonts/FONT_INFO_BIG_16.TTF",
-      "name": "FONT_INFO_BIG_22",
+      "name": "FONT_INFO_BIG_18",
       "targetPlatforms": null,
       "type": "font"
     },
