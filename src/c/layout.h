@@ -84,8 +84,7 @@ inline constexpr auto kHorizontalLine =
         .SetWidth(kVerticalLine.right() - kLcdArea.left());
 }  // namespace W96H
 
-namespace time {
-namespace smaller {
+namespace time::smaller {
 inline constexpr auto kHourMinute =
     kTimeArea.CropBottom(3)
         .TakeVMiddle<platform::font::time::regular_size>()
@@ -93,16 +92,18 @@ inline constexpr auto kHourMinute =
         .CropRight(18);
 inline constexpr auto kPMIndicator =
     kHourMinute.HSplit<7, 10, 83>()[1].VSplit<7, 11, 17>()[1];
-}  // namespace smaller
-namespace larger {
+}  // namespace time::smaller
+
+namespace time::larger {
 inline constexpr auto kHourMinute =
     kTimeArea.CropBottom(3)
         .TakeVMiddle<platform::font::time::large_size>()
         .CropLeft(4);
 inline constexpr auto kPMIndicator =
     kHourMinute.HSplit<8, 10, 114>()[1].VSplit<7, 11, 24>()[1];
-}  // namespace larger
-namespace smaller_with_seconds {
+}  // namespace time::larger
+
+namespace time::smaller_with_seconds {
 inline constexpr auto kSplit =
     kTimeArea.CropBottom(3)
         .TakeVMiddle<platform::font::time::regular_size>()
@@ -112,28 +113,29 @@ inline constexpr auto kSeconds =
     kSplit[1].TakeBottom(platform::font::time::small_size);
 inline constexpr auto kPMIndicator =
     kHourMinute.HSplit<10, 10, 83>()[1].VSplit<7, 11, 17>()[1];
-}  // namespace smaller_with_seconds
-}  // namespace time
+}  // namespace time::smaller_with_seconds
 
-namespace info {
-namespace top {
+namespace info::top {
 inline constexpr auto kSplit = kTopInfoBar.Crop(1).HSplit<1, 1>();
+
 namespace smaller {
 inline constexpr auto kLeft =
     kSplit[0].GrowTop(platform::font::info::small_v_offset);
 inline constexpr auto kRight =
     kSplit[1].GrowTop(platform::font::info::small_v_offset);
 }  // namespace smaller
+
 namespace larger {
 inline constexpr auto kLeft =
     kSplit[0].GrowTop(1).GrowTop(platform::font::info::large_v_offset);
 inline constexpr auto kRight =
     kSplit[1].GrowTop(1).GrowTop(platform::font::info::large_v_offset);
 }  // namespace larger
-}  // namespace top
+}  // namespace info::top
 
-namespace bottom {
+namespace info::bottom {
 inline constexpr auto crop = 2;
+
 namespace smaller {
 inline constexpr auto kJoined =
     kBottomInfoBar.TakeVMiddle<platform::font::info::small_size>()
@@ -143,6 +145,7 @@ inline constexpr auto kJoined =
 inline constexpr auto kSplit = kJoined.HSplit<1, 1>();
 inline constexpr auto &kLeft = kSplit[0], &kRight = kSplit[1];
 }  // namespace smaller
+
 namespace larger {
 inline constexpr auto kJoined =
     kBottomInfoBar.TakeVMiddle<platform::font::info::large_size>()
@@ -152,8 +155,7 @@ inline constexpr auto kJoined =
 inline constexpr auto kSplit = kJoined.HSplit<1, 1>();
 inline constexpr auto &kLeft = kSplit[0], &kRight = kSplit[1];
 }  // namespace larger
-}  // namespace bottom
-}  // namespace info
+}  // namespace info::bottom
 
 }  // namespace screen
 
