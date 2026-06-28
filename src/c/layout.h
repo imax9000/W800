@@ -48,10 +48,10 @@ inline constexpr auto kRightSide = kBounds.CropRight(3).TakeRight(23);
 inline constexpr auto kLcdArea = kRect2.Crop(kLineWidth);
 
 inline constexpr auto kSplit2 =
-    kLcdArea.VSplit<3, 24, 2, 16, 45, Fixed(kLineWidth), 4, 14>();
+    kLcdArea.VSplit<3, 24, 2, 16, 45, Fixed(kLineWidth), 18>();
 inline constexpr auto &kTopArea = kSplit2[1], &kTopInfoBar = kSplit2[3],
-                      &kTimeArea = kSplit2[4], &kBottomInfoBar = kSplit2[7];
-inline constexpr auto kBottomLine = kSplit2[5];
+                      &kTimeArea = kSplit2[4], &kBottomLine = kSplit2[5],
+                      &kBottomInfoBar = kSplit2[6];
 
 inline constexpr auto kSplit3 =
     kTopArea.HSplit<Fixed(kSplit2[0].size.h), 74, 8, 51>();
@@ -132,17 +132,22 @@ inline constexpr auto kRight =
 }  // namespace top
 
 namespace bottom {
+inline constexpr auto crop = 2;
 namespace smaller {
 inline constexpr auto kJoined =
-    kBottomInfoBar.CropLeft(6).CropRight(6).GrowTop(2).Translate(0, 1).GrowTop(
-        platform::font::info::small_v_offset);
+    kBottomInfoBar.TakeVMiddle<platform::font::info::small_size>()
+        .CropLeft(crop)
+        .CropRight(crop)
+        .GrowTop(platform::font::info::small_v_offset);
 inline constexpr auto kSplit = kJoined.HSplit<1, 1>();
 inline constexpr auto &kLeft = kSplit[0], &kRight = kSplit[1];
 }  // namespace smaller
 namespace larger {
 inline constexpr auto kJoined =
-    kBottomInfoBar.CropLeft(6).CropRight(6).GrowTop(2).GrowTop(
-        platform::font::info::large_v_offset);
+    kBottomInfoBar.TakeVMiddle<platform::font::info::large_size>()
+        .CropLeft(crop)
+        .CropRight(crop)
+        .GrowTop(platform::font::info::large_v_offset);
 inline constexpr auto kSplit = kJoined.HSplit<1, 1>();
 inline constexpr auto &kLeft = kSplit[0], &kRight = kSplit[1];
 }  // namespace larger

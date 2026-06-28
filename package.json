@@ -97,7 +97,7 @@
                 {
                     "characterRegex": "[0-9A-Z %()*:$-]",
                     "file": "fonts/FONT_INFO_BIG_16.TTF",
-                    "name": "FONT_INFO_BIG_16",
+                    "name": "FONT_INFO_BIG_14",
                     "targetPlatforms": null,
                     "type": "font"
                 },
