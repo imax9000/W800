@@ -40,8 +40,10 @@ inline constexpr auto kRect1 = kBounds
 inline constexpr auto kRect2 = kRect1.Crop(1);
 
 #ifdef PBL_ROUND
-inline constexpr auto kLeftSide = kBounds.CropLeft(3).TakeLeft(23);
-inline constexpr auto kRightSide = kBounds.CropRight(3).TakeRight(23);
+inline constexpr auto kLeftSide =
+    kBounds.CropLeft(3).TakeLeft(bitmap::background::kSideWidth);
+inline constexpr auto kRightSide =
+    kBounds.CropRight(3).TakeRight(bitmap::background::kSideWidth);
 #endif
 
 inline constexpr auto kLcdArea = kRect2.Crop(kLineWidth);

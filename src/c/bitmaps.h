@@ -49,6 +49,7 @@ inline constexpr auto kBounds = Rect(0, 0, 123, 33);
 #elif PBL_ROUND && PBL_DISPLAY_HEIGHT <= 200  // Pebble Time Round
 inline constexpr auto kBounds = Rect(0, 0, 74, 140);
 inline constexpr auto kSideHeight = kBounds.size.h - 24;
+inline constexpr auto kSideWidth = 23;
 #else
 inline constexpr auto kBounds = Rect(0, 0, 94, 24);
 #endif
@@ -69,8 +70,10 @@ inline constexpr std::initializer_list<std::pair<ID, Rect>> kSpec = {
 
 #if PBL_ROUND
     {InfoSlot, kBounds.TakeTop(24)},
-    {RoundSideLeft, kBounds.CropTop(24).TakeLeft(46).HSplit<1, 1>()[0]},
-    {RoundSideRight, kBounds.CropTop(24).TakeLeft(46).HSplit<1, 1>()[1]},
+    {RoundSideLeft,
+     kBounds.CropTop(24).TakeLeft(kSideWidth * 2).HSplit<1, 1>()[0]},
+    {RoundSideRight,
+     kBounds.CropTop(24).TakeLeft(kSideWidth * 2).HSplit<1, 1>()[1]},
 #endif
 };
 
