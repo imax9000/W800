@@ -265,6 +265,9 @@ inline void DumpLayout() {
     DUMP(kBluetooth);
     DUMP(kQuietTime);
     DUMP(battery::kGauge);
+    DEBUG_LOG("battery::kPixelsPerChargeLevel: %d",
+              battery::kPixelsPerChargeLevel);
+    DEBUG_LOG("battery::kMinPixels: %d", battery::kMinPixels);
   }
 
 #undef DUMP
