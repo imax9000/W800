@@ -135,10 +135,16 @@ enum ID {
 inline constexpr auto kResourceID = RESOURCE_ID_IMAGE_SHEET_TOGGLES;
 inline constexpr auto kBounds = Rect(0, 0, 64, 20);
 
+inline constexpr GSize kLabelsSize = {23, kBounds.size.h};
+inline constexpr GSize kToggleSize = {17, 4};
+
 inline constexpr auto kSplit =
-    kBounds.HSplit<Fixed(23), Fixed(23), Fixed(17)>();
+    kBounds.HSplit<Fixed(kLabelsSize.w), Fixed(kLabelsSize.w),
+                   Fixed(kToggleSize.w)>();
 inline constexpr auto kSplit2 =
-    kSplit[2].VSplit<Fixed(4), Fixed(4), Fixed(4), Fixed(7)>();
+    kSplit[2]
+        .VSplit<Fixed(kToggleSize.h), Fixed(kToggleSize.h),
+                Fixed(kToggleSize.h), Fixed(7)>();
 
 inline constexpr std::initializer_list<std::pair<ID, Rect>> kSpec = {
     {Labels, kSplit[0]},   {LabelsBold, kSplit[1]},

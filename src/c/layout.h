@@ -157,6 +157,62 @@ inline constexpr auto &kLeft = kSplit[0], &kRight = kSplit[1];
 }  // namespace larger
 }  // namespace info::bottom
 
+namespace toggles {
+inline constexpr auto kBounds = kToggles.MoveTo({0, 0});
+inline constexpr auto kSplit = kBounds.HSplit<23, 5, 17, 6>();
+inline constexpr auto &kLabels = kSplit[0], &kToggles = kSplit[2];
+
+inline constexpr auto kBattery = kToggles.GrowBottom(1).VSplit<1, 1, 1>()[0];
+inline constexpr auto kBluetooth = kToggles.GrowBottom(1).VSplit<1, 1, 1>()[1];
+inline constexpr auto kQuietTime = kToggles.GrowBottom(1).VSplit<1, 1, 1>()[2];
+
+namespace battery {
+inline constexpr auto kGauge =
+    kBattery.NewWithSize(bitmap::toggles::kToggleSize).CropLeft(2).CropRight(3);
+
+inline constexpr auto kPixelsPerChargeLevel = kGauge.size.w / 10;
+inline constexpr auto kMinPixels = kGauge.size.w - kPixelsPerChargeLevel * 10;
+}  // namespace battery
+
+namespace battery::toggle_bar {
+inline constexpr Rect Rect1(uint8_t level) {
+  return kGauge.CropTop(1)
+      .TakeTop(1)
+      .TakeLeft(kMinPixels)
+      .GrowRight(level * kPixelsPerChargeLevel)
+      .GrowRight(level == 10 ? 1 : 0);
+}
+
+inline constexpr Rect Rect2(uint8_t level) {
+  return Rect1(level).Translate(-1, 1);
+}
+}  // namespace battery::toggle_bar
+
+namespace battery::full_height_bar {
+inline constexpr Rect Rect1(uint8_t level) {
+  return kGauge.CropTop(1)
+      .CropBottom(1)
+      .TakeLeft(kMinPixels)
+      .GrowRight(level * kPixelsPerChargeLevel)
+      .GrowRight(level == 10 ? 1 : 0);
+}
+
+inline constexpr Rect Rect2(uint8_t level) {
+  return Rect1(level).TakeTop(1).Translate(1, -1);
+}
+
+inline constexpr Rect Rect3(uint8_t level) {
+  return Rect1(level).TakeBottom(1).Translate(-1, 1);
+}
+}  // namespace battery::full_height_bar
+
+namespace battery::numbers {
+inline constexpr auto kText = kBattery.TakeTop(platform::font::battery_size)
+                                  .CropRight(3)
+                                  .GrowTop(platform::font::battery_v_offset);
+}  // namespace battery::numbers
+}  // namespace toggles
+
 }  // namespace screen
 
 inline void DumpLayout() {
@@ -205,6 +261,16 @@ inline void DumpLayout() {
     DUMP(bottom::larger::kJoined);
     DUMP(bottom::larger::kLeft);
     DUMP(bottom::larger::kRight);
+  }
+
+  {
+    using namespace screen::toggles;
+    DUMP(kLabels);
+    DUMP(kToggles);
+    DUMP(kBattery);
+    DUMP(kBluetooth);
+    DUMP(kQuietTime);
+    DUMP(battery::kGauge);
   }
 
 #undef DUMP

@@ -597,13 +597,16 @@ void MainWindow::DrawScreenLayer(Layer *layer, GContext *ctx) {
 // Builds the toggle layer
 void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
   DEBUG_LOG("toggle_update_proc");
+  using namespace screen::toggles;
 
   // Draw the labels
   const auto &labels = sheet_toggles.Get(settings_.data().toggleBold == true
                                              ? bitmap::toggles::LabelsBold
                                              : bitmap::toggles::Labels);
   graphics_draw_bitmap_in_rect(ctx, labels,
-                               Rect(0, 0, gbitmap_get_bounds(labels).size)
+                               kLabels
+                                   .NewWithSize(gbitmap_get_bounds(labels).size)
+
                                    .Dump("s_bitmap_toggle_label"));
 
   // Battery
@@ -615,25 +618,20 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
       graphics_context_set_stroke_color(ctx, settings_.data().displayTextColor);
       const auto &charge = sheet_toggles.Get(bitmap::toggles::Charge);
 
-      graphics_draw_bitmap_in_rect(ctx, charge,
-                                   Rect(28, 0, gbitmap_get_bounds(charge).size)
-                                       .Dump("s_bitmap_toggle_charge"));
+      graphics_draw_bitmap_in_rect(
+          ctx, charge,
+          kBattery.NewWithSize(gbitmap_get_bounds(charge).size)
+              .Dump("s_bitmap_toggle_charge"));
       graphics_fill_rect(
           ctx,
-          Rect(30, 1, (battery.level == 10 ? 13 : battery.level + 2), 2)
-              .Dump("battery level"),
-          0, GCornerNone);
+          battery::full_height_bar::Rect1(battery.level).Dump("battery level"));
       if (battery.status != BatteryState::Charging) {
         graphics_fill_rect(
             ctx,
-            Rect(31, 0, (battery.level == 10 ? 13 : battery.level + 2), 1)
-                .Dump("battery1"),
-            0, GCornerNone);
+            battery::full_height_bar::Rect2(battery.level).Dump("battery1"));
         graphics_fill_rect(
             ctx,
-            Rect(29, 3, (battery.level == 10 ? 13 : battery.level + 2), 1)
-                .Dump("battery2"),
-            0, GCornerNone);
+            battery::full_height_bar::Rect3(battery.level).Dump("battery2"));
       }
     }
   } else if (settings_.data().batteryStyle == BatteryStyle::Numbers) {
@@ -648,7 +646,7 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
     }
     graphics_context_set_text_color(ctx, settings_.data().displayTextColor);
     graphics_draw_text(ctx, batBuf, s_font_bat,
-                       Rect(26, -11, 16, 16).Dump("battery_text"),
+                       battery::numbers::kText.Dump("battery_text"),
                        GTextOverflowModeWordWrap, GTextAlignmentRight, NULL);
   } else {
     if (battery.level >= 1 || battery.status == BatteryState::Charging) {
@@ -660,18 +658,12 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
                                                    : bitmap::toggles::Battery);
       graphics_draw_bitmap_in_rect(
           ctx, indicator,
-          Rect(28, 0, gbitmap_get_bounds(indicator).size)
+          kBattery.NewWithSize(gbitmap_get_bounds(indicator).size)
               .Dump("s_bitmap_toggle_charge"));
       graphics_fill_rect(
-          ctx,
-          Rect(30, 1, (battery.level == 10 ? 13 : battery.level + 2), 1)
-              .Dump("battery1"),
-          0, GCornerNone);
+          ctx, battery::toggle_bar::Rect1(battery.level).Dump("battery1"));
       graphics_fill_rect(
-          ctx,
-          Rect(29, 2, (battery.level == 10 ? 13 : battery.level + 2), 1)
-              .Dump("battery2"),
-          0, GCornerNone);
+          ctx, battery::toggle_bar::Rect2(battery.level).Dump("battery2"));
     }
   }
 
@@ -680,13 +672,15 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
   if (bt_connected_)
     graphics_draw_bitmap_in_rect(
         ctx, enabled,
-        Rect(28, 7, gbitmap_get_bounds(enabled).size).Dump("bluetooth"));
+        kBluetooth.NewWithSize(gbitmap_get_bounds(enabled).size)
+            .Dump("bluetooth"));
 
   // QT
   if (quiet_time_is_active())
     graphics_draw_bitmap_in_rect(
         ctx, enabled,
-        Rect(28, 14, gbitmap_get_bounds(enabled).size).Dump("quiet time"));
+        kQuietTime.NewWithSize(gbitmap_get_bounds(enabled).size)
+            .Dump("quiet time"));
 }
 
 static inline const char *TimeFormat(bool is_24h, bool show_zero) {
