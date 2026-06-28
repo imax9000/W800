@@ -293,6 +293,8 @@ DataSource regularDataSource(RegularDataSource v) {
       return DataSource::WeekNumber;
     case RegularDataSource::MonthNumber:
       return DataSource::MonthNumber;
+    case RegularDataSource::Fill:
+      return DataSource::Fill;
     case RegularDataSource::Blank:
       return DataSource::Blank;
   }
@@ -334,6 +336,8 @@ DataSource weatherDataSource(WeatherDataSource v) {
       return DataSource::CurrentWeatherAndForecastWeather;
     case WeatherDataSource::ForecastWeatherAndCurrentWeather:
       return DataSource::ForecastWeatherAndCurrentWeather;
+    case WeatherDataSource::Fill:
+      return DataSource::Fill;
     case WeatherDataSource::Blank:
       return DataSource::Blank;
   }

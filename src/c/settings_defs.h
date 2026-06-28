@@ -35,6 +35,7 @@ enum class RegularDataSource : unsigned char {
   WeekNumber = 17,
   MonthNumber = 18,
 
+  Fill = 254,
   Blank = 255,
 };
 
@@ -59,6 +60,7 @@ enum class WeatherDataSource : unsigned char {
   CurrentWeatherAndForecastWeather = 34,
   ForecastWeatherAndCurrentWeather = 43,
 
+  Fill = 254,
   Blank = 255,
 };
 
@@ -100,6 +102,7 @@ enum class DataSource : unsigned char {
   CurrentWeatherAndForecastWeather,
   ForecastWeatherAndCurrentWeather,
 
+  Fill = 254,
   Blank = 255,
 };
 

@@ -335,5 +335,11 @@ void DataProvider::GetData(DataSource source, BufferView& buf, InfoSlot slot) {
       snprintf(buf.data(), buf.capacity(), "%s\n%s",
                weather_.data().condForecast, weather_.data().condDesc);
       return;
+    case DataSource::Fill:
+      for (size_t i = 0; i < buf.capacity() - 1; i++) {
+        buf.data()[i] = '8';
+      }
+      buf.data()[buf.capacity() - 1] = '\0';
+      return;
   }
 }

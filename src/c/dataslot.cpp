@@ -98,6 +98,8 @@ const char* sourceName(DataSource s) {
     case DataSource::ForecastWeatherAndCurrentWeather:
       return "ForecastWeatherAndCurrentWeather";
 
+    case DataSource::Fill:
+      return "Fill";
     case DataSource::Blank:
       return "Blank";
   }
