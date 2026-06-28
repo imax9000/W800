@@ -167,42 +167,36 @@ inline constexpr auto kBluetooth = kToggles.GrowBottom(1).VSplit<1, 1, 1>()[1];
 inline constexpr auto kQuietTime = kToggles.GrowBottom(1).VSplit<1, 1, 1>()[2];
 
 namespace battery {
+inline constexpr auto kMaxStairsteppingOffset = 2;
 inline constexpr auto kGauge =
-    kBattery.NewWithSize(bitmap::toggles::kToggleSize).CropLeft(2).CropRight(3);
-
+    kBattery.NewWithSize(bitmap::toggles::kToggleSize)
+        .CropLeft(kMaxStairsteppingOffset)
+        .CropRight(kMaxStairsteppingOffset + 1);
 inline constexpr auto kPixelsPerChargeLevel = kGauge.size.w / 10;
 inline constexpr auto kMinPixels = kGauge.size.w - kPixelsPerChargeLevel * 10;
 }  // namespace battery
 
 namespace battery::toggle_bar {
-inline constexpr Rect Rect1(uint8_t level) {
-  return kGauge.CropTop(1)
-      .TakeTop(1)
-      .TakeLeft(kMinPixels)
-      .GrowRight(level * kPixelsPerChargeLevel)
-      .GrowRight(level == 10 ? 1 : 0);
-}
-
-inline constexpr Rect Rect2(uint8_t level) {
-  return Rect1(level).Translate(-1, 1);
+inline Rect Gauge(uint8_t level) {
+  return Rect(0, 0, bitmap::toggles::kToggleSize)
+      .CropTop(2)
+      .CropBottom(0)
+      .CropRight(1)
+      .TakeRight(0)
+      .GrowLeft(kMinPixels + kPixelsPerChargeLevel * level)
+      .GrowLeft(level == 10 ? 1 : 0);
 }
 }  // namespace battery::toggle_bar
 
 namespace battery::full_height_bar {
-inline constexpr Rect Rect1(uint8_t level) {
-  return kGauge.CropTop(1)
-      .CropBottom(1)
-      .TakeLeft(kMinPixels)
-      .GrowRight(level * kPixelsPerChargeLevel)
-      .GrowRight(level == 10 ? 1 : 0);
-}
-
-inline constexpr Rect Rect2(uint8_t level) {
-  return Rect1(level).TakeTop(1).Translate(1, -1);
-}
-
-inline constexpr Rect Rect3(uint8_t level) {
-  return Rect1(level).TakeBottom(1).Translate(-1, 1);
+inline Rect Gauge(uint8_t level, bool charging) {
+  return Rect(0, 0, bitmap::toggles::kToggleSize)
+      .CropTop(charging ? 1 : 0)
+      .CropBottom(charging ? 1 : 0)
+      .CropRight(0)
+      .TakeRight(0)
+      .GrowLeft(1 + kMinPixels + kPixelsPerChargeLevel * level)
+      .GrowLeft(level == 10 ? 1 : 0);
 }
 }  // namespace battery::full_height_bar
 

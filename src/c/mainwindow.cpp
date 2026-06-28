@@ -158,7 +158,7 @@ void MainWindow::OnLoad() {
 
   auto togglePalette = gbitmap_get_palette(sheet_toggles);
   togglePalette[0] = settings_.data().displayTextColor;
-  togglePalette[1] = settings_.data().displayColor;
+  togglePalette[1] = GColorClear;
 
   DEBUG_LOG("Creating layers - heap used %d, heap free %d",
             (int)heap_bytes_used(), (int)heap_bytes_free());
@@ -599,6 +599,8 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
   DEBUG_LOG("toggle_update_proc");
   using namespace screen::toggles;
 
+  graphics_context_set_compositing_mode(ctx, GCompOpSet);
+
   // Draw the labels
   const auto &labels = sheet_toggles.Get(settings_.data().toggleBold == true
                                              ? bitmap::toggles::LabelsBold
@@ -611,6 +613,7 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
 
   // Battery
   auto battery = em_.GetBatteryState();
+  const auto &enabled = sheet_toggles.Get(bitmap::toggles::Enabled);
   if (settings_.data().batteryStyle == BatteryStyle::FullHeightBar) {
     // Full bar
     if (battery.level >= 1 || battery.status == BatteryState::Charging) {
@@ -618,21 +621,22 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
       graphics_context_set_stroke_color(ctx, settings_.data().displayTextColor);
       const auto &charge = sheet_toggles.Get(bitmap::toggles::Charge);
 
+      const auto gauge =
+          battery::full_height_bar::Gauge(
+              battery.level, battery.status == BatteryState::Charging)
+              .Dump("gauge cutout");
+      SubBitmap gauge_bitmap(enabled,
+                             gauge.Translate(gbitmap_get_bounds(enabled).origin)
+                                 .Dump("gauge cutout"));
       graphics_draw_bitmap_in_rect(
           ctx, charge,
           kBattery.NewWithSize(gbitmap_get_bounds(charge).size)
               .Dump("s_bitmap_toggle_charge"));
-      graphics_fill_rect(
-          ctx,
-          battery::full_height_bar::Rect1(battery.level).Dump("battery level"));
-      if (battery.status != BatteryState::Charging) {
-        graphics_fill_rect(
-            ctx,
-            battery::full_height_bar::Rect2(battery.level).Dump("battery1"));
-        graphics_fill_rect(
-            ctx,
-            battery::full_height_bar::Rect3(battery.level).Dump("battery2"));
-      }
+      graphics_draw_bitmap_in_rect(
+          ctx, gauge_bitmap,
+          kBattery.NewWithSize(gauge.size)
+              .Translate(battery::kMaxStairsteppingOffset, gauge.top())
+              .Dump("gauge"));
     }
   } else if (settings_.data().batteryStyle == BatteryStyle::Numbers) {
     // Text
@@ -656,18 +660,23 @@ void MainWindow::DrawTogglesLayer(Layer *layer, GContext *ctx) {
       const auto &indicator = sheet_toggles.Get(
           battery.status == BatteryState::Charging ? bitmap::toggles::Charge
                                                    : bitmap::toggles::Battery);
+      const auto gauge =
+          battery::toggle_bar::Gauge(battery.level).Dump("gauge cutout");
+      SubBitmap gauge_bitmap(enabled,
+                             gauge.Translate(gbitmap_get_bounds(enabled).origin)
+                                 .Dump("gauge cutout"));
       graphics_draw_bitmap_in_rect(
           ctx, indicator,
           kBattery.NewWithSize(gbitmap_get_bounds(indicator).size)
               .Dump("s_bitmap_toggle_charge"));
-      graphics_fill_rect(
-          ctx, battery::toggle_bar::Rect1(battery.level).Dump("battery1"));
-      graphics_fill_rect(
-          ctx, battery::toggle_bar::Rect2(battery.level).Dump("battery2"));
+      graphics_draw_bitmap_in_rect(
+          ctx, gauge_bitmap,
+          kBattery.NewWithSize(gauge.size)
+              .Translate(battery::kMaxStairsteppingOffset, 1)
+              .Dump("gauge"));
     }
   }
 
-  const auto &enabled = sheet_toggles.Get(bitmap::toggles::Enabled);
   // BT
   if (bt_connected_)
     graphics_draw_bitmap_in_rect(
