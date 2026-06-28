@@ -84,3 +84,21 @@ void DateStyle::FormatMonth(BufferView& buf, struct tm* ts) const {
     snprintf(buf.data(), buf.capacity(), fmt, ts->tm_mon + 1);
   }
 }
+
+size_t InfoSlotConfig::StyleType::MaxLength(InfoSlot slot) const {
+  switch (slot) {
+    case InfoSlot::FourChar:
+      return 4;
+    case InfoSlot::TopBranding:
+    case InfoSlot::BottomBranding:
+      return 0;
+    case InfoSlot::TopLeft:
+    case InfoSlot::TopRight:
+    case InfoSlot::BottomLeft:
+    case InfoSlot::BottomRight:
+      return value == StyleSmaller ? 8 : 6;
+    case InfoSlot::BottomJoined:
+      return value == StyleSmaller ? 8 * 2 : 6 * 2;
+  }
+  return 0;
+}

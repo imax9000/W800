@@ -156,6 +156,8 @@ struct InfoSlotConfig {
     StyleType(int v) : value(StyleValue(v)) {}
     operator StyleValue() const { return value; }
 
+    size_t MaxLength(InfoSlot slot) const;
+
     StyleValue value;
   };
 

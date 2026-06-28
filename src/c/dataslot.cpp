@@ -186,8 +186,12 @@ void DataSlot::refreshLayer() {
   auto src = CurrentSource();
   if (src == DataSource::Disabled) return;
 
-  std::unique_ptr<char[]> tmp(new char[layer_->size()]);
-  BufferView buf(tmp.get(), layer_->size());
+  size_t len = config_.Style.MaxLength(slot_) + 1;
+  if (len == 1) len = layer_->size();
+  if (len > layer_->size()) len = layer_->size();
+
+  std::unique_ptr<char[]> tmp(new char[len]);
+  BufferView buf(tmp.get(), len);
 
   provider_.GetData(src, buf, slot_);
   if (config_.UpperCase) {
