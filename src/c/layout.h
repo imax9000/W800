@@ -88,8 +88,7 @@ namespace time::smaller {
 inline constexpr auto kHourMinute =
     kTimeArea.CropBottom(3)
         .TakeVMiddle<platform::font::time::regular_size>()
-        .CropLeft(18)
-        .CropRight(18);
+        .HSplit<18, 100, 18>()[1];
 inline constexpr auto kPMIndicator =
     kHourMinute.HSplit<7, 10, 83>()[1].VSplit<7, 11, 17>()[1];
 }  // namespace time::smaller
@@ -98,7 +97,9 @@ namespace time::larger {
 inline constexpr auto kHourMinute =
     kTimeArea.CropBottom(3)
         .TakeVMiddle<platform::font::time::large_size>()
-        .CropLeft(4);
+        .HSplit<4, 128, 4>()[1]
+        // Account for empty space to the right of the glyph.
+        .GrowRight(4);
 inline constexpr auto kPMIndicator =
     kHourMinute.HSplit<8, 10, 114>()[1].VSplit<7, 11, 24>()[1];
 }  // namespace time::larger
