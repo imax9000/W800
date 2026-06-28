@@ -137,7 +137,10 @@ void DataSlot::SetLayer(BufferedTextLayer* layer) {
   refreshLayer();
 }
 
-void DataSlot::SetUpdateCallback(UpdateCallback cb) { update_callback_ = cb; }
+void DataSlot::SetUpdateCallback(UpdateCallback cb) {
+  update_callback_ = cb;
+  cb(layer_, CurrentSource());
+}
 
 void DataSlot::SettingsChanged() {
   auto old_config = config_;
