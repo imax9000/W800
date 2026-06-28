@@ -141,7 +141,14 @@ class Rect : public GRect {
           sizes[i] = spec.value;
           break;
         case SplitSpecifier::Proportional:
-          sizes[i] = remaining * spec.value / count_parts;
+          // Try to properly round division result w/o resorting to
+          // floating-point math. Multiply by 256 before division so that the
+          // first bits of would-be-truncated fractional part are shifted into
+          // the lowest 8 bits of the result. Then use those bits to decide if
+          // the final result should be rounded up.
+          auto tmp = 256 * remaining * spec.value / count_parts;
+          sizes[i] = tmp / 256;
+          if (tmp % 256 > 128) sizes[i]++;
           break;
       }
     }
