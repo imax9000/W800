@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 
-import itertools, pathlib
+import itertools, pathlib, sys
 
 option_combos = {
   'time': [
@@ -24,7 +24,12 @@ option_combos = {
 
 
 def generate():
+  selected = {}
+  if len(sys.argv) > 1:
+    for s in sys.argv[1:]:
+      selected[s] = True
   for prefix in option_combos:
+    if len(selected) > 0 and not selected.get(prefix, False): continue
     knobs = option_combos[prefix]
     options = [range(len(knob[1])) for knob in knobs]
     for conf in itertools.product(*options):
