@@ -89,7 +89,7 @@
                 {
                     "characterRegex": "[0-9A-Z %()*:$-]",
                     "file": "fonts/FONT_INFO_SMALL_16.TTF",
-                    "name": "FONT_INFO_SMALL_16",
+                    "name": "FONT_INFO_SMALL_12",
                     "targetPlatforms": null,
                     "trackingAdjust": -1,
                     "type": "font"

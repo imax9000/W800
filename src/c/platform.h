@@ -30,14 +30,14 @@ static const auto small = RESOURCE_ID_FONT_INFO_SMALL_22;
 inline constexpr auto large_size = 22;
 inline constexpr auto small_size = 22;
 inline constexpr auto large_v_offset = 0;
-inline constexpr auto small_v_offset = 4;
+inline constexpr auto small_v_offset = 0;
 #else
 static const auto large = RESOURCE_ID_FONT_INFO_BIG_14;
-static const auto small = RESOURCE_ID_FONT_INFO_SMALL_16;
+static const auto small = RESOURCE_ID_FONT_INFO_SMALL_12;
 inline constexpr auto large_size = 14;
 inline constexpr auto small_size = 12;
 inline constexpr auto large_v_offset = 0;
-inline constexpr auto small_v_offset = 4;
+inline constexpr auto small_v_offset = 0;
 #endif
 }  // namespace info
 
