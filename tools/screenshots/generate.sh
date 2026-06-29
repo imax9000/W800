@@ -48,7 +48,6 @@ for conf in configurations/*.inc; do
   echo '====================================='
 
   cp "${conf}" src/c/settings.debug.inc
-  pebble clean
   pebble build -- --debug --fake-timestamp="$(date -d '2022/02/24 15:23' +%s)"
   pebble kill
   pebble wipe

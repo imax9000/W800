@@ -59,6 +59,10 @@ def build(ctx):
         ctx.set_group(ctx.env.PLATFORM_NAME)
         app_elf = '{}/pebble-app.elf'.format(ctx.env.BUILD_DIR)
         ctx.pbl_program(source=ctx.path.ant_glob('src/c/**/*.cpp'), target=app_elf)
+        settings_override = ctx.path.find_node('src/c/settings.debug.inc')
+        if settings_override:
+            ctx.add_manual_dependency(
+                ctx.path.find_node('src/c/settings.cpp'), settings_override)
 
         if build_worker:
             worker_elf = '{}/pebble-worker.elf'.format(ctx.env.BUILD_DIR)
