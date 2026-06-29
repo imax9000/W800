@@ -87,7 +87,7 @@ NameList: AGL For New Fonts
 DisplaySize: -36
 AntiAlias: 1
 FitToEm: 0
-WinInfo: 0 40 19
+WinInfo: 40 40 19
 BeginPrivate: 0
 EndPrivate
 Grid
