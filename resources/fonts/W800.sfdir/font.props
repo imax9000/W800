@@ -6,9 +6,9 @@ Weight: Book
 Copyright: Copyright JohnEdwa 2017 imax9000 2026
 Version: 1.0
 ItalicAngle: 0
-UnderlinePosition: 103
-UnderlineWidth: 204
-Ascent: 4096
+UnderlinePosition: 206
+UnderlineWidth: 408
+Ascent: 8192
 Descent: 0
 InvalidEm: 0
 sfntRevision: 0x00010000
@@ -22,36 +22,36 @@ OS2Version: 2
 OS2_WeightWidthSlopeOnly: 0
 OS2_UseTypoMetrics: 0
 CreationTime: 1498784178
-ModificationTime: 1782291814
+ModificationTime: 1782689316
 PfmFamily: 81
 TTFWeight: 400
 TTFWidth: 5
 LineGap: 0
 VLineGap: 0
 Panose: 0 0 4 0 0 0 0 0 0 0
-OS2TypoAscent: 4096
+OS2TypoAscent: 8192
 OS2TypoAOffset: 0
 OS2TypoDescent: 0
 OS2TypoDOffset: 0
 OS2TypoLinegap: 0
-OS2WinAscent: 4096
+OS2WinAscent: 8192
 OS2WinAOffset: 0
 OS2WinDescent: 0
 OS2WinDOffset: 0
-HheadAscent: 4096
+HheadAscent: 8192
 HheadAOffset: 0
 HheadDescent: 0
 HheadDOffset: 0
-OS2SubXSize: 2048
-OS2SubYSize: 2048
+OS2SubXSize: 4096
+OS2SubYSize: 4096
 OS2SubXOff: 0
 OS2SubYOff: 0
-OS2SupXSize: 2048
-OS2SupYSize: 2048
+OS2SupXSize: 4096
+OS2SupYSize: 4096
 OS2SupXOff: 0
-OS2SupYOff: 2048
-OS2StrikeYSize: 204
-OS2StrikeYPos: 819
+OS2SupYOff: 4096
+OS2StrikeYSize: 408
+OS2StrikeYPos: 1638
 OS2Vendor: 'FSTR'
 OS2CodePages: 00000001.00000000
 OS2UnicodeRanges: 00000001.00000000.00000000.00000000
@@ -87,7 +87,78 @@ NameList: AGL For New Fonts
 DisplaySize: -36
 AntiAlias: 1
 FitToEm: 0
-WinInfo: 43 43 19
+WinInfo: 0 40 19
 BeginPrivate: 0
 EndPrivate
+Grid
+4563 12288 m 0
+ 4563 -4096 l 1024
+4329 12288 m 0
+ 4329 -4096 l 1024
+-8192 351 m 0
+ 16384 351 l 1024
+351 12288 m 0
+ 351 -4096 l 1024
+4446 12288 m 0
+ 4446 -4096 l 1024
+-8192 468 m 0
+ 16384 468 l 1024
+-8192 4212 m 0
+ 16384 4212 l 1024
+-8190 4446 m 0
+ 16386 4446 l 1024
+4446 12282 m 0
+ 4446 -4102 l 1024
+-8192 7722 m 0
+ 16384 7722 l 1024
+468 12288 m 0
+ 468 -4096 l 1024
+4914 12288 m 0
+ 4914 -4096 l 1024
+-8192 1170 m 0
+ 16384 1170 l 1024
+-8192 3744 m 0
+ 16384 3744 l 1024
+-8192 4914 m 0
+ 16384 4914 l 1024
+-8192 7020 m 0
+ 16384 7020 l 1024
+3744 12288 m 0
+ 3744 -4096 l 1024
+1170 12288 m 0
+ 1170 -4096 l 1024
+819 12288 m 0
+ 819 -4096 l 1024
+1053 12288 m 0
+ 1053 -4096 l 1024
+1287 12288 m 0
+ 1287 -4096 l 1024
+3627 12288 m 0
+ 3627 -4096 l 1024
+3861 12288 m 0
+ 3861 -4096 l 1024
+4095 12288 m 0
+ 4095 -4096 l 1024
+-8192 819 m 0
+ 16384 819 l 1024
+-8192 1287 m 0
+ 16384 1287 l 1024
+-8192 3393 m 0
+ 16384 3393 l 1024
+-8192 3861 m 0
+ 16384 3861 l 1024
+-8192 4329 m 0
+ 16384 4329 l 1024
+-8192 4797 m 0
+ 16384 4797 l 1024
+-8192 5265 m 0
+ 16384 5265 l 1024
+-8192 6903 m 0
+ 16384 6903 l 1028
+-8192 7331 m 0
+ 16384 7331 l 1024
+-8192 7839 m 0
+ 16384 7839 l 1024
+EndSplineSet
+AnchorClass2: "1""" 
 EndSplineFont
