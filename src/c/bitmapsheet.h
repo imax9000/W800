@@ -1,34 +1,36 @@
 #pragma once
 
 #include <initializer_list>
-#include <map>
 
 #include "pebble.h"
 #include "rect.h"
+#include "vector.h"
 
 template <typename ID>
 class BitmapSheet {
  public:
   BitmapSheet(int resource_id, std::initializer_list<std::pair<ID, Rect>> spec)
-      : sheet_(resource_id), null_(sheet_, GRectZero) {
+      : sheet_(resource_id) {
+    int max = 0;
+
     for (const auto& entry : spec) {
-      config_[entry.first] = entry.second;
+      if (int(entry.first) > max) {
+        max = int(entry.first);
+      }
+    }
+
+    chunks_.resize(max + 1, NULL);
+    for (const auto& entry : spec) {
+      int i = int(entry.first);
+      chunks_[i] = gbitmap_create_as_sub_bitmap(sheet_, entry.second);
     }
   }
 
-  SubBitmap& Get(ID id) {
-    auto existing = chunks_.find(id);
-    if (existing != chunks_.end()) {
-      return existing->second;
+  GBitmap* Get(ID id) {
+    if (int(id) < chunks_.size()) {
+      return chunks_[int(id)];
     }
-
-    auto rect = config_.find(id);
-    if (rect != config_.end()) {
-      chunks_.try_emplace(id, sheet_, rect->second);
-      return chunks_.find(id)->second;
-    }
-
-    return null_;
+    return NULL;
   }
 
   operator GBitmap*() { return sheet_; }
@@ -36,7 +38,5 @@ class BitmapSheet {
 
  private:
   Bitmap sheet_;
-  SubBitmap null_;
-  std::map<ID, Rect> config_;
-  std::map<ID, SubBitmap> chunks_;
+  Vector<GBitmap*> chunks_;
 };

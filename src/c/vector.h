@@ -47,9 +47,9 @@ class Vector {
   Iterator begin() { return Iterator(*this, 0); }
   Iterator end() { return Iterator(*this, size_); }
   size_t size() const { return size_; }
-  T operator[](size_t i) {
+  T& operator[](size_t i) {
     if (i < size_) return data_[i];
-    return T();
+    return data_[0];
   }
 
   void del(const T& v) {
@@ -75,6 +75,14 @@ class Vector {
     data_ = static_cast<T*>(realloc(data_, n * sizeof(T)));
     capacity_ = n;
     memset(data_ + size_, 0, (capacity_ - size_) * sizeof(T));
+  }
+
+  void resize(size_t n, T v) {
+    reserve(n);
+    size_ = n;
+    for (size_t i = 0; i < n; i++) {
+      data_[i] = v;
+    }
   }
 
   void push_back(const T& v) {
