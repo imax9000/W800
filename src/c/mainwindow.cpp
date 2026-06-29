@@ -294,7 +294,7 @@ void MainWindow::ConfigureScreenLayer() {
       using namespace time::larger;
       s_layer_hour.Configure(kHourMinute.Dump("s_layer_hour"),
                              settings_.data().displayTextColor, GColorClear,
-                             s_font_hour_big, GTextAlignmentRight);
+                             s_font_hour_big, GTextAlignmentCenter);
       layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
                       kPMIndicator.Dump("s_layer_pm"));
       break;
