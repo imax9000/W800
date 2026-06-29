@@ -289,31 +289,37 @@ void MainWindow::ConfigureScreenLayer() {
   }
 
   // Configure Main Time Layers
-  if (settings_.data().mainTimeStyle == MainTimeStyle::Smaller) {
-    using namespace time::smaller;
-    s_layer_hour.Configure(kHourMinute.Dump("s_layer_hour"),
-                           settings_.data().displayTextColor, GColorClear,
-                           s_font_hour, GTextAlignmentRight);
-    layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
-                    kPMIndicator.Dump("s_layer_pm"));
-  } else if (settings_.data().mainTimeStyle == MainTimeStyle::Larger) {
-    using namespace time::larger;
-    s_layer_hour.Configure(kHourMinute.Dump("s_layer_hour"),
-                           settings_.data().displayTextColor, GColorClear,
-                           s_font_hour_big, GTextAlignmentRight);
-    layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
-                    kPMIndicator.Dump("s_layer_pm"));
-  } else if (settings_.data().mainTimeStyle ==
-             MainTimeStyle::SmallerWithSeconds) {
-    using namespace time::smaller_with_seconds;
-    s_layer_hour.Configure(kHourMinute.Dump("s_layer_hour"),
-                           settings_.data().displayTextColor, GColorClear,
-                           s_font_hour, GTextAlignmentRight);
-    s_layer_second.Configure(kSeconds.Dump("s_layer_second"),
+  switch (settings_.data().mainTimeStyle) {
+    case MainTimeStyle::Larger: {
+      using namespace time::larger;
+      s_layer_hour.Configure(kHourMinute.Dump("s_layer_hour"),
                              settings_.data().displayTextColor, GColorClear,
-                             s_font_second, GTextAlignmentRight);
-    layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
-                    kPMIndicator.Dump("s_layer_pm"));
+                             s_font_hour_big, GTextAlignmentRight);
+      layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
+                      kPMIndicator.Dump("s_layer_pm"));
+      break;
+    }
+    case MainTimeStyle::Smaller: {
+      using namespace time::smaller;
+      s_layer_hour.Configure(kHourMinute.Dump("s_layer_hour"),
+                             settings_.data().displayTextColor, GColorClear,
+                             s_font_hour, GTextAlignmentRight);
+      layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
+                      kPMIndicator.Dump("s_layer_pm"));
+      break;
+    }
+    case MainTimeStyle::SmallerWithSeconds: {
+      using namespace time::smaller_with_seconds;
+      s_layer_hour.Configure(kHourMinute.Dump("s_layer_hour"),
+                             settings_.data().displayTextColor, GColorClear,
+                             s_font_hour, GTextAlignmentRight);
+      s_layer_second.Configure(kSeconds.Dump("s_layer_second"),
+                               settings_.data().displayTextColor, GColorClear,
+                               s_font_second, GTextAlignmentRight);
+      layer_set_frame(bitmap_layer_get_layer(s_layer_pm),
+                      kPMIndicator.Dump("s_layer_pm"));
+      break;
+    }
   }
 
   // Bottom Infobar
