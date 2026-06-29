@@ -25,17 +25,16 @@ def options(ctx):
 def configure(ctx):
     ctx.load('pebble_sdk')
     ctx.load('pebble_sdk_gxx', tooldir='./waftools')
-    with open('resources.json', 'rt') as f: resources = json.loads(f.read())
     for name in ctx.all_envs:
         env = ctx.all_envs[name]
         if ctx.options.fake_timestamp:
             env.append_value('DEFINES', f'FIXED_TIME={ctx.options.fake_timestamp}')
         if 'PLATFORM' not in env: continue
         for tag in env.PLATFORM['TAGS']:
-            if tag in resources:
-                print(f'{name} | adding resources for tag {tag}')
-                env.append_value('RESOURCES_JSON', resources[tag])
-
+            file = ctx.path.find_node(f'resources/{tag}.json')
+            if file:
+                print(f'{name} | adding resources for tag {tag} from {file}')
+                env.append_value('RESOURCES_JSON', file.read_json())
 
 def build(ctx):
     if False and hint is not None:
