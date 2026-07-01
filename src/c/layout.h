@@ -64,13 +64,15 @@ inline constexpr auto kFourCharSlotText =
         .CropRight(4)
         .GrowTop(platform::font::four_char_slot_v_offset);
 
+inline constexpr auto kTopAreaGap = kSplit3[2];
+
 inline constexpr auto kSplit4 =
     kTopArea.TakeRight(kSplit3[3].size.w).VSplit<20, 2, Fixed(kLineWidth)>();
 inline constexpr auto kToggles = kSplit4[0];
 inline constexpr auto kTogglesLine = kTopArea.TakeRight(kSplit3[3].size.w)
                                          .TakeBottom(kLineWidth)
                                          .GrowRight(PBL_IF_RECT_ELSE(0, 12))
-                                         .GrowLeft(5);
+                                         .GrowLeft(kTopAreaGap.size.w - 3);
 
 namespace W96H {
 inline constexpr auto kVerticalLine =
