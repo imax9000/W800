@@ -11,7 +11,7 @@ if [ ! -d "${dir}" ]; then mkdir -p "${dir}"; fi
 tmp="$(mktemp --directory)"
 
 cd "${repo}"
-cp -rv src resources node_modules waftools package.json package-lock.json resources.json wscript "${tmp}"
+cp -rv src resources node_modules waftools package.json package-lock.json wscript "${tmp}"
 
 export PEBBLE_EMULATOR=
 
