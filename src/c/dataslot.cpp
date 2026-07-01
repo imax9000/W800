@@ -2,9 +2,9 @@
 
 #include <memory>
 
-#include "c/settings_defs.h"
 #include "debug.h"
 #include "settings.h"
+#include "settings_defs.h"
 
 #if DEBUG
 const char* slotName(InfoSlot slot) {

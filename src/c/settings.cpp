@@ -4,9 +4,9 @@
 
 #include <cstdint>
 
-#include "c/settings_defs.h"
 #include "debug.h"
 #include "global.h"
+#include "settings_defs.h"
 #include "vibes.h"
 
 #if DEBUG
